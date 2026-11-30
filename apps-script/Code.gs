@@ -191,6 +191,31 @@ function operation(b,secret) {
     try {return readRow(tab,row,b.user,h);}
     catch(e){if(!(e instanceof SyntaxError)) throw e;return readRow(tab,row,b.user,headers());}
   }
+  if(b.op==='getWeeklyLeaderboard'){
+    authorize();
+    if(!['first','best','latest'].includes(b.mode) || typeof b.testId!=='string')reject(400);
+    const sheet=ss.getSheetByName('WeeklyTests');
+    const count=sheet?sheet.getLastRow()-1:0;
+    const rows=count?sheet.getRange(2,1,count,11).getValues():[];
+    const selected=new Map();
+    for(const row of rows){
+      if(row[1]!==b.testId || !row[0] || !Number.isFinite(Number(row[3])) || Number(row[4])<=0)continue;
+      const candidate={username:String(row[0]),score:Number(row[3]),maximum:Number(row[4]),correct:Number(row[6]),attempt:Number(row[10])};
+      const old=selected.get(candidate.username);
+      if(!old || b.mode==='first' && candidate.attempt<old.attempt ||
+        b.mode==='latest' && candidate.attempt>old.attempt ||
+        b.mode==='best' && (candidate.score>old.score || candidate.score===old.score && candidate.attempt<old.attempt))
+        selected.set(candidate.username,candidate);
+    }
+    const entries=Array.from(selected.values()).sort((a,b)=>b.score-a.score || a.username.localeCompare(b.username));
+    let previous=null,rank=0,total=0;
+    const participants=entries.map((item,i)=>{
+      if(item.score!==previous)rank=i+1;
+      previous=item.score;total+=item.score;
+      return {rank,username:item.username,correct:item.correct,score:item.score,maximum:item.maximum,percentage:item.score/item.maximum};
+    });
+    return {participants,count:participants.length,average:participants.length?total/participants.length:0,highest:participants.length?participants[0].score:0};
+  }
   if(b.op==='weeklyLatest'||b.op==='weeklySubmit'){
     authorize();
     return locked(()=>{

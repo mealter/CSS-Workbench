@@ -82,9 +82,9 @@ export default async function handler(req,context) {
     }
     const {user,tag}=session(req);
     if(b.action==='getSession') return reply(b.withProgress ? {user,...await sheets('read',{user,fingerprint:tag})} : {user});
-    if(['weeklyGet','weeklyLatest','weeklySubmit'].includes(b.action)){
+    if(['weeklyGet','weeklyLatest','weeklySubmit','getWeeklyLeaderboard'].includes(b.action)){
       if(b.expectedUser!==user)fail(401,'Hisob o‘zgardi. Qayta tizimga kiring.');
-      const exam=weekly[b.testId];
+      const exam=Object.hasOwn(weekly,b.testId)?weekly[b.testId]:null;
       if(!exam) return reply({},400);
       const fingerprint=tag;
       // Validate the live account before releasing assessment material.
@@ -97,6 +97,10 @@ export default async function handler(req,context) {
           [question.options[i],question.options[j]]=[question.options[j],question.options[i]];
         }
         return reply({id:exam.id,title:exam.title,questions});
+      }
+      if(b.action==='getWeeklyLeaderboard'){
+        if(!['first','best','latest'].includes(b.mode))return reply({},400);
+        return reply({...await sheets('getWeeklyLeaderboard',{user,fingerprint,testId:exam.id,mode:b.mode}),refreshedAt:new Date().toISOString()});
       }
       if(b.action==='weeklyLatest')return reply(await sheets('weeklyLatest',{user,fingerprint,testId:exam.id}));
       if(Object.keys(b).sort().join(',')!=='action,answers,attemptId,expectedUser,testId' ||

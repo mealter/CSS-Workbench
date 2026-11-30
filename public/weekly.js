@@ -11,7 +11,7 @@ async function weeklyApi(action, data={},testId='week-1') {
   return response.json();
 }
 function weeklyHome(container, open) {
-  container.innerHTML='<h2 class="label">Haftalik testlar</h2><div class="cards">'+weeklyCatalog.map(test=>'<article class="card" data-weekly="'+weeklyEsc(test.id)+'"><h2>'+weeklyEsc(test.title)+'</h2><p>'+test.count+' ta savol · '+test.count+' ball</p><p class="weekly-latest" role="status">Natija yuklanmoqda...</p><button class="btn primary" type="button">Testni boshlash</button></article>').join('')+'</div>';
+  container.innerHTML='<h2 class="label">Haftalik testlar</h2><div class="cards">'+weeklyCatalog.map(test=>'<article class="card" data-weekly="'+weeklyEsc(test.id)+'"><h2>'+weeklyEsc(test.title)+'</h2><p>'+test.count+' ta savol · '+test.count+' ball</p><p class="weekly-latest" role="status">Natija yuklanmoqda...</p><button class="btn primary" type="button">Testni boshlash</button></article>').join('')+'</div><p><a class="btn" href="#leaderboard">Haftalik reyting</a></p>';
   for(const test of weeklyCatalog){
     const card=container.querySelector('[data-weekly="'+test.id+'"]');
     card.querySelector('button').onclick=()=>open(test.id);
@@ -19,6 +19,42 @@ function weeklyHome(container, open) {
       if(card.isConnected)card.querySelector('.weekly-latest').textContent=result?'So‘nggi natija: '+result.score+'/'+result.maximum+' · '+Math.round(result.percentage*100)+'%':'Hali topshirilmagan';
     }).catch(()=>{if(card.isConnected)card.querySelector('.weekly-latest').textContent='Avvalgi natijani yuklab bo‘lmadi.';});
   }
+}
+function openLeaderboard(container) {
+  let data=null, request=0, lastSuccess='', loadedKey='';
+  const modes=[['first','Birinchi natija'],['best','Eng yaxshi natija'],['latest','Oxirgi natija']];
+  container.innerHTML='<div class="gx leader-wrap"><a class="leader-back" href="#home">← Bosh sahifa</a><h1>Haftalik reyting</h1><p class="leader-intro">Natijalar tanlangan urinish asosida hisoblanadi.</p><div class="leader-controls"><label>Haftalik test<select id="leader-test">'+weeklyCatalog.map(t=>'<option value="'+weeklyEsc(t.id)+'">'+weeklyEsc(t.title)+'</option>').join('')+'</select></label><label>Reyting turi<select id="leader-mode">'+modes.map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select></label><button type="button" class="btn" id="leader-refresh">Yangilash</button></div><p id="leader-status" role="status"></p><div id="leader-content"></div></div>';
+  const select=container.querySelector('#leader-test'),mode=container.querySelector('#leader-mode'),status=container.querySelector('#leader-status'),content=container.querySelector('#leader-content');
+  async function load(){
+    const id=++request,testId=select.value,ranking=mode.value;
+    const key=testId+'/'+ranking;
+    status.textContent='Ma’lumotlar yuklanmoqda...';
+    if(key!==loadedKey)content.innerHTML='';
+    try{
+      const result=await weeklyApi('getWeeklyLeaderboard',{mode:ranking},testId);
+      if(id!==request || !container.isConnected)return;
+      data=result;loadedKey=key;lastSuccess=new Date(result.refreshedAt).toLocaleString('uz-UZ');
+      status.textContent='Oxirgi yangilanish: '+lastSuccess;render();
+    }catch{
+      if(id!==request || !container.isConnected)return;
+      status.textContent='Ma’lumotlarni yuklashda xatolik yuz berdi.'+(lastSuccess?' Oxirgi yangilanish: '+lastSuccess:'');
+    }
+  }
+  function render(){
+    const label=modes.find(([id])=>id===mode.value)[1];
+    if(!data.count){content.innerHTML='<div class="leader-empty">Hozircha test topshirgan o‘quvchilar yo‘q.</div>';return;}
+    const entry=item=>'<div class="leader-place place-'+Math.min(item.rank,3)+'"><span>'+item.rank+'-o‘rin</span><strong>'+weeklyEsc(item.username)+'</strong><b>'+item.score+'/'+item.maximum+'</b></div>';
+    content.innerHTML='<div class="leader-summary"><div><span>Ishtirokchilar soni</span><strong>'+data.count+'</strong></div><div><span>O‘rtacha ball</span><strong>'+Number(data.average.toFixed(1))+'</strong></div><div><span>Eng yuqori ball</span><strong>'+data.highest+'</strong></div></div><h2>Eng yuqori natijalar</h2><div class="leader-podium">'+data.participants.slice(0,3).map(entry).join('')+'</div><div class="leader-table-head"><div><h2>Ishtirokchilar</h2><p>'+weeklyEsc(label)+'</p></div><label>O‘quvchini qidirish<input type="search" id="leader-search" placeholder="Foydalanuvchi nomi" autocomplete="off"></label></div><div class="leader-table-scroll"><table class="leader-table"><thead><tr><th>O‘rin</th><th>Foydalanuvchi nomi</th><th>To‘g‘ri javoblar</th><th>Ball</th><th>Natija (%)</th></tr></thead><tbody></tbody></table></div><p id="leader-no-match" hidden>Hech narsa topilmadi.</p>';
+    const search=container.querySelector('#leader-search'),body=container.querySelector('tbody'),empty=container.querySelector('#leader-no-match');
+    function filter(){
+      const query=search.value.trim().toLocaleLowerCase('uz');
+      const visible=data.participants.filter(p=>p.username.toLocaleLowerCase('uz').includes(query));
+      body.innerHTML=visible.map(p=>'<tr'+(p.username===weeklyUser()?' class="leader-mine"':'')+'><td>'+p.rank+'</td><td>'+weeklyEsc(p.username)+(p.username===weeklyUser()?'<span class="leader-you">Sizning natijangiz</span>':'')+'</td><td>'+p.correct+'</td><td>'+p.score+'/'+p.maximum+'</td><td>'+Number((p.percentage*100).toFixed(1))+'%</td></tr>').join('');
+      empty.hidden=visible.length>0;
+    }
+    search.addEventListener('input',filter);filter();
+  }
+  select.addEventListener('change',load);mode.addEventListener('change',load);container.querySelector('#leader-refresh').addEventListener('click',load);load();
 }
 function weeklyPicture(n) {
   const picture={
@@ -85,6 +121,6 @@ async function openWeekly(container,testId='week-1') {
     const describe=rate=>entries.filter(([,v])=>v.correct/v.total===rate).map(([name,v])=>weeklyEsc(name)+' ('+v.correct+'/'+v.total+')').join(', ');
     const topics=max===min?'<p>Mavzular bo‘yicha natijalar: '+describe(max)+'</p>':
       '<p>Yuqoriroq natija ko‘rsatilgan mavzular: '+describe(max)+'</p><p>Ko‘proq mashq qilish kerak bo‘lgan mavzular: '+describe(min)+'</p>';
-    container.innerHTML='<div class="gx weekly-wrap"><h1>Test yakunlandi</h1><p role="status">Natija muvaffaqiyatli saqlandi</p><section class="weekly-question"><h2>Natijalar</h2><p>To‘g‘ri javoblar: '+result.correct+' ta</p><p>Noto‘g‘ri javoblar: '+result.incorrect+' ta</p><p>Javobsiz qolgan savollar: '+result.unanswered+' ta</p><p><strong>To‘plangan ball: '+result.score+'/'+result.maximum+'</strong></p><p>Natija foizda: '+Math.round(result.percentage*100)+'%</p>'+topics+'<p>Urinish: '+result.attemptNumber+'</p></section><a class="btn" href="#home">Bosh sahifaga qaytish</a></div>';
+    container.innerHTML='<div class="gx weekly-wrap"><h1>Test yakunlandi</h1><p role="status">Natija muvaffaqiyatli saqlandi</p><section class="weekly-question"><h2>Natijalar</h2><p>To‘g‘ri javoblar: '+result.correct+' ta</p><p>Noto‘g‘ri javoblar: '+result.incorrect+' ta</p><p>Javobsiz qolgan savollar: '+result.unanswered+' ta</p><p><strong>To‘plangan ball: '+result.score+'/'+result.maximum+'</strong></p><p>Natija foizda: '+Math.round(result.percentage*100)+'%</p>'+topics+'<p>Urinish: '+result.attemptNumber+'</p></section><div class="weekly-actions"><a class="btn primary" href="#leaderboard">Haftalik reyting</a><a class="btn" href="#home">Bosh sahifaga qaytish</a></div></div>';
   }
 }

@@ -47,6 +47,7 @@ try{
   assert.equal(await page.locator('input:checked').count(),0);
   failSubmit=false;await page.locator('[data-submit]').click();
   await page.getByText('Natija muvaffaqiyatli saqlandi').waitFor();assert.equal(preview.f.tabs.WeeklyTests.rows.length,2);
+  assert.equal(await page.locator('#weeklyView a[href="#leaderboard"]').count(),1);
   await page.screenshot({path:dir+'/result.png'});await page.getByText('Bosh sahifaga qaytish').click();
   await page.waitForSelector('#weeklyHome');await page.getByText(/So‘nggi natija/).waitFor();
   await page.locator('#weeklyHome button').click();await page.waitForSelector('.weekly-question');assert.equal(await page.locator('input:checked').count(),0);

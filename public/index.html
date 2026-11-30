@@ -327,6 +327,7 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
   <main class="home" id="home"></main>
   <main class="home" id="topicView" hidden></main>
   <main class="home" id="weeklyView" hidden></main>
+  <main class="home" id="leaderboardView" hidden></main>
 
   <section class="lesson" id="lesson" data-tab="lesson" hidden>
     <div class="tabs gx" role="tablist" aria-label="Panellar">
@@ -641,7 +642,7 @@ function runTests(lesson, css) {
 /* ===== Holat va elementlar ===== */
 const state = { view: 'home', topic: null, idx: 0, result: null, stale: false, tab: 'lesson', file: 'css', mode: 'you', answers: [], qres: null };
 const homeEl = $('#home'), topicEl = $('#topicView'), lessonEl = $('#lesson'), quizEl = $('#quiz');
-const VIEWS = { home: homeEl, topic: topicEl, lesson: lessonEl, quiz: quizEl, weekly: $('#weeklyView') };
+const VIEWS = { home: homeEl, topic: topicEl, lesson: lessonEl, quiz: quizEl, weekly: $('#weeklyView'), leaderboard: $('#leaderboardView') };
 const ta = $('#ta'), hlEl = $('#hl'), gutIn = $('#gutIn');
 const step = () => state.topic.steps[state.idx];
 const isDone = (t, st) => !!store.done[keyOf(t, st)];
@@ -678,7 +679,7 @@ function renderHome() {
     '<section class="hero"><h1>CSS ni yozib oʻrganing.</h1>' +
     '<p>Qisqa darslar, haqiqiy kod va tezkor tekshiruv. Har bir darsda topshiriq, jonli natija va CSS kodingiz bajarishi kerak boʻlgan shartlar roʻyxati bor. Har bir boʻlim test bilan yakunlanadi.</p>' +
     '<ol class="loop"><li><b>1</b>Topshiriqni oʻqing</li><li><b>2</b>CSS yozing</li><li><b>3</b>Tekshiring</li></ol></section>' +
-    '<section id="weeklyHome"></section><h2 class="label">Mavzular</h2><div class="cards">' + cards + planned + '</div></div></div>';
+    '<section id="weeklyHome"></section><section class="leader-home"><h2 class="label">Haftalik reyting</h2><p>Haftalik test natijalarini ko‘ring.</p><a class="btn" href="#leaderboard">Reytingni ko‘rish</a></section><h2 class="label">Mavzular</h2><div class="cards">' + cards + planned + '</div></div></div>';
   weeklyHome($('#weeklyHome'), id => { show('weekly'); setHash('weekly/'+id); openWeekly($('#weeklyView'),id); });
   $$('a[data-topic]', homeEl).forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); go(TOPICS.find(t => t.id === a.dataset.topic), +a.dataset.i); }));
   $$('a[data-overview]', homeEl).forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); goTopic(TOPICS.find(t => t.id === a.dataset.overview)); }));
@@ -1010,6 +1011,7 @@ function goHome() { renderHome(); setHash('home'); }
 function goTopic(T) { renderTopic(T); setHash(T.id); }
 function route() {
   const h = (location.hash || '').replace(/^#/, '');
+  if (h === 'leaderboard') { if(state.view!=='leaderboard'){show('leaderboard');openLeaderboard($('#leaderboardView'));} return; }
   if (h.startsWith('weekly/')) { const id=h.slice(7); if(weeklyCatalog.some(test=>test.id===id) && state.view!=='weekly'){show('weekly');openWeekly($('#weeklyView'),id);} return; }
   const m = /^(.+)-(\d+)$/.exec(h);
   if (m) {

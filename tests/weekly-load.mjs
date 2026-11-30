@@ -112,5 +112,10 @@ if(!isMainThread){
     times.sort((a,b)=>a-b);
     console.log(JSON.stringify({students:20,p50ms:Math.round(times[9]),p95ms:Math.round(times[18]),maxMs:Math.round(times[19]),failed,consistent}));
     assert.equal(failed,0);assert.equal(consistent,20);
+    const response=await f.api({action:'getWeeklyLeaderboard',expectedUser:samples[0].user,testId:'week-1',mode:'first'},samples[0].cookie);
+    assert.equal(response.status,200);
+    const leaderboard=await response.json();assert.equal(leaderboard.count,20);
+    assert.ok(leaderboard.participants.every(entry=>entry.rank===1 && entry.score===0));
+    console.log('Leaderboard retrieval after simultaneous submissions verified.');
   }finally{await Promise.all(workers.map(w=>w.terminate()));f.close();}
 }
