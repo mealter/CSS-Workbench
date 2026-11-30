@@ -39,3 +39,19 @@ node tests/browser.mjs
 
 The local adapter executes spreadsheet calls sequentially. It cannot establish actual LockService behavior under classroom traffic, Google authorization and anonymous-access policy, spreadsheet formatting in the Google UI, real provider quotas, or production Netlify routing and cookie delivery. The mobile checks used desktop Chrome viewport emulation. Complete the live smoke test in the [deployment guide](README.md) after supplying teacher-owned accounts and secrets.
 
+
+## Classroom synchronization · 27 November 2026
+
+The load test submitted one changed save per student simultaneously through the actual Netlify handler. Independent Apps Script VMs shared a simulated spreadsheet, properties store and mutex. The harness allowed 30 active storage workers, queued additional executions, and introduced 25 ms per network direction, 8 ms per sheet operation and 2 ms per property operation. Timings cover request dispatch through acknowledgement and exclude the draft debounce. Real Google may throttle or reject bursts instead of queuing them.
+
+| Students | Previous p95 | Updated median | Updated p95 | Updated maximum | Failed saves | Rows verified |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 4089 ms | 410 ms | 595 ms | 629 ms | 0 | 20/20 |
+| 30 | 6379 ms | 595 ms | 874 ms | 917 ms | 0 | 30/30 |
+| 50 | 10237 ms | 717 ms | 1162 ms | 1219 ms | 0 | 50/50 |
+
+The baseline used the previous Code.gs from version control with the same modeled service delays. Verification compared each raw state, sheet percentage, quiz marks, revision and activity timestamp with the expected state and save receipt. An additional same-account race produced one winning write, and the stale retry received HTTP 409. Concurrent expansion of JSON chunk columns round-tripped both students' full drafts.
+
+Chrome checks exercised stale-summary repair, quiz normalization, percentage precision, a single-request session restore, manual refresh, edit-during-save, acknowledgement timestamps, pagehide flush and recovery after closing an offline tab. The existing account, curriculum, offline and cross-device regression suites and the offline Netlify production build passed.
+
+Reproduce with `node tests/sync-load.mjs` and `node tests/sync-browser.mjs` (browser setup above). The load test optionally accepts a path to a pre-update Code.gs for a baseline run. All tests used disposable accounts and local storage substitutes.

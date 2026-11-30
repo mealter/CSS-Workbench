@@ -1,6 +1,7 @@
-import {randomBytes,createHmac,timingSafeEqual,scrypt} from 'node:crypto';
+import {randomBytes,randomInt,createHmac,timingSafeEqual,scrypt} from 'node:crypto';
 import {promisify} from 'node:util';
 import progress from '../../server/progress.cjs';
+import weekly from '../../server/weekly.cjs';
 const {empty,validate,fail} = progress;
 const derive = promisify(scrypt);
 const cookie = '__Host-workbench';
@@ -39,6 +40,9 @@ async function sheets(op,data) {
     if(messages[answer.error]) fail(answer.error,messages[answer.error]);
     throw Error('upstream');
   }
+  // An unchanged save or explicit refresh also confirms a sync. Keep the
+  // spreadsheet's activity timestamp separate from this acknowledgement time.
+  if(['read','save','create'].includes(op))answer.syncedAt=new Date().toISOString();
   return answer;
 }
 export default async function handler(req,context) {
@@ -49,6 +53,10 @@ export default async function handler(req,context) {
     if(!(req.headers.get('content-type')||'').startsWith('application/json')) return reply({},415);
     let b; try { b=JSON.parse(raw); } catch { return reply({},400); }
     if(!b || typeof b!=='object') return reply({},400);
+    if(b.action==='curriculumSummaries' && equal(req.headers.get('x-workbench-secret'),key('GAS_SECRET'))){
+      if(!Array.isArray(b.states)||b.states.length>25)return reply({},400);
+      return reply({summaries:b.states.map(s=>validate({done:s.done,answers:s.answers,code:{}}))});
+    }
     if(b.action==='adminHash' && equal(req.headers.get('x-workbench-secret'),key('GAS_SECRET')) && passOK(b.password))
       return reply({hash:await encode(b.password)});
     if(!process.env.SITE_ORIGIN || req.headers.get('origin')!==process.env.SITE_ORIGIN) return reply({},403);
@@ -73,7 +81,43 @@ export default async function handler(req,context) {
       return reply({user,...snapshot},200,payload+'.'+mac(payload));
     }
     const {user,tag}=session(req);
-    if(b.action==='getSession') return reply({user});
+    if(b.action==='getSession') return reply(b.withProgress ? {user,...await sheets('read',{user,fingerprint:tag})} : {user});
+    if(['weeklyGet','weeklyLatest','weeklySubmit'].includes(b.action)){
+      if(b.expectedUser!==user)fail(401,'Hisob o‘zgardi. Qayta tizimga kiring.');
+      const exam=weekly[b.testId];
+      if(!exam) return reply({},400);
+      const fingerprint=tag;
+      // Validate the live account before releasing assessment material.
+      if(b.action==='weeklyGet'){
+        await sheets('read',{user,fingerprint});
+        const questions=exam.questions.map(q=>({id:q.id,question:q.question,code:q.code,illustration:q.illustration,
+          options:q.options.map((label,i)=>({id:mac(exam.id+'/'+q.id+'/'+i).slice(0,22),label}))}));
+        for(const question of questions)for(let i=question.options.length-1;i>0;i--){
+          const j=randomInt(i+1);
+          [question.options[i],question.options[j]]=[question.options[j],question.options[i]];
+        }
+        return reply({id:exam.id,title:exam.title,questions});
+      }
+      if(b.action==='weeklyLatest')return reply(await sheets('weeklyLatest',{user,fingerprint,testId:exam.id}));
+      if(Object.keys(b).sort().join(',')!=='action,answers,attemptId,expectedUser,testId' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(b.attemptId) ||
+        !b.answers || typeof b.answers!=='object' || Array.isArray(b.answers))return reply({},400);
+      const topics={},valid=new Set(exam.questions.map(q=>q.id));
+      if(Object.keys(b.answers).some(id=>!valid.has(id)))return reply({},400);
+      let correct=0,answered=0;
+      for(const q of exam.questions){
+        const answer=b.answers[q.id];
+        const ids=q.options.map((_,i)=>mac(exam.id+'/'+q.id+'/'+i).slice(0,22));
+        if(answer!==undefined && !ids.includes(answer))return reply({},400);
+        const stats=topics[q.topic] ||= {correct:0,total:0};
+        stats.total++;
+        if(answer!==undefined){answered++;if(answer===ids[q.answer]){correct++;stats.correct++;}}
+      }
+      const result={testId:exam.id,testName:exam.title,score:correct,maximum:exam.questions.length,
+        percentage:correct/exam.questions.length,correct,incorrect:answered-correct,unanswered:exam.questions.length-answered,topics};
+      const answerHash=mac(JSON.stringify(exam.questions.map(q=>b.answers[q.id]||null)));
+      return reply(await sheets('weeklySubmit',{user,fingerprint,attemptId:b.attemptId,result,answerHash}));
+    }
     if(!['getProgress','saveProgress'].includes(b.action)) return reply({},400);
     if(b.expectedUser!==user) fail(401,'Hisob o‘zgardi. Qayta tizimga kiring.');
     // The storage service compares a credential fingerprint on every protected read/write.

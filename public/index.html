@@ -285,9 +285,11 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
 
 @media (min-width:640px){.card:not(.planned){grid-column:span 2}}
 
+#boxExplorer{margin:16px 0;padding:10px;border:1px solid currentColor;border-radius:6px}#boxExplorer summary{cursor:pointer}#boxExplorer label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}#boxExplorer input{max-width:100px}.box-scroll{overflow:auto}.box-margin{display:flow-root;width:max-content;background:#ffddb2}.box-border{border:solid #845218;background:#bbd99a}.box-border>div{background:#c6e4ff;color:#17243b;text-align:center}.box-result{display:block;margin-top:6px}
 </style>
 
-<style>[hidden]{display:none!important}</style>
+<style>[hidden]{display:none!important}#boxExplorer{margin:16px 0;padding:10px;border:1px solid currentColor;border-radius:6px}#boxExplorer summary{cursor:pointer}#boxExplorer label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}#boxExplorer input{max-width:100px}.box-scroll{overflow:auto}.box-margin{display:flow-root;width:max-content;background:#ffddb2}.box-border{border:solid #845218;background:#bbd99a}.box-border>div{background:#c6e4ff;color:#17243b;text-align:center}.box-result{display:block;margin-top:6px}
+</style>
 <link rel="stylesheet" href="account.css">
 </head>
 <body>
@@ -324,6 +326,7 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
 
   <main class="home" id="home"></main>
   <main class="home" id="topicView" hidden></main>
+  <main class="home" id="weeklyView" hidden></main>
 
   <section class="lesson" id="lesson" data-tab="lesson" hidden>
     <div class="tabs gx" role="tablist" aria-label="Panellar">
@@ -390,9 +393,13 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
   </section>
 </div>
 
+<link rel="stylesheet" href="weekly.css">
+<script src="expanded-topics.js"></script>
+<script src="course-checks.js"></script>
 <script src="curriculum.js"></script>
 <script src="progress-summary.js"></script>
 <script src="account.js"></script>
+<script src="weekly.js"></script>
 <script>
 (function () {
 'use strict';
@@ -400,8 +407,6 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
 const STORE_KEY = 'cssworkbench.v1';
 const TOPICS = window.TOPICS || [];
 const PLANNED = [
-  { title: 'Ichki masofa', blurb: 'padding: quti chegarasi bilan mazmun orasidagi boʻshliq.' },
-  { title: 'Ranglar va fonlar', blurb: 'Rang nomlari, hex, rgb() va gradientlar.' },
   { title: 'Flexbox', blurb: 'Qator, ustun va tekislash.' }
 ];
 
@@ -489,7 +494,7 @@ function hlHTML(src) {
 
 /* ===== Natija oynasi (shadow DOM oʻquvchi CSS ini sahifadan ajratib turadi) ===== */
 const BASE_CSS =
-  ':host{all:initial}' +
+  ':host{all:initial}:where(.workshop [data-frame]){background:#edf2fc}:where(.workshop [data-piece]){background:#dbeafe}' +
   '.stage{position:absolute;inset:0;overflow:auto;padding:16px;background:#fff;color:#1b1f24;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}';
 
 function stripComments(css) { return css.replace(/\/\*[\s\S]*?\*\//g, ''); }
@@ -623,6 +628,7 @@ function runTests(lesson, css) {
   try {
     renderInto(host, lesson.html, css);
     const ctx = makeCtx(host.shadowRoot, stripComments(css));
+    ctx.raw = css;
     return lesson.tests.map(t => {
       try { t[1](ctx); return { ok: true }; }
       catch (e) { return { ok: false, msg: e && e.message ? e.message : String(e) }; }
@@ -635,7 +641,7 @@ function runTests(lesson, css) {
 /* ===== Holat va elementlar ===== */
 const state = { view: 'home', topic: null, idx: 0, result: null, stale: false, tab: 'lesson', file: 'css', mode: 'you', answers: [], qres: null };
 const homeEl = $('#home'), topicEl = $('#topicView'), lessonEl = $('#lesson'), quizEl = $('#quiz');
-const VIEWS = { home: homeEl, topic: topicEl, lesson: lessonEl, quiz: quizEl };
+const VIEWS = { home: homeEl, topic: topicEl, lesson: lessonEl, quiz: quizEl, weekly: $('#weeklyView') };
 const ta = $('#ta'), hlEl = $('#hl'), gutIn = $('#gutIn');
 const step = () => state.topic.steps[state.idx];
 const isDone = (t, st) => !!store.done[keyOf(t, st)];
@@ -663,7 +669,7 @@ function renderHome() {
       '<h2>' + esc(T.title) + '</h2><p>' + esc(T.blurb) + '</p>' +
       '<div class="count">' + T.sections.length + ' boʻlim · ' + T.lessonCount + ' dars · ' + T.quizCount + ' test</div>' +
       '<div class="meter" aria-hidden="true">' + T.steps.map((s, i) => '<b class="' + (isDone(T, s) ? 'on' : '') + (i > 0 && s.section !== T.steps[i - 1].section ? ' gap' : '') + '"></b>').join('') + '</div>' +
-      '<div class="count">' + total + ' qadamdan ' + done + ' tasi bajarildi</div>' +
+      '<div class="count">' + total + ' qadamdan ' + done + ' tasi bajarildi · ' + Math.round(done*1000/total)/10 + '%</div>' +
       '<div class="btnrow"><a class="btn primary" href="#' + T.id + '-' + (start + 1) + '" data-topic="' + T.id + '" data-i="' + start + '">' + label + '</a>' +
       '<a class="btn" href="#' + T.id + '" data-overview="' + T.id + '">Boʻlimlar</a></div></article>';
   }).join('');
@@ -672,7 +678,8 @@ function renderHome() {
     '<section class="hero"><h1>CSS ni yozib oʻrganing.</h1>' +
     '<p>Qisqa darslar, haqiqiy kod va tezkor tekshiruv. Har bir darsda topshiriq, jonli natija va CSS kodingiz bajarishi kerak boʻlgan shartlar roʻyxati bor. Har bir boʻlim test bilan yakunlanadi.</p>' +
     '<ol class="loop"><li><b>1</b>Topshiriqni oʻqing</li><li><b>2</b>CSS yozing</li><li><b>3</b>Tekshiring</li></ol></section>' +
-    '<h2 class="label">Mavzular</h2><div class="cards">' + cards + planned + '</div></div></div>';
+    '<section id="weeklyHome"></section><h2 class="label">Mavzular</h2><div class="cards">' + cards + planned + '</div></div></div>';
+  weeklyHome($('#weeklyHome'), id => { show('weekly'); setHash('weekly/'+id); openWeekly($('#weeklyView'),id); });
   $$('a[data-topic]', homeEl).forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); go(TOPICS.find(t => t.id === a.dataset.topic), +a.dataset.i); }));
   $$('a[data-overview]', homeEl).forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); goTopic(TOPICS.find(t => t.id === a.dataset.overview)); }));
 }
@@ -745,6 +752,23 @@ function nextStep() {
 }
 
 /* ===== Dars paneli ===== */
+function boxExplorerMarkup(){
+  const controls=[['width','Kenglik',120,80,180],['padding','Ichki bo‘shliq',8,0,24],['border','Chegara',3,0,10],['margin','Tashqi bo‘shliq',8,0,24]];
+  return '<details id="boxExplorer"><summary>Quti o‘lchamlarini sinab ko‘ring</summary>'+
+    controls.map(([name,label,value,min,max])=>'<label>'+label+' <input type="range" name="'+name+'" min="'+min+'" max="'+max+'" value="'+value+'"><output></output></label>').join('')+
+    '<label>Hisoblash usuli <select><option>content-box</option><option>border-box</option></select></label>'+
+    '<div class="box-scroll"><div class="box-margin"><div class="box-border"><div>Kontent</div></div></div></div><output class="box-result"></output></details>';
+}
+function updateBoxExplorer(panel){
+  const box=panel.querySelector('.box-border'),values={};
+  for(const input of panel.querySelectorAll('input')){
+    values[input.name]=+input.value;input.nextElementSibling.value=input.value+'px';
+  }
+  const {width,padding,border,margin}=values,mode=panel.querySelector('select').value;
+  Object.assign(box.style,{boxSizing:mode,width:width+'px',padding:padding+'px',borderWidth:border+'px',margin:margin+'px'});
+  const outer=mode==='border-box'?width:width+2*(padding+border);
+  panel.querySelector('.box-result').value='Kontent: '+(outer-2*(padding+border))+'px · Chegaragacha: '+outer+'px · Tashqi bo‘shliq bilan: '+(outer+2*margin)+'px';
+}
 function renderLessonPane() {
   const T = state.topic, L = step(), S = T.sections[L.section];
   $('#lessonScroll').innerHTML =
@@ -753,10 +777,13 @@ function renderLessonPane() {
     '<div class="prose">' + L.learn + '</div>' +
     (L.example ? '<pre class="ex">' + hlCSS(L.example, true) + '</pre>' : '') +
     '<div class="task"><p class="task-label">Topshiriq</p>' + L.task + '</div>' +
+    (T.id==='box-model' ? boxExplorerMarkup() : '') +
     '<div id="doneBox"></div>' +
     '<h2 class="sec-label">Tekshiruvlar</h2><ul class="checks" id="checks"></ul>' +
     '<div class="helpers"><button type="button" class="link" id="hintBtn" aria-controls="hintBox" aria-expanded="false">Maslahatni koʻrsatish</button></div>' +
     '<div class="reveal" id="hintBox" hidden><p class="sec-label">Maslahat</p><p>' + L.hint + '</p></div>';
+  const explorer=$('#boxExplorer');
+  if(explorer){explorer.addEventListener('input',()=>updateBoxExplorer(explorer));updateBoxExplorer(explorer);}
   $('#lessonScroll').scrollTop = 0;
   $('#hintBtn').addEventListener('click', toggleHint);
   renderChecks();
@@ -983,6 +1010,7 @@ function goHome() { renderHome(); setHash('home'); }
 function goTopic(T) { renderTopic(T); setHash(T.id); }
 function route() {
   const h = (location.hash || '').replace(/^#/, '');
+  if (h.startsWith('weekly/')) { const id=h.slice(7); if(weeklyCatalog.some(test=>test.id===id) && state.view!=='weekly'){show('weekly');openWeekly($('#weeklyView'),id);} return; }
   const m = /^(.+)-(\d+)$/.exec(h);
   if (m) {
     const T = TOPICS.find(t => t.id === m[1]), i = +m[2] - 1;

@@ -32,7 +32,7 @@ export function fixture() {
   const ctx=vm.createContext({
     SpreadsheetApp:{openById:()=>db,flush(){}},
     LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
-    PropertiesService:{getScriptProperties:()=>({getProperty:k=>settings.get(k),setProperties:o=>Object.entries(o).forEach(([k,v])=>settings.set(k,v))})},
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>settings.get(k),setProperty:(k,v)=>settings.set(k,v),deleteProperty:k=>settings.delete(k),setProperties:o=>Object.entries(o).forEach(([k,v])=>settings.set(k,v))})},
     Utilities:{DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(algo,v)=>[...createHash(algo).update(v).digest()],
       computeHmacSha256Signature:(v,k)=>[...createHmac('sha256',k).update(v).digest()]},
     ContentService:{MimeType:{JSON:'json'},createTextOutput:text=>({setMimeType:()=>text})}

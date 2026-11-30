@@ -132,7 +132,7 @@ function createAccount({legacyKey,topics,read,restore}) {
     const fraction=summarizeProgress(steps,state,true).percentage;
     restore(state);updatePercent(fraction);stamp(snapshot);
     lastSnapshot=JSON.stringify(state);
-    dirty=lastSnapshot!==base || (typeof snapshot.percentage==='number' && fraction!==snapshot.percentage);
+    dirty=snapshot.totalSteps!==steps.size || lastSnapshot!==base || (typeof snapshot.percentage==='number' && fraction!==snapshot.percentage);
     if(dirty){
       revision=cached?cached.revision:snapshot.revision;
       persist();status('Sinxronlash kutilmoqda');
@@ -237,7 +237,7 @@ function createAccount({legacyKey,topics,read,restore}) {
       const canonical=JSON.stringify(cloud.state);
       if(canonical!==lastSnapshot)restore(cloud.state);
       lastSnapshot=canonical;updatePercent(fraction);stamp(cloud);
-      dirty=canonical!==base || fraction!==cloud.percentage;
+      dirty=cloud.totalSteps!==steps.size || canonical!==base || fraction!==cloud.percentage;
       if(dirty)persist();
       status(dirty?'Sinxronlash kutilmoqda':saved);
     }catch(e){if(e.status===401)location.reload();else status(navigator.onLine?failed:offline);}

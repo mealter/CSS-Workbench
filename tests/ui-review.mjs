@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {resolve,sep} from 'node:path';
 import {createRequire} from 'node:module';
 import {startPreview} from './preview.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright-core');
@@ -7,7 +9,8 @@ const preview=await startPreview();
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
 const page=await browser.newPage({viewport:{width:1366,height:768}});
 const solutions=JSON.parse(await fs.readFile(new URL('./reference-solutions.json',import.meta.url),'utf8'));
-const dir=new URL('../review/v1.1/',import.meta.url);
+const dir=process.env.REVIEW_DIR ? pathToFileURL(resolve(process.env.REVIEW_DIR)+sep) : new URL('../review/v1.1/',import.meta.url);
+await fs.mkdir(dir,{recursive:true});
 const png=name=>decodeURIComponent(new URL(name+'.png',dir).pathname).replace(/^\/(\w:)/,'$1');
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const at=async(hash)=>{await page.evaluate(h=>{location.hash=h;},hash);await page.waitForTimeout(75);};

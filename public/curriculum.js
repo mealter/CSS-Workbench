@@ -935,5 +935,11 @@ topics.push({
 });
 
 
+const extraTopics=typeof module==='undefined'?expandedTopics:require('./expanded-topics.js');
+const makeCourseTest=typeof module==='undefined'?courseTest:require('./course-checks.js');
+for(const topic of extraTopics) for(const section of topic.sections) for(const step of section.steps)
+  if(step.checks) step.tests=step.checks.map(makeCourseTest);
+topics.unshift(...extraTopics.slice(0,6));
+topics.push(...extraTopics.slice(6));
 if (typeof module !== 'undefined') module.exports = topics;
 else window.TOPICS = topics;

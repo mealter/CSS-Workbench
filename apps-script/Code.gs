@@ -3,10 +3,21 @@ const PROGRESS_HEADERS = ['Username','CompletedLessons','TotalLessons','Completi
 const blankState = () => ({done:{},code:{},answers:{}});
 const props = () => PropertiesService.getScriptProperties();
 const book = () => SpreadsheetApp.openById(props().getProperty('SHEET_ID'));
-function locked(fn) {
+function locked(fn, flush=true) {
   const lock=LockService.getScriptLock();
   lock.waitLock(8000);
-  try { return fn(); } finally { try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
+  try { return fn(); } finally { try { if (flush) SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
+}
+// Apps Script has no named locks. Hold its script lock only to claim an
+// expiring per-student lease. Ten minutes exceeds the six-minute execution
+// limit, so a terminated invocation cannot delete a successor's lease.
+function studentWrite(user,fn) {
+  const p=props(), key='sync:'+user;
+  locked(()=>{
+    if(Number(p.getProperty(key))>Date.now()) reject(503);
+    p.setProperty(key,String(Date.now()+600000));
+  },false);
+  try {return fn();} finally {p.deleteProperty(key);}
 }
 function setup() {
   locked(() => {
@@ -34,16 +45,32 @@ function rowFor(tab,user) {
   const hit=tab.getRange(2,1,n,1).createTextFinder(user).matchEntireCell(true).findNext();
   return hit?hit.getRow():0;
 }
-function readRow(tab,row) {
-  const n=tab.getLastColumn();
-  const headers=tab.getRange(1,1,1,n).getValues()[0];
+function readRow(tab,row,user,headers) {
+  const n=headers.length;
   const cells=tab.getRange(row,1,1,n).getValues()[0];
+  if(cells[0]!==user) reject(503);
   let json=cells[5];
   for(let i=2;headers.includes('JSON '+i);i++) json+=String(cells[headers.indexOf('JSON '+i)]||'').slice(1);
-  return {state:JSON.parse(json),revision:cells[10]};
+  return {totalSteps:Number(cells[2])+Number(cells[8]),state:JSON.parse(json),revision:cells[10],percentage:cells[3],lastUpdated:new Date(cells[6]).toISOString()};
 }
-function writeRow(tab,row,user,state,s,revision) {
-  if(row>tab.getMaxRows()) tab.insertRowsAfter(tab.getMaxRows(),100);
+function ensureColumns(tab,headers,extras,creating=false){
+  function extend(current) {
+    const oldWidth=current.length;
+    for(const [name] of extras) if(!current.includes(name))current.push(name);
+    if(current.length>oldWidth){
+      const max=tab.getMaxColumns();
+      if(current.length>max)tab.insertColumnsAfter(max,current.length-max);
+      tab.getRange(1,oldWidth+1,1,current.length-oldWidth).setValues([current.slice(oldWidth)]).setFontWeight('bold');
+    }
+    return current;
+  }
+  if(extras.some(([name])=>!headers.includes(name))){
+    headers=creating?extend(headers):locked(()=>extend(tab.getRange(1,1,1,tab.getLastColumn()).getValues()[0]));
+  }
+  return headers;
+}
+function writeRow(tab,row,user,state,s,revision,headers,now,creating=false) {
+  if(creating && row>tab.getMaxRows()) tab.insertRowsAfter(tab.getMaxRows(),100);
   const json=JSON.stringify(state);
   const pieces=[];
   for(let i=0;i<json.length;) {
@@ -51,19 +78,63 @@ function writeRow(tab,row,user,state,s,revision) {
     if(end<json.length && /[\uD800-\uDBFF]/.test(json[end-1])) end--;
     pieces.push(json.slice(i,end)); i=end;
   }
-  const headers=tab.getRange(1,1,1,tab.getLastColumn()).getValues()[0];
-  const values=[user,s.practice,s.lessons,s.percentage,s.marks,pieces[0],new Date(),s.passed,s.quizzes,s.max,revision];
+
+  const values=[user,s.practice,s.lessons,s.percentage,s.marks,pieces[0],now,s.passed,s.quizzes,s.max,revision];
   const extras=Object.entries(s.individual).map(([k,v])=>['Quiz '+k,v]);
+  for(const [key,counts] of Object.entries(s.byTopic||{}))
+    extras.push(['Topic '+key+' (%)',Math.round(counts.done*1000/counts.total)/10]);
   pieces.slice(1).forEach((part,i)=>extras.push(['JSON '+(i+2),'~'+part]));
-  const oldWidth=headers.length;
-  for(const [name,value] of extras) {
-    if(!headers.includes(name)) headers.push(name);
-    values[headers.indexOf(name)]=value;
-  }
-  if(headers.length>tab.getMaxColumns()) tab.insertColumnsAfter(tab.getMaxColumns(),headers.length-tab.getMaxColumns());
-  if(headers.length>oldWidth) tab.getRange(1,oldWidth+1,1,headers.length-oldWidth).setValues([headers.slice(oldWidth)]).setFontWeight('bold');
+  headers=ensureColumns(tab,headers,extras,creating);
+  for(const [name,value] of extras) values[headers.indexOf(name)]=value;
   // One row write replaces both summary and all chunks, including stale trailing chunks.
-  tab.getRange(row,1,1,headers.length).setValues([headers.map((_,i)=>values[i]===undefined?'':values[i])]);
+  const owned=i=>values[i]!==undefined || /^JSON [0-9]+$/.test(headers[i]);
+  for(let i=0;i<headers.length;){
+    if(!owned(i)){i++;continue;}
+    const start=i, cells=[];
+    while(i<headers.length && owned(i))cells.push(values[i++]??'');
+    tab.getRange(row,start+1,1,cells.length).setValues([cells]);
+  }
+}
+// Run in the Apps Script editor after updating the site. Resume safely after interruption.
+function migrateCurriculum(){
+  const tab=book().getSheetByName('Progress'),p=props(),cursor='curriculum129:nextRow';
+  const first=Math.max(2,Number(p.getProperty(cursor))||2), last=tab.getLastRow();
+  if(first>last){p.deleteProperty(cursor);return 'Migration complete';}
+  const headers=tab.getRange(1,1,1,tab.getLastColumn()).getValues()[0];
+  const batch=[];
+  for(let row=first;row<=Math.min(last,first+24);row++){
+    const user=tab.getRange(row,1).getValue();
+    if(!user)continue;
+    const saved=readRow(tab,row,user,headers);
+    batch.push({row,user,saved});
+  }
+  const response=UrlFetchApp.fetch(p.getProperty('SITE_ORIGIN')+'/api/workbench',{
+    method:'post',contentType:'application/json',headers:{'x-workbench-secret':p.getProperty('GAS_SECRET')},
+    payload:JSON.stringify({action:'curriculumSummaries',states:batch.map(({saved})=>({done:saved.state.done,answers:saved.state.answers}))})
+  });
+  const summaries=JSON.parse(response.getContentText()).summaries;
+  if(!Array.isArray(summaries)||summaries.length!==batch.length)throw Error('Check gateway version');
+  batch.forEach(({row,user,saved},i)=>studentWrite(user,()=>{
+    const s=summaries[i],extras=Object.entries(s.individual).map(([k,v])=>['Quiz '+k,v]);
+    for(const [k,v] of Object.entries(s.byTopic))extras.push(['Topic '+k+' (%)',Math.round(v.done*1000/v.total)/10]);
+    const h=ensureColumns(tab,tab.getRange(1,1,1,tab.getLastColumn()).getValues()[0],extras);
+    const current=tab.getRange(row,1,1,h.length).getValues()[0];
+    if(current[0]!==user||current[10]!==saved.revision)throw Error('Student updated during migration. Run again.');
+    const fields=[['CompletedLessons',s.practice],['TotalLessons',s.lessons],['CompletionPercentage',s.percentage],
+      ['QuizMarks',s.marks],['CompletedQuizzes',s.passed],['TotalQuizzes',s.quizzes],['MaximumQuizMarks',s.max],...extras];
+    const edits=fields.map(([k,v])=>[h.indexOf(k),v]).filter(([col,v])=>current[col]!==v).sort((a,b)=>a[0]-b[0]);
+    // Write adjacent derived cells together. Never rewrite student JSON, timestamps or revisions.
+    for(let j=0;j<edits.length;){
+      const first=edits[j][0],values=[];
+      while(j<edits.length && edits[j][0]===first+values.length)values.push(edits[j++][1]);
+      tab.getRange(row,first+1,1,values.length).setValues([values]);
+    }
+    if(edits.length)SpreadsheetApp.flush();
+  }));
+  const next=first+25;
+  if(next<=last)p.setProperty(cursor,String(next));else p.deleteProperty(cursor);
+  const message=next<=last?'Run migrateCurriculum again, next row '+next:'Migration complete';
+  console.log(message);return message;
 }
 function reject(code) {throw Object.assign(new Error('request'),{code});}
 function fingerprint(hash,secret) {
@@ -85,28 +156,80 @@ function throttle(user,ip) {
 function operation(b,secret) {
   if(typeof b.user!=='string'|| !/^[a-z][a-z0-9_]{2,31}$/.test(b.user)) reject(400);
   const ss=book(),users=ss.getSheetByName('Users'),tab=ss.getSheetByName('Progress');
-  const u=rowFor(users,b.user);
-  const hash=u?users.getRange(u,2).getValue():'';
-  if(b.op==='attempt'){throttle(b.user,b.ip);return {hash};}
-  const row=rowFor(tab,b.user);
-  if(b.op==='create'){
-    if(u) reject(409);
+  const headers=()=>tab.getRange(1,1,1,tab.getLastColumn()).getValues()[0];
+  if(b.op==='create') return locked(()=>{
+    if(rowFor(users,b.user)) reject(409);
     if(!/^scrypt\$32768\$8\$3\$[0-9a-f]{32}\$[0-9a-f]{128}$/.test(b.hash)) reject(400);
-    const state=blankState();
-    writeRow(tab,row||tab.getLastRow()+1,b.user,state,b.summary,0);
+    const row=rowFor(tab,b.user)||tab.getLastRow()+1, state=blankState(), now=new Date();
+    writeRow(tab,row,b.user,state,b.summary,0,headers(),now,true);
     SpreadsheetApp.flush();
     users.appendRow([b.user,b.hash]);
-    return {state,revision:0};
+    return {totalSteps:b.summary.lessons+b.summary.quizzes,state,revision:0,percentage:0,lastUpdated:now.toISOString()};
+  });
+  const u=rowFor(users,b.user);
+  function credential() {
+    if(!u) return '';
+    const [name,hash]=users.getRange(u,1,1,2).getValues()[0];
+    if(name!==b.user) reject(503);
+    return hash;
   }
-  if(!u || !(b.op==='read' && b.credential===hash || b.fingerprint===fingerprint(hash,secret))) reject(401);
-  if(!row) throw Error('missing progress');
-  const old=readRow(tab,row);
-  if(b.op==='read') return old;
+  if(b.op==='attempt'){
+    locked(()=>throttle(b.user,b.ip),false);
+    return {hash:credential()};
+  }
+  function authorize(){
+    const hash=credential();
+    if(!hash || !(b.op==='read' && b.credential===hash || b.fingerprint===fingerprint(hash,secret))) reject(401);
+  }
+  const row=rowFor(tab,b.user);
+  if(!row) reject(401);
+  if(b.op==='read'){
+    authorize();
+    // Headers are append-only. Read the entire row in one operation. If a
+    // concurrent header extension introduced chunks, retry with the new width.
+    const h=headers();
+    try {return readRow(tab,row,b.user,h);}
+    catch(e){if(!(e instanceof SyntaxError)) throw e;return readRow(tab,row,b.user,headers());}
+  }
+  if(b.op==='weeklyLatest'||b.op==='weeklySubmit'){
+    authorize();
+    return locked(()=>{
+      let sheet=ss.getSheetByName('WeeklyTests');
+      if(!sheet && b.op==='weeklyLatest')return {result:null};
+      if(!sheet){
+        sheet=ss.insertSheet('WeeklyTests');
+        sheet.appendRow(['Username','TestID','TestName','Score','MaximumScore','Percentage','CorrectAnswers','IncorrectAnswers','UnansweredQuestions','SubmittedAt','AttemptNumber','AttemptID','AnswerHash','Topics']);
+        sheet.setFrozenRows(1);
+      }
+      const count=sheet.getLastRow()-1;
+      const rows=count?sheet.getRange(2,1,count,14).getValues():[];
+      const own=rows.filter(r=>r[0]===b.user && r[1]===(b.testId||b.result.testId));
+      const asResult=r=>({testId:r[1],testName:r[2],score:r[3],maximum:r[4],percentage:r[5],correct:r[6],incorrect:r[7],unanswered:r[8],submittedAt:new Date(r[9]).toISOString(),attemptNumber:r[10],attemptId:r[11],topics:JSON.parse(r[13])});
+      if(b.op==='weeklyLatest')return {result:own.length?asResult(own[own.length-1]):null};
+      const existing=rows.find(r=>r[11]===b.attemptId);
+      if(existing){
+        if(existing[0]!==b.user || existing[1]!==b.result.testId || existing[12]!==b.answerHash)reject(409);
+        return {result:asResult(existing)};
+      }
+      const r=b.result,now=new Date(),attempt=own.length+1;
+      const values=[b.user,r.testId,r.testName,r.score,r.maximum,r.percentage,r.correct,r.incorrect,r.unanswered,now,attempt,b.attemptId,b.answerHash,JSON.stringify(r.topics)];
+      sheet.appendRow(values);SpreadsheetApp.flush();
+      return {result:asResult(values)};
+    });
+  }
   if(b.op!=='save') reject(400);
-  if(JSON.stringify(old.state)===JSON.stringify(b.state)) return {revision:old.revision};
-  if(b.revision!==old.revision) reject(409);
-  writeRow(tab,row,b.user,b.state,b.summary,old.revision+1);
-  return {revision:old.revision+1};
+  return studentWrite(b.user,()=>{
+    authorize();
+    const h=headers(),old=readRow(tab,row,b.user,h);
+    const identical=JSON.stringify(old.state)===JSON.stringify(b.state);
+    if(identical && old.percentage===b.summary.percentage && old.totalSteps===b.summary.lessons+b.summary.quizzes)
+      return {revision:old.revision,percentage:old.percentage,lastUpdated:old.lastUpdated};
+    if(b.revision!==old.revision) reject(409);
+    const now=identical?new Date(old.lastUpdated):new Date(), revision=old.revision+(identical?0:1);
+    writeRow(tab,row,b.user,b.state,b.summary,revision,h,now);
+    SpreadsheetApp.flush();
+    return {revision,percentage:b.summary.percentage,lastUpdated:now.toISOString()};
+  });
 }
 function doPost(e) {
   let result;
@@ -114,7 +237,7 @@ function doPost(e) {
     if(!e.postData || e.postData.contents.length>1000000) reject(400);
     const b=JSON.parse(e.postData.contents),secret=props().getProperty('GAS_SECRET');
     if(!secret||secret.length<40||secret!==b.secret) reject(403);
-    result=locked(()=>operation(b,secret));
+    result=operation(b,secret);
   }catch(err){result={error:err.code||503};}
   return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -132,10 +255,11 @@ function resetStudentPassword() {
     headers:{'x-workbench-secret':props().getProperty('GAS_SECRET')},payload:JSON.stringify({action:'adminHash',password})});
   const {hash}=JSON.parse(response.getContentText());
   if(!/^scrypt\$32768\$8\$3\$[0-9a-f]{32}\$[0-9a-f]{128}$/.test(hash)) throw Error('Invalid gateway response');
-  locked(()=>{
+  studentWrite(user,()=>{
     const tab=book().getSheetByName('Users'),row=rowFor(tab,user);
     if(!row) throw Error('User not found');
     tab.getRange(row,2).setValue(hash);
+    SpreadsheetApp.flush();
   });
   ui.alert('Yangi parolni o‘quvchiga shaxsan bering: '+password);
 }

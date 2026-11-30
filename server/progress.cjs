@@ -1,3 +1,4 @@
+const summarizeProgress=require('../public/progress-summary.js');
 const topics = require('../public/curriculum.js');
 const steps = new Map();
 for (const topic of topics) for (const section of topic.sections) for (const step of section.steps) {
@@ -20,20 +21,7 @@ function validate(state) {
         value.some((a,i) => a !== null && !(Number.isInteger(a) && a >= 0 && a < step.questions[i].options.length)))) invalid();
     }
   }
-  let practice=0, lessons=0, quizzes=0, passed=0, marks=0, max=0;
-  const individual = {};
-  for (const [key,step] of steps) {
-    if (!step.questions) { lessons++; if (state.done[key]) practice++; continue; }
-    quizzes++;
-    const answers = state.answers[key] || [];
-    const correct = step.questions.filter((q,i) => q.answer === answers[i]).length;
-    individual[key] = correct;
-    marks += correct;
-    max += step.questions.length;
-    if (state.done[key] && correct === step.questions.length) passed++;
-    else delete state.done[key];
-  }
-  return {practice,lessons,passed,quizzes,marks,max,individual,percentage:(practice+passed)/steps.size};
+  return summarizeProgress(steps,state,true);
 }
 module.exports = {empty,validate,fail};
 

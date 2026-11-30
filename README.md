@@ -1,8 +1,12 @@
-# CSS Workbench v1.1
+# CSS Workbench
 
 An Uzbek-language CSS classroom workbench with student accounts and progress saved to a private Google spreadsheet. Open the deployed HTTPS site to use the application. Opening the HTML file directly runs outside the authentication gateway.
 
-## Review v1.1 locally
+## Classroom curriculum
+
+The ten-topic release includes 104 practical exercises and 25 quizzes. [Complete lesson list, screenshots, verification and upgrade steps](docs/CURRICULUM.md).
+
+## Review locally
 
 Run `node tests/preview.mjs` from the project root, open `http://localhost:4173` and register a disposable account. This preview uses an in-memory spreadsheet and temporary credentials. Restarting the process clears its test accounts. See [v1.1 review and screenshots](review/v1.1/README.md) for changes and verification. The existing deployment configuration works with v1.1.
 
@@ -15,7 +19,7 @@ Run `node tests/preview.mjs` from the project root, open `http://localhost:4173`
 | `public/account.js`, `public/account.css` | Sign-in, registration, session restoration, local drafts, sync status, conflict resolution and responsive account UI. |
 | `netlify/functions/api.mjs` | Same-origin POST endpoint at `/api/workbench`. Supports register, login, logout, getSession, getProgress and saveProgress. Uses Node’s built-in crypto and fetch. |
 | `server/progress.cjs` | Validates curriculum keys, CSS strings, completion flags and answer indices. Derives teacher-facing totals and individual quiz scores. |
-| `apps-script/Code.gs` | Private spreadsheet adapter, setup and teacher password reset. Serializes spreadsheet operations with a script lock. |
+| `apps-script/Code.gs` | Private spreadsheet adapter, setup and teacher password reset. Serializes writes per student. Reads run concurrently. A short script lock protects lease claims, registration and new column allocation. |
 | `netlify.toml`, `.env.example` | Hosting configuration and placeholder environment variable names. Netlify publishes only the public directory. |
 | `backup/original.html` | Byte-for-byte copy of the original single-file application. |
 | `tests/`, `TEST-RESULTS.md` | Repeatable local checks and their coverage. |
@@ -52,6 +56,10 @@ You need a teacher-owned Google account that permits anonymous Apps Script web a
 
 For future Apps Script changes, save the code, then **Deploy → Manage deployments → Edit → New version → Deploy**. Keeping the same deployment keeps the existing URL.
 
+## Updating the existing classroom site
+
+Update the bound project's Code.gs and save. In **Deploy → Manage deployments**, edit the current web app, choose **New version**, then **Deploy**. Keep the deployment URL, owner and access settings. After that, publish the updated frontend and Netlify function together through your normal release process. Existing rows, passwords, secrets and environment variables carry forward. Skip spreadsheet initialization for this update.
+
 ## Reading and managing results
 
 **Users** holds a normalized username and a salted scrypt hash. **Progress** has one row per student. Filter or sort entire rows together. Leave the identifiers, headers, revision and JSON cells intact.
@@ -83,8 +91,11 @@ Drafts live under account- and tab-specific localStorage keys. A loaded lesson c
 
 ### Synchronization and recovery
 
+- The site and gateway share the same completion calculation across the whole curriculum. The site displays the percentage to the same precision as the default Progress column format (one decimal). A stale stored percentage is corrected on the student's next sync with the current revision.
+- **Hozir sinxronlash** immediately sends a pending draft, or checks the cloud when the editor is clean. The time shown is the gateway's most recent successful cloud read or save, displayed in the browser's local time. LastUpdated in the sheet continues to record student activity. A separate indicator stays visible until Sheets acknowledges the draft.
+- Hiding or closing the page triggers a best-effort flush. Small requests use keepalive. Drafts stay local until confirmed. On browsers supporting Web Locks, opening the same account recovers an abandoned tab's draft automatically. Conflicting revisions still prompt for a version choice.
 - Editing saves a local draft immediately. The cloud save waits for four seconds of inactivity. Successful practice or quiz completion schedules an immediate save. A one-minute timer checks for pending work without polling the server for clean accounts.
-- A save in progress captures one snapshot. Later changes stay dirty. Transient failures retry with exponential backoff up to two minutes. Reconnecting triggers a retry. A successful save removes the corresponding pending draft.
+- A save in progress captures one snapshot. Later changes stay dirty. Transient failures retry with exponential backoff and jitter. Reconnecting triggers a retry. A successful save removes the corresponding pending draft.
 - Separate tabs have separate draft keys. If another device saved first, both versions are retained until the student selects the local or cloud version. Choosing the local version retries against the latest known revision. An additional unsent draft can be opened from **Qurilmadagi qoralamani ochish**.
 - **Eski natijalarni import qilish** appears for existing anonymous progress accessible on the same browser origin. The student confirms ownership. Existing account entries win overlapping keys. The anonymous record is removed after a local account draft is secured. Browser storage from a different domain or a local file is isolated by the browser.
 - The gateway caps a request at 600,000 UTF-8 bytes. Oversize work stays local. Shorten large CSS drafts and save again. If the browser reports local storage is full, keep the tab open and copy your CSS before closing it.
@@ -93,7 +104,7 @@ Drafts live under account- and tab-specific localStorage keys. A loaded lesson c
 
 The credit-based Netlify Free plan includes **300 credits per month with a hard limit**. A production deploy uses 15 credits. Web requests, bandwidth and function compute also consume credits. Choose Free, leave billing upgrades unused, and monitor the team's usage during representative classes. Available usage is shared across the team. Capacity depends on student activity, deployment frequency and actual function duration. [Netlify credit-based plans](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) · [Netlify credit usage](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/)
 
-Google lists **six minutes per script execution, 30 simultaneous executions per user and 1,000 per script**. Owner-executed requests share the owner's limits. Properties operations also have daily quotas (50,000 on consumer accounts). View **Apps Script → Executions** for failures. No paid API, database service or billing activation is part of setup. Review current limits before expanding usage. [Google Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas)
+Google lists **six minutes per script execution, 30 simultaneous executions per user and 1,000 per script**. Owner-executed requests share the owner's limits. Each progress save briefly uses Script Properties to claim and release a student-specific lease. An interrupted script leaves a lease for at most ten minutes. Properties operations also have daily quotas (50,000 on consumer accounts). View **Apps Script → Executions** for failures. No paid API, database service or billing activation is part of setup. Review current limits before expanding usage. [Google Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas)
 
 ## Troubleshooting
 
