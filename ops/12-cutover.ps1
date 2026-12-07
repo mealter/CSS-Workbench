@@ -20,7 +20,7 @@
 # Secrets live only in DPAPI files and process memory. Reports contain no secrets.
 param(
   [Parameter(Mandatory)][ValidateSet('staging','production')][string]$Site,
-  [Parameter(Mandatory)][ValidateSet('store-secrets','convert-db','prepare-db','freeze','import','open','publish')][string]$Stage,
+  [Parameter(Mandatory)][ValidateSet('store-secrets','convert-db','prepare-db','freeze','import','open','publish','confirm')][string]$Stage,
   [string]$Snapshot, [string]$SourceId, [string]$DeployId, [string]$LocalOwnerUrl, [string]$RehearsalSourceId
 )
 $ErrorActionPreference = 'Stop'
@@ -121,6 +121,22 @@ function Probe(){
   try { $w = Invoke-WebRequest "$($pin.origin)/api/workbench" -Method Post -UseBasicParsing -ContentType 'application/json' -Headers $hdr -Body '{"action":"login","username":"cutover_probe","password":"not-a-real-password"}'; $res.api = [int]$w.StatusCode }
   catch { $res.api = [int]$_.Exception.Response.StatusCode; $sr = New-Object IO.StreamReader($_.Exception.Response.GetResponseStream()); $res.maintenance = ($sr.ReadToEnd() -match 'yangilanmoqda') }
   W "probe: $($res | ConvertTo-Json -Compress)"; return $res
+}
+
+# A production deploy counts as working only after the owner's canary account has logged in, read, written and read
+# back through a second session (ops/canary/check.mjs, run by the owner; the report holds no password). Unauthenticated
+# probes and static pages are not enough: the 2026-12-07 outage passed both.
+function Assert-Canary([datetime]$afterUtc){
+  if($Site -ne 'production'){ return }
+  $f = Join-Path $PSScriptRoot 'reports\13-canary-css-mashqlar.netlify.app.json'
+  $live = (Netlify).published_deploy.id
+  if(-not (Test-Path $f)){ throw "REFUSED: no canary report. Owner runs: node ops\canary\check.mjs <canary-username>" }
+  $r = Get-Content $f -Raw | ConvertFrom-Json
+  $done = [datetime]::Parse([string]$r.finishedAt,$null,[Globalization.DateTimeStyles]::RoundtripKind).ToUniversalTime()
+  if($r.result -ne 'PASS' -or $r.deploy.id -ne $live -or $done -lt $afterUtc.ToUniversalTime()){
+    throw "REFUSED: canary report $($r.result) for deploy $($r.deploy.id) at $($r.finishedAt); need PASS for live $live after $($afterUtc.ToUniversalTime().ToString('o')). Owner runs: node ops\canary\check.mjs <canary-username>"
+  }
+  W "canary PASS for live $live at $($r.finishedAt) ($(@($r.checks).Count) checks)"
 }
 
 switch($Stage){
@@ -225,6 +241,7 @@ console.log(JSON.stringify({newCredential:fresh,oldCredentialRejected:!!old.erro
   W "CONVERTED. Database is empty, marker 'production', not ready. Production site untouched."
 }
 'freeze' {
+  Assert-Canary ((Get-Date).ToUniversalTime().AddHours(-24))   # the Google-backed site must be verified working before the window
   $s = Netlify; W "published before freeze: $($s.published_deploy.id)"
   $existing = Get-SiteEnv
   $backup = "$($pin.private)\netlify-env-before-cutover.dpapi"
@@ -279,10 +296,17 @@ console.log(JSON.stringify({newCredential:fresh,oldCredentialRejected:!!old.erro
   Publish $normal
   $p = Probe; if($p.api -ne 401){ throw "unexpected probe status $($p.api) (expected 401 for an unknown account)" }
   if($Site -eq 'production'){ $null = Invoke-RestMethod "$base/deploys/$normal/lock" -Headers $head -Method Post; W "locked $normal" }
-  W "OPEN. recovery=$recovery normal=$normal. Run the canary checks now."
+  W "OPEN (NOT CONFIRMED). recovery=$recovery normal=$normal. Owner: node ops\canary\check.mjs <canary-username>; then -Stage confirm."
 }
 'publish' {
   if($DeployId -notmatch '^[0-9a-f]{24}$'){ throw '-DeployId required' }
   $null = Netlify; Publish $DeployId; $null = Probe
+  W "PUBLISHED (NOT CONFIRMED). Owner: node ops\canary\check.mjs <canary-username>; then -Stage confirm."
+}
+'confirm' {
+  $live = (Netlify).published_deploy.id
+  $at = [datetime]::Parse([string](Invoke-RestMethod "$base/deploys/$live" -Headers $head).published_at,$null,[Globalization.DateTimeStyles]::RoundtripKind)
+  Assert-Canary $at
+  W "CONFIRMED: $live passed the authenticated canary check after it was published."
 }
 }

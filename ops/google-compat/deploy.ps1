@@ -52,6 +52,6 @@ if($Stage -eq 'publish'){
   if($d.context -ne 'production'){ throw "REFUSED: $DeployId is a $($d.context) deploy without production secrets" }
   W "publishing $DeployId (was $($site.published_deploy.id))"
   $null = Invoke-RestMethod "$base/sites/$siteId/deploys/$DeployId/restore" -Headers $head -Method Post
-  for($i=0;$i -lt 30;$i++){ $s = Invoke-RestMethod "$base/sites/$siteId" -Headers $head; if($s.published_deploy.id -eq $DeployId){ W "LIVE: $DeployId"; exit 0 }; Start-Sleep 2 }
+  for($i=0;$i -lt 30;$i++){ $s = Invoke-RestMethod "$base/sites/$siteId" -Headers $head; if($s.published_deploy.id -eq $DeployId){ W "LIVE: $DeployId (NOT CONFIRMED until the owner runs: node ops/canary/check.mjs <canary-username>)"; exit 0 }; Start-Sleep 2 }
   throw "Publish of $DeployId not confirmed"
 }

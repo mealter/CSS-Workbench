@@ -4,7 +4,25 @@ Prepared 2026-12-07 by Claude for owner approval. **The live site and the Google
 Production today: `css-mashqlar`, live deploy `6b1644e224f24e617d0f4742` (Google-compatible release `fd46507`, Netlify production-context Git build, published deploy locked), Google Sheets + legacy Apps Script `67b732b`.
 
 ### Incident 2026-12-07 (fixed before cutover)
-The first release publish `6b16423ee7949c99142ff166` was a CLI draft. CLI drafts run in the `deploy-preview` context, and `GAS_SECRET`/`SESSION_SECRET` are production-context-only Netlify secrets, so every API call returned 503 "Xizmat vaqtincha ishlamayapti" from about 10:22 local time (05:22 UTC). The post-deploy probe missed it because a request without a session is rejected (401) before any secret is read. No account was partially created: registration fails on the IP hash (needs `SESSION_SECRET`) before Apps Script is called; the spreadsheet was never frozen. Fix: published `6b1644e224f24e617d0f4742`, the production-context Git build of the same commit (identical files), locked. **Rule: production is only ever published from a Netlify production-context build, never a CLI draft.** `6b16423e…` and `6b164258…` must never be republished.
+The first release publish `6b16423ee7949c99142ff166` was a CLI draft. CLI drafts run in the `deploy-preview` context, and `GAS_SECRET`/`SESSION_SECRET` are production-context-only Netlify secrets, so every API call returned 503 "Xizmat vaqtincha ishlamayapti" from **05:22:39 to 18:32:48 UTC (10:22–23:32 local, about 13 h 10 min)**, per Netlify's `published_at` timestamps. During that time nobody could register, log in or load progress; only tabs opened before 05:22 UTC kept the editor open. The post-deploy check missed it because it used only static pages and unauthenticated responses. No account was partially created: registration fails on the IP hash (needs `SESSION_SECRET`) before Apps Script is called; the spreadsheet was never frozen. Fix: published `6b1644e224f24e617d0f4742`, the production-context Git build of the same commit (identical files), locked. **Rule: production is only ever published from a Netlify production-context build, never a CLI draft.** `6b16423e…` and `6b164258…` must never be republished.
+
+**Deploy success rule (owner, 2026-12-07):** a production deploy counts as working only after the owner's canary account passes `node ops/canary/check.mjs <canary-username>`. The owner runs it in their own terminal, and the password is typed hidden. It checks that the published deploy is a locked production-context build. Then it runs: wrong password → 401; login; authenticated read; write (revision +1); an independent second session reads the write back; a stale-revision save is refused (409); the second session restores the lesson; logout. It writes `ops/reports/13-canary-css-mashqlar.netlify.app.json`, which holds no password. `ops/12-cutover.ps1` enforces this: `freeze` refuses without a PASS report from the last 24 h for the live Google deploy, and after `open`/`publish` the deploy is "NOT CONFIRMED" until `-Stage confirm` finds a PASS made after it was published.
+
+**Work made during the outage (draft recovery).** Reproduced on the exact live release (`fd46507` client, gateway and `Code.gs` on simulated Sheets, in Chrome) by removing the two secrets, as in production: `ops/outage/draft-recovery.mjs`, **9/9 PASS**:
+- Registration during the outage shows the reported message and creates no account.
+- A tab already open keeps every edit in `localStorage` ("Qurilmada saqlandi. Server hali tasdiqlamadi."). The server is untouched. After recovery the tab uploads the edit by itself with no reload: 9 s in the test. After a 13 h outage the retry back-off is capped at 120 s plus up to 60 s, so about 3 min if the tab and computer stayed on.
+- A tab closed during the outage: reopening it while the outage lasts shows the error and keeps the draft. The next visit after recovery, on the same browser, uploads the draft (revision +1).
+- If the student saved from another device first, returning to the outage device shows the "Nusxani tanlang" choice instead of overwriting. "Keep local" uploads the outage draft.
+- A weekly test submitted during the outage keeps its answers. Resubmitting after recovery records it once, with the same attempt ID.
+
+**What cannot be proven from the server:** drafts live only in each student's browser until that student returns.
+- A draft is lost if that browser's site data was cleared, if it was a private/incognito window that was closed, or if a school computer resets its profiles.
+- A draft is also overwritten if the student explicitly picks "use the cloud copy".
+- Only students with a tab opened **before 05:22 UTC** (10:22 local) could create such drafts, because nobody could log in afterwards.
+- How to check the real students (owner, read-only, in the spreadsheet's `Progress` sheet, column `LastUpdated`):
+  1. Students with `LastUpdated` today between about 04:00 and 05:22 UTC were active just before the outage. These are the candidates.
+  2. After they return, a newer `LastUpdated` with a higher `Revision` shows the upload.
+  3. Ask candidates whose row did not change to open the site on the same computer and browser they used that morning.
 
 **Owner decision (2026-12-07): reuse the existing `css-workbench-staging` Supabase project (Tokyo) as the production database.** No new project, no region change; moderate latency accepted. The `Hayda` project is not touched: every script connects only to the pinned project via its stored URI.
 
@@ -46,7 +64,13 @@ Cost: the Netlify team is on the **legacy Free plan**. It has no deploy credits,
    powershell -ExecutionPolicy Bypass -File ops\12-cutover.ps1 -Site production -Stage store-secrets
    ```
 2. **Pick a window:** about 45 minutes outside class time.
-3. **Create a canary student** on the live site before the window, for example `canary_test`, with any password you keep. It is used to check the site after cutover.
+3. **Create the canary student and pass the check (required before the window).**
+   1. Register it on the live site in the browser, for example `canary_test`, with a password you keep. This tests the real registration page.
+   2. Open one lesson, type something, and wait for "Barcha o‘zgarishlar saqlandi".
+   3. Run the check below. It must end in `PASS`. The cutover refuses to start without it.
+   ```powershell
+   node ops\canary\check.mjs canary_test
+   ```
 4. Optional, cosmetic: rename the Supabase project to `css-workbench` in its settings. Nothing depends on the name.
 
 ## 4. Procedure
@@ -61,7 +85,7 @@ Cost: the Netlify team is on the **legacy Free plan**. It has no deploy credits,
 | F. Export | You | Same as B, but keep `MIGRATION_FROZEN=1`. Send Claude the file path and the spreadsheet ID | None | same |
 | G. Import | Claude | `-Stage import -Snapshot <file> -SourceId <id>`: apply → verify (counts + SHA-256 per table) → activate. Then `ops\10-backup-restore.ps1 -Env production -Target <disposable local>` for the first backup and restore check | DB only | Any failure: stay frozen, investigate, or publish `6b1644e2…` (Sheets untouched → zero loss) |
 | H. Open | Claude | `-Stage open`: removes maintenance, triggers recovery + normal production builds, publishes normal, **locks** it | Site live on PostgreSQL. Existing cookies stay valid; local drafts sync | Before any student writes: publish `6b1644e2…` |
-| I. Canary | You + Claude | Canary student: log in, open a lesson, save, weekly test. Teacher: `/admin.html` login, find the canary, reset its password, forced change. Claude: probes and DB counts | – | App defect: publish the recovery deploy (same DB), or fix forward |
+| I. Canary | You + Claude | **You: `node ops\canary\check.mjs canary_test` must PASS against the new deploy; Claude: `-Stage confirm` (refuses otherwise). Until then the cutover is not complete.** Also in the browser: canary log in, open a lesson, save, weekly test. Teacher: `/admin.html` login, find the canary, reset its password, forced change. Claude: probes and DB counts | – | App defect: publish the recovery deploy (same DB), or fix forward |
 | J. Monitor | Claude | First class: errors, latency, rate limits, DB size | – | – |
 
 After the site reopens, going back to Google Sheets is supported **only if no student has written yet**. Claude checks this with SQL; there is no reverse migration. If students have written, the fallback targets are the PostgreSQL recovery deploy and the pg_dump backups. Keep the frozen spreadsheet, `6b1644e2…` and the env backup for at least 2 weeks.
