@@ -187,7 +187,7 @@ async function operation(c,op,b,secret,marker,deferred){
   if(!p)reject(503,'missing_progress');
   const revision=Number(p.revision),original=p.original,overrides=p.overrides;
   const state=curriculum.applyOverrides(original,overrides);
-  curriculum.validate(state);
+  curriculum.validate(state,overrides);
   const summary=p.summary, snapshot={state,revision,lastUpdated:p.updated,percentage:summary.percentage,totalSteps:summary.lessons+summary.quizzes,htmlMarks:summary.html.marks,htmlTotal:summary.html.lessons+summary.html.quizzes,htmlPercentage:Math.round(summary.html.percentage*1000)/10};
   if(['create','authFinish','read','sessionRead'].includes(op))return {...snapshot,...identity,...(s&&s.login!==id?{displayName:s.login}:{}),...(Object.keys(overrides).length?{overrides}:{})};
   if(op==='teacherSnapshot'||op==='teacherDetail'){
@@ -195,13 +195,16 @@ async function operation(c,op,b,secret,marker,deferred){
     if(op==='teacherSnapshot')return detail;
     const history=await rows('SELECT * FROM admin_history WHERE student=$1 ORDER BY seq DESC LIMIT 50',id);
     const weekly=(await rows(attemptQuery+'WHERE student=$1 ORDER BY submitted',id)).map(a=>({id:a.id,title:a.result.testName,score:result(a).score,maximum:a.result.maximum,incorrect:result(a).incorrect,version:a.version||0,at:a.submitted}));
-    return {...detail,name:s.login,registered:s.metadata.registered,lastLogin:s.metadata.lastLogin,weekly,audit:history.map(h=>[h.at,h.actor,id,h.operation,json(h.previous),json(h.updated),h.status])};
+    return {...detail,undo:curriculum.undoStack(p.undo).length,name:s.login,registered:s.metadata.registered,lastLogin:s.metadata.lastLogin,weekly,audit:history.map(h=>[h.at,h.actor,id,h.operation,json(h.previous),json(h.updated),h.status])};
   }
   if(op==='teacherCommit'){
     if(b.revision!==revision)reject(409,'record_changed');
-    const previous={};
+    const previous={},stack=[...curriculum.undoStack(p.undo)];
     for(const [k,v] of Object.entries(b.edits)){previous[k]=overrides[k]??null;if(v===null)delete overrides[k];else overrides[k]=v;}
-    await rows('UPDATE progress SET overrides=$2,undo=$3,revision=revision+1,updated=$4,summary=$5 WHERE student=$1',id,json(overrides),json(b.undo?null:previous),now,json(b.summary));
+    // Each teacher change pushes the exact prior overlay values; undo pops the newest one.
+    if(b.undo){if(!same(stack.at(-1),b.edits))reject(409,'record_changed');stack.pop();}
+    else{stack.push(previous);stack.splice(0,Math.max(0,stack.length-curriculum.UNDO_DEPTH));}
+    await rows('UPDATE progress SET overrides=$2,undo=$3,revision=revision+1,updated=$4,summary=$5 WHERE student=$1',id,json(overrides),stack.length?json(stack):null,now,json(b.summary));
     await audit(teacher.actor,id,b.undo?'undo':'progress',previous,b.edits);return {revision:revision+1};
   }
   if(op!=='save')reject(400,'invalid_progress');
@@ -210,9 +213,13 @@ async function operation(c,op,b,secret,marker,deferred){
     if(original.done[k])b.state.done[k]=true;else delete b.state.done[k];
     if(Array.isArray(v)){if(original.answers[k])b.state.answers[k]=original.answers[k];else delete b.state.answers[k];}
   }
+  // The stored original keeps only genuine completions; the summary is recomputed here with the
+  // teacher overlay so awards count identically for the student, the dashboard and the database.
+  curriculum.validate(b.state);
+  const next=curriculum.validate(curriculum.applyOverrides(b.state,overrides),overrides);
   const identical=same(original,b.state);
-  if(identical&&same(summary,b.summary))return {revision,percentage:summary.percentage,lastUpdated:p.updated};
+  if(identical&&same(summary,next))return {revision,percentage:summary.percentage,lastUpdated:p.updated};
   if(b.revision!==revision)reject(409,'record_changed');
-  await rows('UPDATE progress SET original=$2,summary=$3,revision=$4,updated=$5 WHERE student=$1',id,json(b.state),json(b.summary),revision+(identical?0:1),identical?p.updated:now);
-  return {revision:revision+(identical?0:1),percentage:b.summary.percentage,lastUpdated:identical?p.updated:now};
+  await rows('UPDATE progress SET original=$2,summary=$3,revision=$4,updated=$5 WHERE student=$1',id,json(b.state),json(next),revision+(identical?0:1),identical?p.updated:now);
+  return {revision:revision+(identical?0:1),percentage:next.percentage,lastUpdated:identical?p.updated:now};
 }

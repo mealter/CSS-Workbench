@@ -221,16 +221,21 @@ export async function teacher(req,b,context){
     const detail=await sheets(b.action==='teacherDetail'?'teacherDetail':'teacherSnapshot',{...auth,user});
     if(b.action==='teacherDetail')return reply(detail);
     if(b.revision!==detail.revision)fail(409,messages.record_changed);
-    const edits=b.action==='teacherUndo'?detail.undo:b.edits;
+    // The undo record is a stack of previous overlay values (older releases stored a single entry).
+    const edits=b.action==='teacherUndo'?progress.undoStack(detail.undo).at(-1):b.edits;
     if(!edits||typeof edits!=='object'||Array.isArray(edits)||!Object.keys(edits).length)fail(400,'O‘zgartirishni tanlang.');
+    const postgres=process.env.WORKBENCH_STORAGE==='postgres';
     const overrides={...detail.overrides};
     for(const [id,value] of Object.entries(edits)){
       const step=progress.steps.get(id);
-      if(!step || !(value===null || (step.questions?Array.isArray(value)&&value.length===step.questions.length&&value.every((a,i)=>a===null||Number.isInteger(a)&&a>=0&&a<step.questions[i].options.length):typeof value==='boolean')))fail(400,'Tuzatish qiymati yaroqsiz.');
+      const answers=step?.questions&&Array.isArray(value)&&value.length===step.questions.length&&value.every((a,i)=>a===null||Number.isInteger(a)&&a>=0&&a<step.questions[i].options.length);
+      // A boolean on a quiz is a teacher award or withdrawal; it never writes student answers.
+      // Only the PostgreSQL backend stores and summarizes quiz awards.
+      if(!step || !(value===null || answers || typeof value==='boolean'&&(!step.questions||postgres)))fail(400,'Tuzatish qiymati yaroqsiz.');
       if(value===null)delete overrides[id];else overrides[id]=value;
     }
     const state=progress.applyOverrides(detail.original,overrides);
-    const summary=progress.validate(state);
+    const summary=progress.validate(state,overrides);
     return reply(await sheets('teacherCommit',{...auth,user,revision:b.revision,edits,summary,quizDone:state.done,undo:b.action==='teacherUndo'}));
   }
   if(b.action==='teacherSearch'){

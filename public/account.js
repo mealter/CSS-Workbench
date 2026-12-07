@@ -50,7 +50,7 @@ function createAccount({legacyKey,topics,read,restore}) {
     return state;
   }
   function updatePercent() {
-    const totals=summarizeCourses(steps,protect(read()),true);
+    const totals=summarizeCourses(steps,protect(read()),true,corrections);
     el('percent').textContent='CSS: '+Number((totals.css.percentage*100).toFixed(1))+'% · HTML: '+Number((totals.html.percentage*100).toFixed(1))+'%';
   }
   function queue(ms) {
@@ -186,7 +186,7 @@ function createAccount({legacyKey,topics,read,restore}) {
     revision=snapshot.revision;base=cloudBase;
     el('auth').hidden=true;el('app').hidden=false;el('who').dataset.studentId=user;el('who').textContent=snapshot.displayName||user;
     const state=protect(cached?cached.state:snapshot.state);
-    const summaries=summarizeCourses(steps,state,true),fraction=summaries.css.percentage;
+    const summaries=summarizeCourses(steps,state,true,corrections),fraction=summaries.css.percentage;
     restore(state);updatePercent(fraction);stamp(snapshot);
     lastSnapshot=JSON.stringify(state);
     dirty=snapshot.totalSteps!==cssCount || snapshot.htmlTotal!==htmlCount || snapshot.htmlPercentage!==Math.round(summaries.html.percentage*1000)/10 || snapshot.htmlMarks!==summaries.html.marks || lastSnapshot!==cloudBase || (typeof snapshot.percentage==='number' && fraction!==snapshot.percentage);
@@ -212,7 +212,7 @@ function createAccount({legacyKey,topics,read,restore}) {
       // A legacy pass and a newer unfinished answer set may refer to the same quiz.
       for(const topic of topics) for(const step of topic.steps){
         const id=topic.id+'/'+step.id;
-        if(step.questions && !step.questions.every((q,i)=>merged.answers[id]?.[i]===q.answer)) delete merged.done[id];
+        if(step.questions && corrections[id]!==true && !step.questions.every((q,i)=>merged.answers[id]?.[i]===q.answer)) delete merged.done[id];
       }
       if(otherKey){if(dirty && !confirm('Joriy qoralama o‘rniga tanlangan nusxa ochilsinmi?')) return;
         const cloud=await api('getProgress',{expectedUser:user});
@@ -345,7 +345,7 @@ function createAccount({legacyKey,topics,read,restore}) {
         return;
       }
       revision=cloud.revision;base=JSON.stringify(cloud.state);
-      const summaries=summarizeCourses(steps,cloud.state,true),fraction=summaries.css.percentage;
+      const summaries=summarizeCourses(steps,cloud.state,true,corrections),fraction=summaries.css.percentage;
       const canonical=JSON.stringify(cloud.state);
       if(canonical!==lastSnapshot)restore(cloud.state);
       lastSnapshot=canonical;updatePercent(fraction);stamp(cloud);
@@ -363,7 +363,7 @@ function createAccount({legacyKey,topics,read,restore}) {
   window.addEventListener('online',()=>{delay=0;queue(0);if(user&&!dirty)status(saved);});
   window.addEventListener('offline',()=>{if(user)status(offline);});
   setInterval(()=>{if(dirty&&!busy&&!delay)sync();},60000);
-  return {changed,async start(){
+  return {changed,awarded:key=>corrections[key]===true,async start(){
     loading(true);
     try{const s=await api('getSession',{withProgress:true});await acceptSession(s);}
     catch(e){if(e.status!==401)el('authMsg').textContent=e.status?e.message:'Hisobni yuklab bo‘lmadi. Ulanish va brauzer xotirasini tekshiring.';}

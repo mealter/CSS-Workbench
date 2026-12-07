@@ -6,7 +6,7 @@ for (const topic of topics) for (const section of topic.sections) for (const ste
 }
 const empty = () => ({done:{}, code:{}, answers:{}});
 function fail(status, message) { throw Object.assign(new Error(message), {status}); }
-function validate(state) {
+function validate(state,awards={}) {
   const invalid = () => fail(422, 'Natijalar formati noto‘g‘ri.');
   const record = v => v && typeof v === 'object' && !Array.isArray(v);
   if (!record(state) || Object.keys(state).length !== 3) invalid();
@@ -21,7 +21,7 @@ function validate(state) {
         value.some((a,i) => a !== null && !(Number.isInteger(a) && a >= 0 && a < step.questions[i].options.length)))) invalid();
     }
   }
-  const courses=summarizeProgress.courses(steps,state,true);
+  const courses=summarizeProgress.courses(steps,state,true,awards);
   return {...courses.css,html:courses.html};
 }
 function applyOverrides(original,overrides){
@@ -32,5 +32,8 @@ function applyOverrides(original,overrides){
   }
   return state;
 }
-module.exports = {empty,validate,fail,steps,applyOverrides};
+// Teacher undo history: newest last. A single object is the pre-stack format.
+const UNDO_DEPTH=50;
+const undoStack=undo=>Array.isArray(undo)?undo:undo&&typeof undo==='object'?[undo]:[];
+module.exports = {empty,validate,fail,steps,applyOverrides,undoStack,UNDO_DEPTH};
 

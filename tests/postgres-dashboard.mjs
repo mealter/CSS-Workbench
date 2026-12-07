@@ -79,7 +79,7 @@ export async function rehearseDashboard(hosted=false){
     await card.click();await teacher.waitForSelector('#recovery');
     teacher.on('dialog',dialog=>dialog.accept());
     const baseline=await read(student);
-    await mutate(teacher.locator('#bulk button').filter({hasText:'HTML mashqlarini yakunlash'}));
+    await mutate(teacher.locator('#bulk button').filter({hasText:'HTML kursini 100% yakunlash'}));
     const bulk=await read(student);
     assert.ok(Object.keys(bulk.overrides).filter(k=>k.startsWith('html-')&&bulk.state.done[k]).length>1);
     await mutate(teacher.locator('#undo'));

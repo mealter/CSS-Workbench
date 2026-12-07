@@ -90,7 +90,8 @@ async function openStudent(id){
   byId('overview').hidden=true;byId('detail').hidden=false;byId('student').textContent=d.name;
   byId('profile').textContent='Doimiy ID · '+id+' | Ro‘yxatdan o‘tgan · '+date(d.registered)+' | Oxirgi kirish · '+date(d.lastLogin);
   byId('alias').value=d.name;byId('percentages').textContent='HTML · '+pct((d.htmlPercentage||0)/100)+'   CSS · '+pct(d.percentage);
-  drawCurriculum();drawWeekly();byId('undo').disabled=!d.undo;
+  drawCurriculum();drawWeekly();
+  const undo=typeof d.undo==='number'?d.undo:Array.isArray(d.undo)?d.undo.length:d.undo?1:0;byId('undo').disabled=!undo;byId('undo').textContent='Oxirgi tuzatishni qaytarish'+(undo?' ('+undo+')':'');
   const ops={rename:'Nomi o‘zgardi',progress:'Natija tuzatildi',undo:'Tuzatish qaytarildi',revoke:'Seanslar bekor qilindi',reset:'Vaqtinchalik parol berildi',weekly:'Haftalik natija tuzatildi'};
   const history=byId('history');history.replaceChildren();
   const terms={correct:'To‘g‘ri',incorrect:'Noto‘g‘ri',attempt:'Urinish',revoked:'Bekor qilindi',temporary:'Vaqtinchalik parol',permanent:'Doimiy parol'};
@@ -114,60 +115,124 @@ async function modify(action,fields={}){
 }
 byId('rename').onclick=()=>run(()=>modify('teacherRename',{name:byId('alias').value}));
 byId('revoke').onclick=()=>run(()=>confirm('Ochiq seanslar bekor qilinsinmi?')&&modify('teacherRevoke'));
-byId('undo').onclick=()=>run(()=>confirm('Oxirgi natija tuzatishi qaytarilsinmi?')&&modify('teacherUndo'));
-async function edit(keys,value,bulk=false){
-  if(!keys.length)throw Error('Avval mashqlarni tanlang.');
-  if(bulk&&!confirm(keys.length+' ta mashq holati o‘zgartirilsinmi?'))return;
-  const latest=detail,previous=byId('percentages').textContent;
-  const preview=structuredClone(latest.state);
-  for(const key of keys){
-    if(value===null){
-      if(latest.original.done[key])preview.done[key]=true;else delete preview.done[key];
-      if(latest.original.answers[key])preview.answers[key]=latest.original.answers[key];else delete preview.answers[key];
-    }else{
-      if(Array.isArray(value))preview.answers[key]=value;
-      if(value)preview.done[key]=true;else delete preview.done[key];
-    }
+byId('undo').onclick=()=>run(()=>confirm('Oxirgi o‘qituvchi tuzatishi qaytarilsinmi? Oldingi holat aynan tiklanadi.')&&modify('teacherUndo'));
+// Teacher completion. The overlay never writes student code or answers: `true`/`false` award or
+// withdraw completion (practical steps and quizzes alike), `null` returns to the student's own work.
+const isQuiz=key=>!!courseSteps.get(key)?.questions;
+const correctCount=(key,answers)=>courseSteps.get(key).questions.filter((q,i)=>q.answer===(answers||[])[i]).length;
+function genuine(key){
+  if(!detail.original.done[key])return false;
+  return !isQuiz(key)||correctCount(key,detail.original.answers[key])===courseSteps.get(key).questions.length;
+}
+const effective=key=>!!detail.state.done[key];
+function overlay(original,overrides){
+  const state=structuredClone(original);
+  for(const [key,value] of Object.entries(overrides)){
+    if(Array.isArray(value))state.answers[key]=value;
+    if(value)state.done[key]=true;else delete state.done[key];
   }
-  const totals=summarizeCourses(courseSteps,preview);
+  return state;
+}
+// The smallest overlay change that makes every key complete (or incomplete).
+function plan(keys,complete){
+  const edits={};
+  for(const key of keys){
+    if(effective(key)===complete)continue;
+    // Removing the overlay is enough when the student's own work already has the wanted state.
+    edits[key]=genuine(key)===complete&&Object.hasOwn(detail.overrides,key)?null:complete;
+  }
+  return edits;
+}
+async function apply(edits,message){
+  const keys=Object.keys(edits);
+  if(!keys.length){byId('notice').textContent='O‘zgartirish kerak emas: tanlangan qadamlar allaqachon shu holatda.';return;}
+  if(message&&!confirm(message+'\n'+keys.length+' ta qadam o‘zgaradi. Bu amalni “Oxirgi tuzatishni qaytarish” bilan bekor qilish mumkin.'))return;
+  const latest=detail,previous=byId('percentages').textContent,overrides={...latest.overrides};
+  for(const [key,value] of Object.entries(edits))if(value===null)delete overrides[key];else overrides[key]=value;
+  const totals=summarizeCourses(courseSteps,overlay(latest.original,overrides),true,overrides);
   byId('percentages').textContent='HTML · '+pct(totals.html.percentage)+'   CSS · '+pct(totals.css.percentage)+' · Saqlanmoqda…';
-  try{await modify('teacherEdit',{edits:Object.fromEntries(keys.map(k=>[k,value]))});}
+  try{await modify('teacherEdit',{edits});}
   catch(error){if(detail===latest)byId('percentages').textContent=previous;throw error;}
 }
-function drawCurriculum(){
-  const area=byId('topics'),quizzes=byId('quizzes'),bulk=byId('bulk');area.replaceChildren();quizzes.replaceChildren();bulk.replaceChildren();
-  const all=[],selected=new Set();
-  for(const topic of curriculum){
-    const group=create('details'),quizGroup=create('details'),ids=[];
-    group.append(create('summary',topic.title));quizGroup.append(create('summary',topic.title));
-    group.append(button('Mavzudagi mashqlarni yakunlash',()=>edit(ids,true,true)));
-    for(const section of topic.sections)for(const step of section.steps){
-      const key=topic.id+'/'+step.id,row=create('div');row.className='exercise';
-      if(step.questions){
-        const original=detail.original.answers[key]||[],effective=detail.state.answers[key]||[];
-        const score=answers=>step.questions.filter((q,i)=>q.answer===answers[i]).length;
-        const panel=create('details');panel.append(create('summary',step.title+' · '+score(effective)+'/'+step.questions.length+(key in detail.overrides?' · O‘qituvchi tuzatgan':'')));
-        panel.append(create('p',original.length?'O‘quvchi natijasi · '+score(original):'O‘quvchi javob bermagan'));
-        const selectors=step.questions.map((q,i)=>{
-          const label=create('label',q.q),select=create('select');select.append(new Option('Javobsiz',''));
-          q.options.forEach((o,j)=>select.append(new Option(o,String(j))));select.value=effective[i]??'';label.append(select);panel.append(label);return select;
-        });
-        panel.append(button('Javoblarni tuzatish',()=>confirm('Test javoblariga tuzatish saqlansinmi?')&&edit([key],selectors.map(s=>s.value===''?null:Number(s.value)))));
-        if(key in detail.overrides)panel.append(button('Asl javoblarni qaytarish',()=>edit([key],null)));
-        quizGroup.append(panel);continue;
-      }
-      all.push(key);ids.push(key);const check=create('input');check.type='checkbox';
-      check.onchange=()=>check.checked?selected.add(key):selected.delete(key);
-      const label=create('label');label.append(check,step.title);row.append(label);
-      const done=!!detail.state.done[key];row.append(create('small',(done?'Bajarilgan':'Bajarilmagan')+(key in detail.overrides?' · O‘qituvchi belgilagan':'')),
-        button(done?'Bajarilmagan deb belgilash':'Bajarildi',()=>edit([key],!done)));
-      if(key in detail.original.code){const code=create('details');code.append(create('summary','Saqlangan kod'),create('pre',detail.original.code[key]));row.append(code);}
-      group.append(row);
-    }
-    area.append(group);if(quizGroup.children.length>1)quizzes.append(quizGroup);
+const complete=(keys,message)=>apply(plan(keys,true),message);
+function stepStatus(key){
+  const has=Object.hasOwn(detail.overrides,key),value=detail.overrides[key],done=effective(key);
+  let text=done?'Bajarilgan':'Bajarilmagan';
+  if(has)text+=Array.isArray(value)?' · O‘qituvchi javoblarni tuzatgan':value===true?' · O‘qituvchi belgilagan':' · O‘qituvchi bekor qilgan';
+  else if(done)text+=' · O‘quvchi bajargan';
+  if(isQuiz(key)){
+    const n=courseSteps.get(key).questions.length,answers=detail.original.answers[key];
+    text+=' · O‘quvchi natijasi '+(answers?correctCount(key,answers)+'/'+n:'yo‘q');
   }
-  for(const course of ['HTML','CSS','Barcha'])bulk.append(button(course+' mashqlarini yakunlash',()=>edit(all.filter(k=>course==='Barcha'||(course==='HTML')===k.startsWith('html-')),true,true)));
-  bulk.append(button('Tanlanganlarni bajarilmagan deb belgilash',()=>edit([...selected],false,true)));
+  return text;
+}
+function drawCurriculum(){
+  const area=byId('topics'),quizzes=byId('quizzes'),bulk=byId('bulk');
+  const open=new Set([...document.querySelectorAll('#topics details[data-topic][open],#quizzes details[data-topic][open]')].map(d=>d.parentElement.id+'/'+d.dataset.topic));
+  area.replaceChildren();quizzes.replaceChildren();bulk.replaceChildren();
+  const selected=new Set(),keys=[...courseSteps.keys()];
+  const html=keys.filter(k=>k.startsWith('html-')),css=keys.filter(k=>!k.startsWith('html-'));
+  const group=(title,...buttons)=>{const box=create('div'),list=create('div');box.className='actions';list.className='buttons';list.append(...buttons);box.append(create('strong',title),list);bulk.append(box);};
+  group('Butun kurs',
+    button('Barcha amaliy mashqlarni yakunlash',()=>complete(keys.filter(k=>!isQuiz(k)),'Barcha amaliy mashqlar bajarilgan deb belgilansinmi?')),
+    button('Barcha mavzu testlarini yakunlash',()=>complete(keys.filter(isQuiz),'Barcha mavzu testlari o‘qituvchi tomonidan bajarilgan deb belgilansinmi? O‘quvchi javoblari o‘zgarmaydi.')),
+    button('HTML kursini 100% yakunlash',()=>complete(html,'HTML kursidagi barcha mashq va testlar bajarilgan deb belgilansinmi?')),
+    button('CSS kursini 100% yakunlash',()=>complete(css,'CSS kursidagi barcha mashq va testlar bajarilgan deb belgilansinmi?')),
+    button('Ikkala kursni 100% yakunlash',()=>complete(keys,'HTML va CSS kurslaridagi barcha mashq va testlar bajarilgan deb belgilansinmi?')));
+  group('Tanlanganlar',
+    button('Bajarildi deb belgilash',()=>apply(plan([...selected],true),'Tanlangan qadamlar bajarilgan deb belgilansinmi?')),
+    button('Bajarilmagan deb belgilash',()=>apply(plan([...selected],false),'Tanlangan qadamlar bajarilmagan deb belgilansinmi?')),
+    button('Asl holatga qaytarish',()=>apply(Object.fromEntries([...selected].filter(k=>Object.hasOwn(detail.overrides,k)).map(k=>[k,null])),'Tanlangan qadamlardagi o‘qituvchi belgilari olib tashlansinmi?')));
+  group('O‘qituvchi belgilari',
+    button('Barcha o‘qituvchi belgilarini olib tashlash',()=>apply(Object.fromEntries(Object.keys(detail.overrides).map(k=>[k,null])),'Bu o‘quvchidagi barcha o‘qituvchi belgilari va javob tuzatishlari olib tashlansinmi? O‘quvchining o‘z natijalari qoladi.')));
+  for(const topic of curriculum){
+    const box=create('details'),ids=[],quizGroup=create('details');
+    box.dataset.topic=quizGroup.dataset.topic=topic.id;box.open=open.has('topics/'+topic.id);quizGroup.open=open.has('quizzes/'+topic.id);
+    const topicKeys=topic.sections.flatMap(section=>section.steps.map(step=>topic.id+'/'+step.id));
+    const doneCount=topicKeys.filter(effective).length;
+    box.append(create('summary',topic.title+' · '+doneCount+'/'+topicKeys.length+' · '+pct(doneCount/topicKeys.length)));
+    quizGroup.append(create('summary',topic.title));
+    const actions=create('div');actions.className='line';
+    actions.append(button('Mavzuni 100% yakunlash',()=>complete(topicKeys,topic.title+' mavzusidagi barcha mashq va testlar bajarilgan deb belgilansinmi?')),
+      button('Mavzudagi amaliy mashqlar',()=>complete(topicKeys.filter(k=>!isQuiz(k)),topic.title+' mavzusidagi amaliy mashqlar bajarilgan deb belgilansinmi?')),
+      button('Mavzu testlari',()=>complete(topicKeys.filter(isQuiz),topic.title+' mavzusidagi testlar o‘qituvchi tomonidan bajarilgan deb belgilansinmi?')));
+    box.append(actions);
+    for(const section of topic.sections)for(const step of section.steps){
+      const key=topic.id+'/'+step.id,row=create('div'),done=effective(key);row.className='exercise';row.dataset.key=key;ids.push(key);
+      const check=create('input');check.type='checkbox';check.onchange=()=>check.checked?selected.add(key):selected.delete(key);
+      const label=create('label'),kind=create('span',step.questions?'Test':'Amaliy');kind.className='kind';
+      label.append(check,kind,step.title);
+      const controls=create('div');controls.className='controls';
+      controls.append(button(done?'Bajarilmagan deb belgilash':'Bajarildi',()=>apply(plan([key],!done))));
+      if(Object.hasOwn(detail.overrides,key))controls.append(button('Asl holat',()=>apply({[key]:null})));
+      row.append(label,create('small',stepStatus(key)),controls);
+      if(key in detail.original.code){const code=create('details');code.append(create('summary','Saqlangan kod'),create('pre',detail.original.code[key]));row.append(code);}
+      box.append(row);
+      if(step.questions)quizGroup.append(quizPanel(key,step));
+    }
+    area.append(box);if(quizGroup.children.length>1)quizzes.append(quizGroup);
+  }
+}
+// Read-only view of the student's own answers, with the optional per-answer correction overlay.
+function quizPanel(key,step){
+  const original=detail.original.answers[key]||[],corrected=Array.isArray(detail.overrides[key])?detail.overrides[key]:null;
+  const panel=create('details'),n=step.questions.length;
+  panel.append(create('summary',step.title+' · '+stepStatus(key)));
+  const list=create('ol');list.className='questions';
+  const selectors=step.questions.map((q,i)=>{
+    const item=create('li'),text=create('span',q.q),select=create('select'),own=original[i];
+    text.className='question-text';text.id='q-'+key.replace(/[^a-z0-9]/gi,'-')+'-'+i;select.setAttribute('aria-labelledby',text.id);
+    select.append(new Option('Javobsiz',''));q.options.forEach((o,j)=>select.append(new Option(o,String(j))));
+    select.value=(corrected?corrected[i]:own)??'';
+    const note=create('small',own==null?'O‘quvchi javob bermagan':'O‘quvchi javobi: '+q.options[own]+(own===q.answer?' · to‘g‘ri':' · noto‘g‘ri'));
+    item.append(text,select,note);list.append(item);return select;
+  });
+  panel.append(list);
+  const controls=create('div');controls.className='line';
+  controls.append(button('Javoblar tuzatishini saqlash',()=>confirm('Bu o‘quvchi javoblari ustidan o‘qituvchi tuzatishi sifatida saqlanadi. Davom etilsinmi?')&&apply({[key]:selectors.map(s=>s.value===''?null:Number(s.value))})));
+  if(corrected)controls.append(button('Asl javoblarni qaytarish',()=>apply({[key]:null})));
+  panel.append(controls,create('small','Asl natija · '+(original.length?correctCount(key,original)+'/'+n:'javob yo‘q')));
+  return panel;
 }
 function drawWeekly(){
   const root=byId('weekly');root.replaceChildren();

@@ -24,7 +24,7 @@ try{
   await teacher.waitForSelector('#dashboard');await teacher.fill('#query',' PU ');await teacher.locator('#cards button').first().click();
   await teacher.waitForSelector('#recovery');
   teacher.on('dialog',d=>d.accept());
-  await teacher.locator('#bulk button').filter({hasText:'HTML mashqlarini yakunlash'}).click();
+  await teacher.locator('#bulk button').filter({hasText:'Barcha amaliy mashqlarni yakunlash'}).click();
   await teacher.waitForFunction(()=>!document.querySelector('#percentages').textContent.includes('HTML · 0%'));
   await teacher.click('#undo');await teacher.waitForFunction(()=>document.querySelector('#percentages').textContent.includes('HTML · 0%'));
   await teacher.locator('#topics details').first().locator('summary').first().click();

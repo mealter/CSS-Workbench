@@ -974,6 +974,8 @@ function updateQBar() {
   if (res && res.every(r => r === 'ok')) { s = 'pass'; text = 'Barcha javoblar toʻgʻri. Zoʻr!'; }
   else if (res && res.some(r => r)) { s = 'fail'; text = n + ' tadan ' + res.filter(r => r === 'ok').length + ' tasi toʻgʻri.'; }
   else text = answered ? n + ' ta savoldan ' + answered + ' tasiga javob berildi.' : 'Har bir savolga javob bering, keyin tekshiring.';
+  // A teacher award completes the quiz without changing the student's own answers.
+  if (s !== 'pass' && account.awarded(keyOf(T, Q))) text = 'O‘qituvchi bu testni bajarilgan deb belgilagan. ' + text;
   const st = $('#qStatus'); st.dataset.s = s; st.textContent = text;
   const btn = $('#qBtn');
   btn.textContent = s === 'pass' ? nextLabel() : 'Javoblarni tekshirish';
@@ -993,7 +995,7 @@ quizEl.addEventListener('change', ev => {
   if (!inp.matches || !inp.matches('input[type="radio"]')) return;
   const qi = +inp.dataset.q, Q = step();
   state.answers[qi] = +inp.value;
-  delete store.done[keyOf(state.topic, Q)]; renderNav();
+  if (!account.awarded(keyOf(state.topic, Q))) delete store.done[keyOf(state.topic, Q)]; renderNav();
   store.answers[keyOf(state.topic, Q)] = state.answers.slice(); saveStore();
   if (state.qres) state.qres[qi] = null;
   applyQ(qi); updateQBar();

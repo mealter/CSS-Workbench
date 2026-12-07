@@ -82,7 +82,9 @@ export default async function handler(req,context) {
     const fingerprint=tag;
     if(b.action==='getProgress') return reply(await sheets('read',{user,fingerprint}));
     if(!Number.isSafeInteger(b.revision)||b.revision<0) return reply({},400);
-    const summary=validate(b.state);
+    // PostgreSQL recomputes the summary with the teacher overlay, so it needs the state exactly as the
+    // student saw it (including teacher-awarded quizzes) to detect a stale browser session.
+    const summary=validate(process.env.WORKBENCH_STORAGE==='postgres'?structuredClone(b.state):b.state);
     return reply(await sheets('save',{user,fingerprint,state:b.state,summary,revision:b.revision}));
   } catch(e) {
     // Never log a request, username, token, upstream body, error stack or credential.

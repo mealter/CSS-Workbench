@@ -15,12 +15,14 @@
 #   -Stage import -Snapshot <file> -SourceId <spreadsheet id>
 #                              Seal the snapshot (DPAPI), importer apply -> verify -> activate.
 #   -Stage open                Remove maintenance, build recovery + normal drafts, publish normal (production: lock it).
+#   -Stage release             After the cutover: build recovery + normal production deploys of origin/master (no maintenance),
+#                              publish normal and lock it. Same canary/confirm gate as open.
 #   -Stage publish -DeployId <id>   Publish (restore) a recorded deploy. Rollback = this.
 #   -LocalOwnerUrl <url>       Rehearsal only: run prepare-db/import against a disposable 127.0.0.1 database.
 # Secrets live only in DPAPI files and process memory. Reports contain no secrets.
 param(
   [Parameter(Mandatory)][ValidateSet('staging','production')][string]$Site,
-  [Parameter(Mandatory)][ValidateSet('store-secrets','convert-db','prepare-db','freeze','import','open','publish','confirm')][string]$Stage,
+  [Parameter(Mandatory)][ValidateSet('store-secrets','convert-db','prepare-db','freeze','import','open','release','publish','confirm')][string]$Stage,
   [string]$Snapshot, [string]$SourceId, [string]$DeployId, [string]$LocalOwnerUrl, [string]$RehearsalSourceId
 )
 $ErrorActionPreference = 'Stop'
@@ -315,6 +317,17 @@ console.log(JSON.stringify({newCredential:fresh,oldCredentialRejected:!!old.erro
   $p = Probe; if($p.api -ne 401){ throw "unexpected probe status $($p.api) (expected 401 for an unknown account)" }
   if($Site -eq 'production'){ $null = Invoke-RestMethod "$base/deploys/$normal/lock" -Headers $head -Method Post; W "locked $normal" }
   W "OPEN (NOT CONFIRMED). recovery=$recovery normal=$normal. Owner: node ops\canary\check.mjs <canary-username>; then -Stage confirm."
+}
+'release' {
+  $was = (Netlify).published_deploy.id
+  $storage = ((Get-SiteEnv | Where-Object key -eq 'WORKBENCH_STORAGE').values | Select-Object -First 1).value
+  if($storage -ne 'postgres' -or (Get-SiteEnv | Where-Object key -eq 'WORKBENCH_MAINTENANCE')){ throw "REFUSED: release is only for the open PostgreSQL site (storage=$storage)" }
+  Set-SiteEnv 'WORKBENCH_RECOVERY_ONLY' '1'; $recovery = Deploy-Draft 'recovery'
+  Set-SiteEnv 'WORKBENCH_RECOVERY_ONLY' '0'; $normal = Deploy-Draft 'normal'
+  Publish $normal
+  $p = Probe; if($p.api -ne 401){ W "probe $($p.api); rolling back to $was"; Publish $was; throw "unexpected probe status $($p.api); restored $was" }
+  if($Site -eq 'production'){ $null = Invoke-RestMethod "$base/deploys/$normal/lock" -Headers $head -Method Post; W "locked $normal" }
+  W "RELEASED (NOT CONFIRMED). recovery=$recovery normal=$normal previous=$was. Owner: node ops\canary\check.mjs <canary-username>; then -Stage confirm. Rollback: -Stage publish -DeployId $was"
 }
 'publish' {
   if($DeployId -notmatch '^[0-9a-f]{24}$'){ throw '-DeployId required' }
