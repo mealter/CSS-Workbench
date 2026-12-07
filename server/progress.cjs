@@ -1,5 +1,5 @@
 const summarizeProgress=require('../public/progress-summary.js');
-const topics = require('../public/curriculum.js');
+const topics = [...require('../public/curriculum.js'),...require('../public/html-topics.js')];
 const steps = new Map();
 for (const topic of topics) for (const section of topic.sections) for (const step of section.steps) {
   steps.set(topic.id + '/' + step.id, step);
@@ -21,7 +21,16 @@ function validate(state) {
         value.some((a,i) => a !== null && !(Number.isInteger(a) && a >= 0 && a < step.questions[i].options.length)))) invalid();
     }
   }
-  return summarizeProgress(steps,state,true);
+  const courses=summarizeProgress.courses(steps,state,true);
+  return {...courses.css,html:courses.html};
 }
-module.exports = {empty,validate,fail};
+function applyOverrides(original,overrides){
+  const state=structuredClone(original);
+  for(const [key,value] of Object.entries(overrides)){
+    if(Array.isArray(value))state.answers[key]=value;
+    if(value)state.done[key]=true;else delete state.done[key];
+  }
+  return state;
+}
+module.exports = {empty,validate,fail,steps,applyOverrides};
 

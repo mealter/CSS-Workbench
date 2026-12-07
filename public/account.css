@@ -9,6 +9,9 @@
 #logout{margin-left:auto}
 #authMsg{color:var(--bad);min-height:1.5em}
 #resolve{margin:0;padding:10px;background:var(--surface2)}
+#passwordDialog{margin:auto;max-height:90dvh;overflow:auto;color:var(--fg)}
+#passwordDialog::backdrop{background:rgb(0 0 0 / .55)}
+#passwordNotice:not(:empty){display:block;text-align:center;color:var(--fg);padding:4px}
 
 
 #sync{min-inline-size:min(100%,24ch)}

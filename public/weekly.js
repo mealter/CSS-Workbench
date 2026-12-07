@@ -2,7 +2,7 @@
 const weeklyEsc = text => String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const weeklyFmt = text => weeklyEsc(text).replace(/`([^`]+)`/g,'<code>$1</code>');
 const weeklyCatalog = [{id:'week-1',title:'1-hafta testi',count:30}];
-const weeklyUser = () => document.getElementById('who').textContent;
+const weeklyUser = () => document.getElementById('who').dataset.studentId||document.getElementById('who').textContent;
 const weeklyKey = testId => 'cssworkbench.weekly.'+weeklyUser()+'.'+testId;
 async function weeklyApi(action, data={},testId='week-1') {
   const response=await fetch('/api/workbench',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
@@ -121,6 +121,6 @@ async function openWeekly(container,testId='week-1') {
     const describe=rate=>entries.filter(([,v])=>v.correct/v.total===rate).map(([name,v])=>weeklyEsc(name)+' ('+v.correct+'/'+v.total+')').join(', ');
     const topics=max===min?'<p>Mavzular bo‘yicha natijalar: '+describe(max)+'</p>':
       '<p>Yuqoriroq natija ko‘rsatilgan mavzular: '+describe(max)+'</p><p>Ko‘proq mashq qilish kerak bo‘lgan mavzular: '+describe(min)+'</p>';
-    container.innerHTML='<div class="gx weekly-wrap"><h1>Test yakunlandi</h1><p role="status">Natija muvaffaqiyatli saqlandi</p><section class="weekly-question"><h2>Natijalar</h2><p>To‘g‘ri javoblar: '+result.correct+' ta</p><p>Noto‘g‘ri javoblar: '+result.incorrect+' ta</p><p>Javobsiz qolgan savollar: '+result.unanswered+' ta</p><p><strong>To‘plangan ball: '+result.score+'/'+result.maximum+'</strong></p><p>Natija foizda: '+Math.round(result.percentage*100)+'%</p>'+topics+'<p>Urinish: '+result.attemptNumber+'</p></section><div class="weekly-actions"><a class="btn primary" href="#leaderboard">Haftalik reyting</a><a class="btn" href="#home">Bosh sahifaga qaytish</a></div></div>';
+    container.innerHTML='<div class="gx weekly-wrap"><h1>Test yakunlandi</h1><p role="status">Natija muvaffaqiyatli saqlandi</p><section class="weekly-question"><h2>Natijalar</h2><p>To‘g‘ri javoblar: '+result.correct+' ta</p><p>Noto‘g‘ri javoblar: '+result.incorrect+' ta</p><p>Javobsiz qolgan savollar: '+result.unanswered+' ta</p><p><strong>To‘plangan ball: '+result.score+'/'+result.maximum+'</strong></p><p>Natija foizda: '+Math.round(result.percentage*100)+'%</p>'+(result.teacherCorrected?'<p>Umumiy ball o‘qituvchi tomonidan tuzatildi. Mavzu tafsilotlari dastlabki topshiriqqa tegishli.</p>':'')+topics+'<p>Urinish: '+result.attemptNumber+'</p></section><div class="weekly-actions"><a class="btn primary" href="#leaderboard">Haftalik reyting</a><a class="btn" href="#home">Bosh sahifaga qaytish</a></div></div>';
   }
 }

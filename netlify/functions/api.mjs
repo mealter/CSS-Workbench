@@ -43,6 +43,13 @@ async function sheets(op,data) {
   // An unchanged save or explicit refresh also confirms a sync. Keep the
   // spreadsheet's activity timestamp separate from this acknowledgement time.
   if(['read','save','create'].includes(op))answer.syncedAt=new Date().toISOString();
+  // Google-compatible release: the legacy Apps Script keeps only CSS summary columns. Derive the
+  // HTML course summary from the stored state; nothing extra is written to the spreadsheet.
+  if(['read','create'].includes(op) && answer.state && typeof answer.state==='object'){
+    try{const html=validate(structuredClone(answer.state)).html;
+      Object.assign(answer,{htmlTotal:html.lessons+html.quizzes,htmlPercentage:Math.round(html.percentage*1000)/10,htmlMarks:html.marks});}
+    catch{/* Leave the fields absent; the client re-saves a canonical state. */}
+  }
   return answer;
 }
 export default async function handler(req,context) {

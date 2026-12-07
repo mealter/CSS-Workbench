@@ -4,6 +4,8 @@ function createAccount({legacyKey,topics,read,restore}) {
   const saved='Barcha o‘zgarishlar saqlandi', saving='Saqlanmoqda...', offline='Internet aloqasi mavjud emas', failed='Sinxronlashda xatolik yuz berdi';
   const login='Tizimga kirish', register='Ro‘yxatdan o‘tish';
   const steps=new Map(topics.flatMap(t=>t.steps.map(s=>[t.id+'/'+s.id,s])));
+  const cssCount=Array.from(steps.keys()).filter(key=>!key.startsWith('html-')).length;
+  const htmlCount=steps.size-cssCount;
   let user='',revision=0,dirty=false,busy=false,registering=false,timer=0,delay=0,conflict=null,serial=0,closing=false;
   let lastSnapshot='',localOK=true,inFlight=null;
   let draftKey='',base='',otherKey='',invalid=false;
@@ -14,7 +16,7 @@ function createAccount({legacyKey,topics,read,restore}) {
   function status(t){
     el('sync').textContent=conflict?'Nusxani tanlang.':t;
     el('pending').hidden=!dirty;
-    el('pending').textContent=localOK?'Qurilmada saqlandi. Google Sheets hali tasdiqlamadi.':'Qurilmada saqlanmadi. Sahifani yopmang.';
+    el('pending').textContent=localOK?'Qurilmada saqlandi. Server hali tasdiqlamadi.':'Qurilmada saqlanmadi. Sahifani yopmang.';
     el('manualSync').disabled=busy||!!conflict||closing||invalid||!navigator.onLine;
   }
   function stamp(receipt){
@@ -26,18 +28,30 @@ function createAccount({legacyKey,topics,read,restore}) {
   }
   const prefix=()=>legacyKey+'.'+user+'.draft.';
   function persist() {
-    try {localStorage.setItem(draftKey,JSON.stringify({state:read(),revision}));localOK=true;return true;}
+    try {localStorage.setItem(draftKey,JSON.stringify({state:read(),revision,base}));localOK=true;return true;}
     catch {localOK=false;status('Qurilmada joy yetarli emas. Sahifani yopmang.');return false;}
   }
   async function api(action,data={},keepalive=false) {
     const res=await fetch('/api/workbench',{method:'POST',credentials:'same-origin',keepalive,headers:{'Content-Type':'application/json'},
       body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(30000)});
-    const b=await res.json();
-    if(!res.ok) throw Object.assign(Error(b.message||failed),{status:res.status});
+    const b=await res.json().catch(()=>null);
+    if(!res.ok || !b)throw Object.assign(Error(b?.message||'Server javob bermadi. Ulanishni tekshirib, qayta urining.'),{status:res.status});
     return b;
   }
-  function updatePercent(percentage=summarizeProgress(steps,read(),true).percentage) {
-    el('percent').textContent='Bajarildi: '+Number((percentage*100).toFixed(1))+'%';
+  let corrections={};
+  function protect(state){
+    for(const [key,value] of Object.entries(corrections)){
+      if(Array.isArray(value)){
+        state.answers[key]=[...value];
+        if(steps.get(key)?.questions.every((q,i)=>q.answer===value[i]))state.done[key]=true;
+        else delete state.done[key];
+      }else if(value)state.done[key]=true;else delete state.done[key];
+    }
+    return state;
+  }
+  function updatePercent() {
+    const totals=summarizeCourses(steps,protect(read()),true);
+    el('percent').textContent='CSS: '+Number((totals.css.percentage*100).toFixed(1))+'% · HTML: '+Number((totals.html.percentage*100).toFixed(1))+'%';
   }
   function queue(ms) {
     clearTimeout(timer);
@@ -56,6 +70,42 @@ function createAccount({legacyKey,topics,read,restore}) {
     conflict=snapshot;
     el('conflictText').textContent='Boshqa nusxa ham saqlangan. Qaysi nusxani ishlatasiz?';
     el('resolve').hidden=false; status('Nusxani tanlang.');
+  }
+  // Merge individual lesson keys against the common saved version. Changes
+  // on different devices can then coexist even when they belong to different courses.
+  function mergeSnapshot(cloud,preference) {
+    let original;
+    try {original=JSON.parse(base);} catch {original=null;}
+    // Older drafts did not store a common ancestor. Preserve non-overlapping
+    // entries from both copies and ask about differing values for the same key.
+    if(!original || typeof original!=='object')original={done:{},code:{},answers:{}};
+    corrections=cloud.overrides||{};
+    const local=protect(read()),merged={};
+    for(const field of ['done','code','answers']){
+      if(!original[field] || !local[field] || !cloud.state[field])return null;
+      merged[field]={};
+      const keys=new Set([...Object.keys(original[field]),...Object.keys(local[field]),...Object.keys(cloud.state[field])]);
+      for(const key of keys){
+        const prior=original[field][key],left=local[field][key],right=cloud.state[field][key];
+        const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+        const changedLocal=!equal(left,prior),changedCloud=!equal(right,prior);
+        if(changedLocal && changedCloud && !equal(left,right) && !preference)return null;
+        const choice=typeof preference==='object' ? preference[key.startsWith('html-')?'html':'css'] : preference;
+        const value=changedLocal && changedCloud && !equal(left,right) ? (choice==='local'?left:right) : (changedLocal?left:right);
+        if(value!==undefined)merged[field][key]=value;
+      }
+    }
+    return protect(merged);
+  }
+  function adoptSnapshot(cloud,preference) {
+    const merged=mergeSnapshot(cloud,preference);
+    if(!merged)return false;
+    revision=cloud.revision;base=JSON.stringify(cloud.state);
+    restore(merged);serial++;stamp(cloud);updatePercent();
+    lastSnapshot=JSON.stringify(read());dirty=lastSnapshot!==base;
+    if(dirty){persist();status('Sinxronlash kutilmoqda');queue(0);}
+    else {localStorage.removeItem(draftKey);status(saved);}
+    return true;
   }
   function sync(keepalive=false) {
     if(busy)return inFlight;
@@ -77,7 +127,7 @@ function createAccount({legacyKey,topics,read,restore}) {
     } catch(e) {
       if(e.status===401){location.reload();return;}
       if(e.status===409) {
-        try {showConflict(await api('getProgress',{expectedUser:user}));return;} catch(err){if(err.status===401){location.reload();return;}}
+        try {const cloud=await api('getProgress',{expectedUser:user});if(!adoptSnapshot(cloud))showConflict(cloud);return;} catch(err){if(err.status===401){location.reload();return;}}
       }
       invalid=e.status===413||e.status===422;
       if(invalid){status(e.message);return;}
@@ -97,9 +147,10 @@ function createAccount({legacyKey,topics,read,restore}) {
     el('importOld').textContent=otherKey?'Qurilmadagi qoralamani ochish':'Eski natijalarni import qilish';
   }
   async function enter(name,snapshot) {
-    user=name;
+    user=name;corrections=snapshot.overrides||{};
     const tabKey=legacyKey+'.'+user+'.tab';
-    const previous=sessionStorage.getItem(tabKey);
+    let previous;
+    try{previous=sessionStorage.getItem(tabKey);}catch{/* Local drafts can still be claimed using Web Locks. */}
     const previousKey=previous && prefix()+previous;
     const candidates=listDrafts();
     if(previousKey && candidates.includes(previousKey)){
@@ -119,25 +170,32 @@ function createAccount({legacyKey,topics,read,restore}) {
     for(const key of candidates){
       if(navigator.locks ? !(await claim(key)) : key!==previousKey)continue;
       const raw=localStorage.getItem(key);
-      if(raw){cached=JSON.parse(raw);draftKey=key;break;}
+      if(raw){
+        let item;
+        try{item=JSON.parse(raw);}catch{continue;}
+        if(!item?.state?.code || !item.state.answers || !item.state.done)continue;
+        cached=item;draftKey=key;break;
+      }
     }
     if(!cached){
       draftKey=prefix()+crypto.randomUUID();
       if(navigator.locks)await claim(draftKey);
     }
-    sessionStorage.setItem(tabKey,draftKey.slice(prefix().length));
-    revision=snapshot.revision;base=JSON.stringify(snapshot.state);
-    el('auth').hidden=true;el('app').hidden=false;el('who').textContent=user;
-    const state=cached?cached.state:snapshot.state;
-    const fraction=summarizeProgress(steps,state,true).percentage;
+    try{sessionStorage.setItem(tabKey,draftKey.slice(prefix().length));}catch{/* The account-scoped draft remains available. */}
+    const cloudBase=JSON.stringify(snapshot.state);
+    revision=snapshot.revision;base=cloudBase;
+    el('auth').hidden=true;el('app').hidden=false;el('who').dataset.studentId=user;el('who').textContent=snapshot.displayName||user;
+    const state=protect(cached?cached.state:snapshot.state);
+    const summaries=summarizeCourses(steps,state,true),fraction=summaries.css.percentage;
     restore(state);updatePercent(fraction);stamp(snapshot);
     lastSnapshot=JSON.stringify(state);
-    dirty=snapshot.totalSteps!==steps.size || lastSnapshot!==base || (typeof snapshot.percentage==='number' && fraction!==snapshot.percentage);
+    dirty=snapshot.totalSteps!==cssCount || snapshot.htmlTotal!==htmlCount || snapshot.htmlPercentage!==Math.round(summaries.html.percentage*1000)/10 || snapshot.htmlMarks!==summaries.html.marks || lastSnapshot!==cloudBase || (typeof snapshot.percentage==='number' && fraction!==snapshot.percentage);
     if(dirty){
       revision=cached?cached.revision:snapshot.revision;
+      if(cached && revision!==snapshot.revision)base=typeof cached.base==='string'?cached.base:'';
       persist();status('Sinxronlash kutilmoqda');
-      if(revision!==snapshot.revision && lastSnapshot!==base) showConflict(snapshot);
-      else queue(0);
+      if(revision!==snapshot.revision && lastSnapshot!==cloudBase){if(!adoptSnapshot(snapshot))showConflict(snapshot);}
+      else {revision=snapshot.revision;base=cloudBase;queue(0);}
     }else{localStorage.removeItem(draftKey);status(saved);}
     showImport();
     el('password').value=el('confirmation').value='';
@@ -158,7 +216,7 @@ function createAccount({legacyKey,topics,read,restore}) {
       }
       if(otherKey){if(dirty && !confirm('Joriy qoralama o‘rniga tanlangan nusxa ochilsinmi?')) return;
         const cloud=await api('getProgress',{expectedUser:user});
-        restore(data);revision=item.revision;changed(true);showConflict(cloud);
+        restore(data);revision=item.revision;base=typeof item.base==='string'?item.base:'';changed(true);showConflict(cloud);
       } else {restore(merged);changed(true);}
       if(persist() && localStorage.getItem(key)===original) localStorage.removeItem(key);
       showImport();
@@ -175,12 +233,25 @@ function createAccount({legacyKey,topics,read,restore}) {
     }
     return importDraft(key);
   };
-  el('keepLocal').onclick=()=>{revision=conflict.revision;conflict=null;el('resolve').hidden=true;dirty=true;persist();queue(0);};
+  el('keepLocal').onclick=()=>{
+    const cloud=conflict;conflict=null;el('resolve').hidden=true;
+    if(!adoptSnapshot(cloud,'local')){revision=cloud.revision;base=JSON.stringify(cloud.state);dirty=true;persist();queue(0);}
+  };
   el('useCloud').onclick=()=>{
     if(!confirm('Qurilmadagi nusxa bulutdagi nusxa bilan almashtirilsinmi?'))return;
-    revision=conflict.revision;base=JSON.stringify(conflict.state);lastSnapshot=base;stamp(conflict);restore(conflict.state);
+    const cloud=conflict;conflict=null;el('resolve').hidden=true;
+    if(adoptSnapshot(cloud,'cloud'))return;
+    revision=cloud.revision;base=JSON.stringify(cloud.state);lastSnapshot=base;stamp(cloud);restore(cloud.state);
     dirty=false;conflict=null;el('resolve').hidden=true;localStorage.removeItem(draftKey);updatePercent();status(saved);
   };
+  function chooseCourses(preference){
+    const cloud=conflict;
+    if(!cloud)return;
+    conflict=null;el('resolve').hidden=true;
+    if(!adoptSnapshot(cloud,preference))showConflict(cloud);
+  }
+  el('htmlLocalCssCloud').onclick=()=>chooseCourses({html:'local',css:'cloud'});
+  el('cssLocalHtmlCloud').onclick=()=>chooseCourses({html:'cloud',css:'local'});
   el('logout').onclick=async()=>{
     if(closing) return;
     if(dirty && !persist()) return;
@@ -202,18 +273,58 @@ function createAccount({legacyKey,topics,read,restore}) {
   el('switchAuth').onclick=()=>{registering=!registering;mode();};
   el('visible').onchange=()=>{el('password').type=el('confirmation').type=el('visible').checked?'text':'password';};
   function loading(on){el('credentials').inert=on;el('credentials').setAttribute('aria-busy',String(on));}
+  const dialog=el('passwordDialog');
+  let changeUser='',forcedChange=false;
+  function openChange(name,forced){
+    changeUser=name;forcedChange=forced;el('changeForm').reset();
+    el('changeHint').textContent=forced?'Vaqtinchalik parolingizni joriy parol maydoniga kiriting va yangi parol tanlang.':'Yangi parolni saqlash uchun joriy parolingizni kiriting.';
+    el('closeChange').textContent=forced?'Chiqish':'Bekor qilish';
+    el('changeMsg').textContent='';dialog.showModal();
+  }
+  function acceptSession(result){
+    el('password').value=el('confirmation').value='';
+    if(result.mustChangePassword){openChange(result.user,true);return;}
+    return enter(result.user,result);
+  }
+  el('openChange').onclick=()=>openChange(user,false);
+  dialog.onclose=()=>el('changeForm').reset();
+  dialog.oncancel=e=>{if(forcedChange || el('changeForm').inert)e.preventDefault();};
+  el('closeChange').onclick=async()=>{
+    if(!forcedChange){dialog.close();return;}
+    try{await api('logout');location.reload();}
+    catch{el('changeMsg').textContent='Chiqib bo‘lmadi. Internet aloqasini tekshiring.';}
+  };
+  el('changeForm').onsubmit=async e=>{
+    e.preventDefault();const form=el('changeForm');if(form.inert)return;
+    form.inert=true;el('changeMsg').textContent='Saqlanmoqda…';
+    try{
+      await api('changePassword',{expectedUser:changeUser,currentPassword:el('currentPassword').value,
+        newPassword:el('newPassword').value,confirmation:el('changeConfirm').value});
+      form.reset();
+      if(forcedChange){location.reload();return;}
+      dialog.close();el('passwordNotice').textContent='Parolingiz yangilandi.';
+    }catch(err){el('changeMsg').textContent=err.message||'Ulanishni tekshiring va qayta urining.';}
+    finally{form.inert=false;}
+  };
   el('credentials').onsubmit=async e=>{
     e.preventDefault();
     let warning='';
-    if(!/^[a-z][a-z0-9_]{2,31}$/i.test(el('username').value.trim())) warning='Nom 3–32 belgidan iborat bo‘lsin. Lotin harfi bilan boshlang. Harf, raqam yoki pastki chiziq ishlating.';
-    else if(el('password').value.length<8) warning='Parol kamida 8 belgidan iborat bo‘lsin.';
+    const name=el('username').value.normalize('NFKC').trim().toLowerCase();
+    if(!/^[a-z][a-z0-9_]{2,31}$/.test(name) && (registering || !/^[0-9]{1,32}$/.test(name))) warning=registering?'Nom 3–32 belgidan iborat bo‘lsin. Lotin harfi bilan boshlang. Harf, raqam yoki pastki chiziq ishlating.':'Foydalanuvchi nomini tekshiring. Nom ichida bo‘sh joy bo‘lmasin.';
+    else if(!el('password').value)warning='Parolni kiriting.';
+    else if(registering && el('password').value.length<8) warning='Parol kamida 8 belgidan iborat bo‘lsin.';
     else if(registering && el('password').value!==el('confirmation').value) warning='Parollar mos kelmadi.';
     if(warning){el('authMsg').textContent=warning;return;}
     loading(true);el('authMsg').textContent='Kuting...';
     try {
       const result=await api(registering?'register':'login',{username:el('username').value,password:el('password').value,confirmation:el('confirmation').value});
-      localStorage.setItem(identityKey,crypto.randomUUID());
-      await enter(result.user,result);
+      try{localStorage.setItem(identityKey,crypto.randomUUID());}catch{/* The server still verifies the expected account. */}
+      try{await acceptSession(result);}
+      catch(err){
+        if(!['SecurityError','QuotaExceededError'].includes(err.name))throw err;
+        if(registering){registering=false;mode();}
+        el('authMsg').textContent='Hisob tasdiqlandi. Qoralamalarni ochish uchun saytga brauzer xotirasidan foydalanishga ruxsat bering va sahifani yangilang.';
+      }
     }catch(err){el('authMsg').textContent=err.status?err.message:'Xizmatga ulanib bo‘lmadi. Qayta urinib ko‘ring.';}
     finally{loading(false);}
   };
@@ -227,17 +338,18 @@ function createAccount({legacyKey,topics,read,restore}) {
     busy=true;status(saving);
     try{
       const cloud=await api('getProgress',{expectedUser:user});
+      corrections=cloud.overrides||{};
       // The editor remains live during this explicit refresh.
       if(dirty){
-        if(cloud.revision!==revision)showConflict(cloud);
+        if(cloud.revision!==revision && !adoptSnapshot(cloud))showConflict(cloud);
         return;
       }
       revision=cloud.revision;base=JSON.stringify(cloud.state);
-      const fraction=summarizeProgress(steps,cloud.state,true).percentage;
+      const summaries=summarizeCourses(steps,cloud.state,true),fraction=summaries.css.percentage;
       const canonical=JSON.stringify(cloud.state);
       if(canonical!==lastSnapshot)restore(cloud.state);
       lastSnapshot=canonical;updatePercent(fraction);stamp(cloud);
-      dirty=cloud.totalSteps!==steps.size || canonical!==base || fraction!==cloud.percentage;
+      dirty=cloud.totalSteps!==cssCount || cloud.htmlTotal!==htmlCount || cloud.htmlPercentage!==Math.round(summaries.html.percentage*1000)/10 || cloud.htmlMarks!==summaries.html.marks || canonical!==base || fraction!==cloud.percentage;
       if(dirty)persist();
       status(dirty?'Sinxronlash kutilmoqda':saved);
     }catch(e){if(e.status===401)location.reload();else status(navigator.onLine?failed:offline);}
@@ -253,8 +365,8 @@ function createAccount({legacyKey,topics,read,restore}) {
   setInterval(()=>{if(dirty&&!busy&&!delay)sync();},60000);
   return {changed,async start(){
     loading(true);
-    try{const s=await api('getSession',{withProgress:true});await enter(s.user,s);}
-    catch(e){if(e.status!==401)el('authMsg').textContent='Hisobni yuklab bo‘lmadi. Ulanishni tekshirib, sahifani yangilang.';}
+    try{const s=await api('getSession',{withProgress:true});await acceptSession(s);}
+    catch(e){if(e.status!==401)el('authMsg').textContent=e.status?e.message:'Hisobni yuklab bo‘lmadi. Ulanish va brauzer xotirasini tekshiring.';}
     finally{loading(false);}
   }};
 }

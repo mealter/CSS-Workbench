@@ -14,7 +14,7 @@ test('gateway and Apps Script contract on simulated services',async t=>{
   assert.equal(f.tabs.Users.rows.length,2);assert.equal(f.tabs.Progress.rows.length,2);
   assert.equal((await auth('login',{password:'wrong-password'})).status,401);
   const response=await auth('login');assert.equal(response.status,200);
-  const payload=await response.json();assert.deepEqual(Object.keys(payload).sort(),['lastUpdated','percentage','revision','state','syncedAt','totalSteps','user']);
+  const payload=await response.json();assert.deepEqual(Object.keys(payload).sort(),['htmlMarks','htmlPercentage','htmlTotal','lastUpdated','percentage','revision','state','syncedAt','totalSteps','user']);
   const header=response.headers.get('set-cookie');assert.match(header,/HttpOnly; Secure; SameSite=Strict/);
   const cookie=header.split(';')[0];
   const call=(action,body={})=>f.api({action,expectedUser:'student01',...body},cookie);

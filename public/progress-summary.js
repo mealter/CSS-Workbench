@@ -18,6 +18,14 @@ function summarizeProgress(steps,state,clean=false) {
     if (state.done[key] && correct === step.questions.length) {passed++;counts.done++;}
     else if (clean) delete state.done[key];
   }
-  return {practice,lessons,passed,quizzes,marks,max,individual,byTopic,percentage:(practice+passed)/steps.size};
+  return {practice,lessons,passed,quizzes,marks,max,individual,byTopic,percentage:steps.size?(practice+passed)/steps.size:0};
 }
+// HTML topic IDs have their own namespace, while all existing CSS IDs retain
+// their original meaning in local drafts, the API and spreadsheet columns.
+function summarizeCourses(steps,state,clean=false) {
+  const css=new Map(),html=new Map();
+  for (const [key,step] of steps) (key.startsWith('html-')?html:css).set(key,step);
+  return {css:summarizeProgress(css,state,clean),html:summarizeProgress(html,state,clean)};
+}
+summarizeProgress.courses=summarizeCourses;
 if(typeof module!=='undefined') module.exports=summarizeProgress;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CSS Workbench</title>
+<title>Web Workbench</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a slim top bar whose lesson squares double as progress, then three working panes
@@ -214,6 +214,7 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
 .seg-ctl{display:flex;gap:4px}
 .viewport{position:relative;flex:1;min-height:0;background:#ffffff}
 .preview-host{position:absolute;inset:0;display:block;contain:layout paint}
+ .html-tab-demo{border:1px solid var(--line);border-radius:8px 8px 0 0;padding:12px;margin:14px 0;background:var(--surface);font-size:.9rem}.html-tab-demo span{border-bottom:3px solid #b45309;padding:6px}.html-preview{width:100%;height:100%;border:0;background:white}.course-html .btn.primary{background:#b45309;border-color:#b45309}.course-html .thumb{color:#b45309}
 .test-host{position:fixed;left:-10000px;top:0;width:560px;height:420px;contain:layout paint;pointer-events:none}
 
 /* ---------- action bar ---------- */
@@ -295,16 +296,24 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
 <body>
 <main id="auth"><form id="credentials" class="auth-card" novalidate>
 <strong>CSS Workbench</strong><h1 id="authTitle">Tizimga kirish</h1>
-<label for="username">Foydalanuvchi nomi</label><input id="username" autocomplete="username" required pattern="[A-Za-z][A-Za-z0-9_]{2,31}" title="3–32 ta belgi. Lotin harfi bilan boshlang. Harf, raqam va pastki chiziq ishlating.">
+<label for="username">Foydalanuvchi nomi</label><input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
 <label for="password">Parol</label><input id="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
 <div id="repeat" hidden><label for="confirmation">Parolni tasdiqlash</label><input id="confirmation" type="password" autocomplete="new-password"></div>
 <label><input type="checkbox" id="visible"> Parolni ko‘rsatish</label>
 <p id="authMsg" role="status"></p><button class="btn primary" id="submitAuth">Tizimga kirish</button>
-<button class="btn" type="button" id="switchAuth">Ro‘yxatdan o‘tish</button></form></main>
+<button class="btn" type="button" id="switchAuth">Ro‘yxatdan o‘tish</button>
+</form></main>
+<dialog id="passwordDialog" aria-labelledby="changeTitle" class="auth-card"><form id="changeForm" novalidate>
+<h2 id="changeTitle">Parolni almashtirish</h2><p id="changeHint"></p>
+<label for="currentPassword">Joriy parol</label><input id="currentPassword" type="password" autocomplete="current-password" maxlength="128" required>
+<label for="newPassword">Yangi parol (8–128 belgi)</label><input id="newPassword" type="password" autocomplete="new-password" maxlength="128" required>
+<label for="changeConfirm">Yangi parolni tasdiqlang</label><input id="changeConfirm" type="password" autocomplete="new-password" maxlength="128" required>
+<p role="status" id="changeMsg"></p><button class="btn primary" type="submit">Parolni saqlash</button>
+<button class="btn" type="button" id="closeChange">Bekor qilish</button></form></dialog>
 <div hidden class="app" id="app" lang="uz">
   <header class="topbar">
     <div class="topbar-in gx">
-      <a class="brand" href="#home" aria-label="CSS Workbench: bosh sahifa"><span class="mark" aria-hidden="true"></span><span>CSS Workbench</span></a>
+      <a class="brand" href="#home" aria-label="Web Workbench: bosh sahifa"><span class="mark" aria-hidden="true"></span><span>Web Workbench</span></a>
       <div class="crumbs" id="crumbs" hidden>
         <button type="button" class="crumb-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
           <span class="crumb-topic" id="crumbTopic"></span>
@@ -320,12 +329,14 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
         <button type="button" class="iconbtn" id="nextBtn" aria-label="Keyingi qadam">&#8250;</button>
       </div>
     </div>
-    <div id="account" class="gx"><strong id="who"></strong><span id="percent"></span><span id="sync" role="status"></span><span id="pending" hidden></span><time id="lastSync"></time><button id="manualSync" class="btn small" type="button">Hozir sinxronlash</button><button hidden id="importOld" class="btn small">Eski natijalarni import qilish</button><button class="btn small" id="logout">Chiqish</button></div>
-    <div hidden id="resolve"><span id="conflictText"></span> <button id="keepLocal" class="btn small">Shu qurilmadagi nusxani saqlash</button> <button id="useCloud" class="btn small">Bulutdagi nusxani olish</button></div>
+    <div id="account" class="gx"><strong id="who"></strong><span id="percent"></span><span id="sync" role="status"></span><span id="pending" hidden></span><time id="lastSync"></time><button id="manualSync" class="btn small" type="button">Hozir sinxronlash</button><button hidden id="importOld" class="btn small">Eski natijalarni import qilish</button><button class="btn small" id="openChange" type="button" hidden>Parolni almashtirish</button><button class="btn small" id="logout">Chiqish</button></div>
+    <span id="passwordNotice" role="status"></span>
+    <div hidden id="resolve"><span id="conflictText"></span> <button id="keepLocal" class="btn small">Shu qurilmadagi nusxani saqlash</button> <button id="useCloud" class="btn small">Bulutdagi nusxani olish</button> <button id="htmlLocalCssCloud" class="btn small">HTML qurilmadan, CSS bulutdan</button> <button id="cssLocalHtmlCloud" class="btn small">CSS qurilmadan, HTML bulutdan</button></div>
   </header>
 
   <main class="home" id="home"></main>
   <main class="home" id="topicView" hidden></main>
+  <main class="home" id="courseView" hidden></main>
   <main class="home" id="weeklyView" hidden></main>
   <main class="home" id="leaderboardView" hidden></main>
 
@@ -370,6 +381,7 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
         </div>
         <div class="viewport">
           <div class="preview-host" id="hostYou" role="img" aria-label="Sizning natijangiz koʻrinishi"></div>
+          <iframe class="preview-host html-preview" id="htmlYou" title="HTML natijasi" hidden></iframe>
           <div class="preview-host" id="hostGoal" role="img" aria-label="Maqsad koʻrinishi" hidden><img alt="Mashq bajarilgandagi ko‘rinish"></div>
         </div>
       </section>
@@ -398,6 +410,8 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
 <script src="expanded-topics.js"></script>
 <script src="course-checks.js"></script>
 <script src="curriculum.js"></script>
+<script src="html-engine.js"></script>
+<script src="html-topics.js"></script>
 <script src="progress-summary.js"></script>
 <script src="account.js"></script>
 <script src="weekly.js"></script>
@@ -407,6 +421,7 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
 
 const STORE_KEY = 'cssworkbench.v1';
 const TOPICS = window.TOPICS || [];
+const ALL_TOPICS = [...TOPICS,...htmlTopics];
 const PLANNED = [
   { title: 'Flexbox', blurb: 'Qator, ustun va tekislash.' }
 ];
@@ -418,11 +433,12 @@ const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 const keyOf = (t, st) => t.id + '/' + st.id;
 
 /* ===== Mavzularni tekis qadamlar roʻyxatiga aylantirish ===== */
-TOPICS.forEach(T => {
+ALL_TOPICS.forEach(T => {
   T.steps = []; T.lessonCount = 0; T.quizCount = 0;
   T.sections.forEach((S, si) => S.steps.forEach(st => {
     st.section = si;
     st.type = st.questions ? 'quiz' : 'lesson';
+    if(st.editor==='html') st.tests=st.checks.map(check=>[check.label,null]);
     if (st.type === 'lesson') st.no = ++T.lessonCount; else T.quizCount++;
     T.steps.push(st);
   }));
@@ -488,7 +504,7 @@ function hlHTML(src) {
     if (tok.slice(0, 4) === '<!--') return span('t-com', tok);
     const m = /^<(\/?)([a-zA-Z][\w-]*)([\s\S]*?)(\/?)>$/.exec(tok);
     if (!m) return esc(tok);
-    const attrs = esc(m[3]).replace(/([\w:-]+)(=)("[^"]*")/g, '<span class="t-attr">$1</span>$2<span class="t-str">$3</span>');
+    const attrs = esc(m[3]).replace(/([\w:-]+)(\s*=\s*)("[^"]*"|'[^']*'|[^\s>]+)/g, '<span class="t-attr">$1</span>$2<span class="t-str">$3</span>');
     return '<span class="t-pun">&lt;' + m[1] + '</span><span class="t-tag">' + m[2] + '</span>' + attrs + '<span class="t-pun">' + m[4] + '&gt;</span>';
   });
 }
@@ -642,7 +658,7 @@ function runTests(lesson, css) {
 /* ===== Holat va elementlar ===== */
 const state = { view: 'home', topic: null, idx: 0, result: null, stale: false, tab: 'lesson', file: 'css', mode: 'you', answers: [], qres: null };
 const homeEl = $('#home'), topicEl = $('#topicView'), lessonEl = $('#lesson'), quizEl = $('#quiz');
-const VIEWS = { home: homeEl, topic: topicEl, lesson: lessonEl, quiz: quizEl, weekly: $('#weeklyView'), leaderboard: $('#leaderboardView') };
+const VIEWS = { home: homeEl, topic: topicEl, lesson: lessonEl, quiz: quizEl, weekly: $('#weeklyView'), leaderboard: $('#leaderboardView'), course: $('#courseView') };
 const ta = $('#ta'), hlEl = $('#hl'), gutIn = $('#gutIn');
 const step = () => state.topic.steps[state.idx];
 const isDone = (t, st) => !!store.done[keyOf(t, st)];
@@ -659,37 +675,39 @@ function show(v) {
 
 /* ===== Bosh sahifa ===== */
 function renderHome() {
-  show('home');
-  document.title = 'CSS Workbench';
-  const cards = TOPICS.map(T => {
-    const done = doneCount(T), total = T.steps.length;
-    const next = Math.max(0, T.steps.findIndex(s => !isDone(T, s)));
-    const start = done === total ? 0 : next;
-    const label = done === 0 ? 'Boshlash' : done === total ? 'Qayta koʻrish' : 'Davom etish';
-    return '<article class="card"><div class="thumb" aria-hidden="true">' + (T.thumb || '') + '</div>' +
-      '<h2>' + esc(T.title) + '</h2><p>' + esc(T.blurb) + '</p>' +
-      '<div class="count">' + T.sections.length + ' boʻlim · ' + T.lessonCount + ' dars · ' + T.quizCount + ' test</div>' +
-      '<div class="meter" aria-hidden="true">' + T.steps.map((s, i) => '<b class="' + (isDone(T, s) ? 'on' : '') + (i > 0 && s.section !== T.steps[i - 1].section ? ' gap' : '') + '"></b>').join('') + '</div>' +
-      '<div class="count">' + total + ' qadamdan ' + done + ' tasi bajarildi · ' + Math.round(done*1000/total)/10 + '%</div>' +
-      '<div class="btnrow"><a class="btn primary" href="#' + T.id + '-' + (start + 1) + '" data-topic="' + T.id + '" data-i="' + start + '">' + label + '</a>' +
-      '<a class="btn" href="#' + T.id + '" data-overview="' + T.id + '">Boʻlimlar</a></div></article>';
+  show('home');document.title='Web Workbench';
+  homeEl.innerHTML='<div class="gx"><div class="home-in"><section class="hero"><h1>HTML va CSS ni yozib o‘rganing.</h1><p>Darslarni bajaring, natijani ko‘ring va bilimingizni tekshiring.</p></section>'+
+    '<h2 class="label">HTML</h2><section class="card course-html"><h2>HTML kursi</h2><p>Sahifa mazmuni va tuzilishini yarating.</p><a class="btn primary" href="#course/html">HTML mavzulari</a></section>'+
+    '<h2 class="label">CSS</h2><section class="card"><h2>CSS kursi</h2><p>Sahifaning ko‘rinishi va joylashuvini o‘rganing.</p><a class="btn primary" href="#course/css">CSS mavzulari</a></section>'+
+    '<section id="weeklyHome"></section><section class="leader-home"><h2 class="label">Haftalik reyting</h2><p>Haftalik test natijalarini ko‘ring.</p><a class="btn" href="#leaderboard">Reytingni ko‘rish</a></section></div></div>';
+  weeklyHome($('#weeklyHome'),id=>{show('weekly');setHash('weekly/'+id);openWeekly($('#weeklyView'),id);});
+}
+function renderCourse(course) {
+  show('course');
+  const list=course==='html'?htmlTopics:TOPICS;
+  let cards=list.map(T=>{
+    const done=doneCount(T),total=T.steps.length;
+    const next=Math.max(0,T.steps.findIndex(s=>!isDone(T,s)));
+    const start=done===total?0:next;
+    const label=done===0?'Boshlash':done===total?'Qayta ko‘rish':'Davom etish';
+    return '<article class="card"><div class="thumb" aria-hidden="true">'+(T.thumb||'')+'</div><h2>'+esc(T.title)+'</h2><p>'+esc(T.blurb)+'</p>'+
+      '<div class="count">'+T.lessonCount+' dars · '+T.quizCount+' test</div><div class="meter" aria-hidden="true">'+T.steps.map(s=>'<b class="'+(isDone(T,s)?'on':'')+'"></b>').join('')+'</div>'+
+      '<div class="count">'+total+' qadamdan '+done+' tasi bajarildi · '+Math.round(done*1000/total)/10+'%</div><div class="btnrow">'+
+      '<a class="btn primary" href="#'+T.id+'-'+(start+1)+'" data-topic="'+T.id+'" data-i="'+start+'">'+label+'</a><a class="btn" href="#'+T.id+'" data-overview="'+T.id+'">Bo‘limlar</a></div></article>';
   }).join('');
-  const planned = PLANNED.map(p => '<article class="card planned"><span class="tag">Rejalashtirilgan</span><h2>' + esc(p.title) + '</h2><p>' + esc(p.blurb) + '</p></article>').join('');
-  homeEl.innerHTML = '<div class="gx"><div class="home-in">' +
-    '<section class="hero"><h1>CSS ni yozib oʻrganing.</h1>' +
-    '<p>Qisqa darslar, haqiqiy kod va tezkor tekshiruv. Har bir darsda topshiriq, jonli natija va CSS kodingiz bajarishi kerak boʻlgan shartlar roʻyxati bor. Har bir boʻlim test bilan yakunlanadi.</p>' +
-    '<ol class="loop"><li><b>1</b>Topshiriqni oʻqing</li><li><b>2</b>CSS yozing</li><li><b>3</b>Tekshiring</li></ol></section>' +
-    '<section id="weeklyHome"></section><section class="leader-home"><h2 class="label">Haftalik reyting</h2><p>Haftalik test natijalarini ko‘ring.</p><a class="btn" href="#leaderboard">Reytingni ko‘rish</a></section><h2 class="label">Mavzular</h2><div class="cards">' + cards + planned + '</div></div></div>';
-  weeklyHome($('#weeklyHome'), id => { show('weekly'); setHash('weekly/'+id); openWeekly($('#weeklyView'),id); });
-  $$('a[data-topic]', homeEl).forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); go(TOPICS.find(t => t.id === a.dataset.topic), +a.dataset.i); }));
-  $$('a[data-overview]', homeEl).forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); goTopic(TOPICS.find(t => t.id === a.dataset.overview)); }));
+  if(course==='css')cards+=PLANNED.map(p=>'<article class="card planned"><span class="tag">Rejalashtirilgan</span><h2>'+esc(p.title)+'</h2><p>'+esc(p.blurb)+'</p></article>').join('');
+  const done=list.reduce((sum,t)=>sum+doneCount(t),0),total=list.reduce((sum,t)=>sum+t.steps.length,0);
+  const root=$('#courseView');
+  root.innerHTML='<div class="gx"><div class="home-in course-'+course+'"><a class="back" href="#home">‹ Bosh sahifa</a><h1>'+course.toUpperCase()+' kursi</h1><p>'+done+' / '+total+' qadam · '+Math.round(done*1000/total)/10+'%</p><div class="cards">'+cards+'</div></div></div>';
+  $$('a[data-topic]',root).forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();go(ALL_TOPICS.find(t=>t.id===a.dataset.topic),+a.dataset.i);}));
+  $$('a[data-overview]',root).forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();goTopic(ALL_TOPICS.find(t=>t.id===a.dataset.overview));}));
 }
 
 /* ===== Mavzu sahifasi (boʻlimlar roʻyxati) ===== */
 function renderTopic(T) {
   show('topic');
   state.topic = T;
-  document.title = 'CSS Workbench';
+  document.title = 'Web Workbench';
   const done = doneCount(T), total = T.steps.length;
   const next = Math.max(0, T.steps.findIndex(s => !isDone(T, s)));
   const start = done === total ? 0 : next;
@@ -712,7 +730,7 @@ function renderTopic(T) {
     '<span class="count">' + total + ' qadamdan ' + done + ' tasi bajarildi · ' + T.lessonCount + ' dars, ' + T.quizCount + ' test</span></div>' + secs + '</div></div>';
   $('#tvStart').addEventListener('click', ev => { ev.preventDefault(); go(T, start); });
   $$('.rowbtn', topicEl).forEach(b => b.addEventListener('click', () => go(T, +b.dataset.i)));
-  $('.back', topicEl).addEventListener('click', ev => { ev.preventDefault(); goHome(); });
+  $('.back', topicEl).addEventListener('click', ev => { ev.preventDefault(); setHash('course/'+(T.course==='html'?'html':'css')); });
   topicEl.scrollTop = 0;
 }
 
@@ -776,9 +794,10 @@ function renderLessonPane() {
     '<p class="step-no">' + (L.section + 1) + '-boʻlim · ' + esc(S.title) + '</p>' +
     '<h1 class="lesson-title">' + esc(L.title) + '</h1>' +
     '<div class="prose">' + L.learn + '</div>' +
-    (L.example ? '<pre class="ex">' + hlCSS(L.example, true) + '</pre>' : '') +
+    (L.example ? '<pre class="ex">' + (L.editor==='html'?hlHTML(L.example):hlCSS(L.example, true)) + '</pre>' : '') +
     '<div class="task"><p class="task-label">Topshiriq</p>' + L.task + '</div>' +
     (T.id==='box-model' ? boxExplorerMarkup() : '') +
+    (T.id==='html-document' ? '<div class="html-tab-demo"><span id="htmlTitlePreview"></span></div>' : '') +
     '<div id="doneBox"></div>' +
     '<h2 class="sec-label">Tekshiruvlar</h2><ul class="checks" id="checks"></ul>' +
     '<div class="helpers"><button type="button" class="link" id="hintBtn" aria-controls="hintBox" aria-expanded="false">Maslahatni koʻrsatish</button></div>' +
@@ -826,7 +845,7 @@ function updateBar() {
 function check() {
   const L = step();
   if (state.result && !state.stale) return;
-  state.result = runTests(L, ta.value);
+  state.result = L.editor==='html' ? htmlCheck(ta.value,L.checks) : runTests(L, ta.value);
   state.stale = false;
   if (state.result.every(r => r.ok) && !isDone(state.topic, L)) { store.done[keyOf(state.topic, L)] = true; saveStore(true); renderNav(); }
   renderChecks(); updateBar();
@@ -840,13 +859,23 @@ function syncScroll() {
 }
 function syncEditor() {
   const v = ta.value;
-  hlEl.innerHTML = hlCSS(v) + '\n';
+  hlEl.innerHTML = (step().editor==='html'?hlHTML(v):hlCSS(v)) + '\n';
   const n = v.split('\n').length;
   if (n !== lineCount) { gutIn.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); lineCount = n; }
   syncScroll();
 }
 let previewTimer = 0;
-function updatePreview() { renderInto($('#hostYou'), step().html, ta.value); }
+function updatePreview() {
+  if(step().editor==='html') {
+    htmlSetPreview($('#htmlYou'),ta.value);
+    const tab=$('#htmlTitlePreview');
+    if(tab){
+      const match=htmlTokens(ta.value),a=match.findIndex(t=>t.type==='open'&&t.name==='title');
+      const b=match.findIndex((t,i)=>i>a&&t.type==='close'&&t.name==='title');
+      tab.textContent='Brauzer yorlig‘i: '+(a>=0&&b>=0?htmlFragment(ta.value.slice(match[a].end,match[b].start)).textContent:'');
+    }
+  } else renderInto($('#hostYou'),step().html,ta.value);
+}
 function setCode(css) {
   ta.value = css;
   store.code[keyOf(state.topic, step())] = css; saveStore();
@@ -890,6 +919,18 @@ ta.addEventListener('keydown', ev => {
     const indent = /^[ \t]*/.exec(v.slice(v.lastIndexOf('\n', s - 1) + 1, s))[0];
     const before = v[s - 1], after = v[e];
     ev.preventDefault();
+    if(step().editor==='html'){
+      const line=v.slice(v.lastIndexOf('\n',s-1)+1,s);
+      const opening=/<([a-z][\w-]*)(?:\s[^<>]*)?>\s*$/i.exec(line);
+      const name=opening?.[1].toLowerCase();
+      const voidTags=new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+      if(name && !voidTags.has(name) && new RegExp('^\\s*</'+name+'\\s*>','i').test(v.slice(e))){
+        insertText('\n'+indent+'  \n'+indent);
+        const pos=s+1+indent.length+2;ta.setSelectionRange(pos,pos);
+      }else if(name && !voidTags.has(name))insertText('\n'+indent+'  ');
+      else insertText('\n'+indent);
+      return;
+    }
     if (before === '{' && after === '}') { insertText('\n' + indent + '  \n' + indent); const pos = s + 1 + indent.length + 2; ta.setSelectionRange(pos, pos); }
     else if (before === '{') insertText('\n' + indent + '  ');
     else insertText('\n' + indent);
@@ -964,15 +1005,17 @@ function setTab(name) {
 }
 function setFile(f) {
   state.file = f;
-  $('#toolbarCheck').hidden = f !== 'css';
-  $('#editor').hidden = f !== 'css'; $('#htmlView').hidden = f !== 'html'; $('#roLabel').hidden = f !== 'html'; $('#resetBtn').hidden = f !== 'css';
+  const editable=step().editor==='html'?'html':'css';
+  const editing=f===editable;
+  $('#toolbarCheck').hidden = !editing;
+  $('#editor').hidden = !editing; $('#htmlView').hidden = editing; $('#roLabel').hidden = editing; $('#resetBtn').hidden = !editing;
   $('#tabCss').setAttribute('aria-selected', String(f === 'css')); $('#tabHtml').setAttribute('aria-selected', String(f === 'html'));
 }
 function setMode(m) {
   state.mode = m;
   const image = $('#hostGoal img');
   if (m === 'goal' && !image.hasAttribute('src')) image.src = 'goals/' + state.topic.id + '-' + step().id + '.png';
-  $('#hostYou').hidden = m !== 'you'; $('#hostGoal').hidden = m !== 'goal';
+  $('#hostYou').hidden = m !== 'you' || step().editor==='html'; $('#htmlYou').hidden = m !== 'you' || step().editor!=='html'; $('#hostGoal').hidden = m !== 'goal';
   $('#tabYou').setAttribute('aria-selected', String(m === 'you')); $('#tabGoal').setAttribute('aria-selected', String(m === 'goal'));
 }
 
@@ -980,7 +1023,7 @@ function setHash(h) { try { if (location.hash.replace(/^#/, '') !== h) location.
 
 function openStep(T, i) {
   state.topic = T; state.idx = i; state.result = null; state.stale = false; state.qres = null;
-  document.title = 'CSS Workbench';
+  document.title = 'Web Workbench';
   clearTimeout(previewTimer);
   const st = step();
   if (st.type === 'quiz') openQuiz(T, st); else openLesson(T, st);
@@ -988,12 +1031,13 @@ function openStep(T, i) {
 function openLesson(T, L) {
   show('lesson');
   renderNav(); renderLessonPane();
-  ta.value = store.code[keyOf(T, L)] != null ? store.code[keyOf(T, L)] : L.css;
+  ta.value = store.code[keyOf(T, L)] != null ? store.code[keyOf(T, L)] : (L.editor==='html'?L.html:L.css);
+  ta.setAttribute('aria-label',L.editor==='html'?'HTML kod muharriri':'CSS kod muharriri');
   lineCount = 0; syncEditor(); ta.scrollTop = 0; ta.scrollLeft = 0; syncScroll();
-  $('#htmlView').innerHTML = hlHTML(L.html);
-  renderInto($('#hostYou'), L.html, ta.value);
+  $('#htmlView').innerHTML = L.editor==='html' ? hlCSS(L.css||'/* Qo‘shimcha CSS berilmagan. */') : hlHTML(L.html);
+  updatePreview();
   $('#hostGoal img').removeAttribute('src');
-  setFile('css'); setMode('you'); setTab('lesson');
+  setFile(L.editor==='html'?'html':'css'); setMode('you'); setTab('lesson');
   updateBar();
 }
 function openQuiz(T, Q) {
@@ -1011,18 +1055,19 @@ function goHome() { renderHome(); setHash('home'); }
 function goTopic(T) { renderTopic(T); setHash(T.id); }
 function route() {
   const h = (location.hash || '').replace(/^#/, '');
+  if (h==='course/html'||h==='course/css') { renderCourse(h.slice(7)); return; }
   if (h === 'leaderboard') { if(state.view!=='leaderboard'){show('leaderboard');openLeaderboard($('#leaderboardView'));} return; }
   if (h.startsWith('weekly/')) { const id=h.slice(7); if(weeklyCatalog.some(test=>test.id===id) && state.view!=='weekly'){show('weekly');openWeekly($('#weeklyView'),id);} return; }
   const m = /^(.+)-(\d+)$/.exec(h);
   if (m) {
-    const T = TOPICS.find(t => t.id === m[1]), i = +m[2] - 1;
+    const T = ALL_TOPICS.find(t => t.id === m[1]), i = +m[2] - 1;
     if (T && T.steps[i]) {
       const inStep = state.view === 'lesson' || state.view === 'quiz';
       if (!inStep || state.topic !== T || state.idx !== i) openStep(T, i);
       return;
     }
   }
-  const T = TOPICS.find(t => t.id === h);
+  const T = ALL_TOPICS.find(t => t.id === h);
   if (T) { if (state.view !== 'topic' || state.topic !== T) renderTopic(T); return; }
   if (state.view !== 'home' || !homeEl.innerHTML) renderHome();
 }
@@ -1050,7 +1095,7 @@ $('#resetBtn').addEventListener('click', () => {
   const b = $('#resetBtn');
   if (b.classList.contains('confirm')) {
     clearTimeout(resetTimer); b.classList.remove('confirm'); b.textContent = 'Tiklash';
-    setCode(step().css); delete store.code[keyOf(state.topic, step())]; saveStore(true);
+    setCode(step().editor==='html'?step().html:step().css); delete store.code[keyOf(state.topic, step())]; saveStore(true);
   } else {
     b.classList.add('confirm'); b.textContent = 'Tasdiqlash uchun yana bosing';
     resetTimer = setTimeout(() => { b.classList.remove('confirm'); b.textContent = 'Tiklash'; }, 3000);
@@ -1059,7 +1104,7 @@ $('#resetBtn').addEventListener('click', () => {
 window.addEventListener('hashchange', () => { if (!$('#app').hidden) route(); });
 
 const account = createAccount({
-  legacyKey: STORE_KEY, topics: TOPICS, read: () => store,
+  legacyKey: STORE_KEY, topics: ALL_TOPICS, read: () => store,
   restore(value) {
     clearTimeout(previewTimer);
     store = value;
