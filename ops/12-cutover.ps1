@@ -4,7 +4,13 @@
 #   -Site staging|production   Netlify site pin (production = css-mashqlar). Required for every stage.
 #   -Stage store-secrets       OWNER runs this in a terminal: prompts for the Supabase owner session-pooler URI and the
 #                              teacher login/password; stores them DPAPI-encrypted (the password itself is not stored).
-#   -Stage prepare-db          Empty target: schema, installation marker, restricted login role (random password, DPAPI).
+#   -Stage convert-db [-RehearsalSourceId <id>]
+#                              Owner decision 2026-12-07: production REUSES the css-workbench-staging Supabase project.
+#                              Guarded: production site must still be on the Google deploy, a verified backup < 2 h old
+#                              must exist, DB must carry the staging marker (or 'production' with rehearsal data only).
+#                              One transaction: empty all data tables, reset teacher row, marker -> 'production'
+#                              (not ready), rotate the workbench_app password (old one revoked). Schema/grants kept.
+#   -Stage prepare-db          (Only for a brand-new empty project; not used with the reuse decision.)
 #   -Stage freeze              Back up Netlify env, set PostgreSQL env + WORKBENCH_MAINTENANCE=1, draft-deploy, publish.
 #   -Stage import -Snapshot <file> -SourceId <spreadsheet id>
 #                              Seal the snapshot (DPAPI), importer apply -> verify -> activate.
@@ -14,8 +20,8 @@
 # Secrets live only in DPAPI files and process memory. Reports contain no secrets.
 param(
   [Parameter(Mandatory)][ValidateSet('staging','production')][string]$Site,
-  [Parameter(Mandatory)][ValidateSet('store-secrets','prepare-db','freeze','import','open','publish')][string]$Stage,
-  [string]$Snapshot, [string]$SourceId, [string]$DeployId, [string]$LocalOwnerUrl
+  [Parameter(Mandatory)][ValidateSet('store-secrets','convert-db','prepare-db','freeze','import','open','publish')][string]$Stage,
+  [string]$Snapshot, [string]$SourceId, [string]$DeployId, [string]$LocalOwnerUrl, [string]$RehearsalSourceId
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Security
@@ -98,8 +104,10 @@ function Probe(){
 switch($Stage){
 'store-secrets' {
   if($Site -ne 'production'){ throw 'store-secrets is for production only' }
-  $u = Read-Host 'Supabase PRODUCTION owner session-pooler URI (postgresql://postgres.<ref>:<password>@...:5432/postgres)' -AsSecureString
-  Save-SecureBlob $pin.owner $u
+  if(-not (Test-Path $pin.owner)){
+    $u = Read-Host 'Supabase PRODUCTION owner session-pooler URI (postgresql://postgres.<ref>:<password>@...:5432/postgres)' -AsSecureString
+    Save-SecureBlob $pin.owner $u
+  } else { W "owner URI already stored ($($pin.owner)); only the teacher credential is requested" }
   $name = Read-Host 'Teacher login name (ADMIN_USERNAME)'
   $p1 = Read-Host 'Teacher password (>=14 chars, letters and non-letters)' -AsSecureString
   $p2 = Read-Host 'Repeat teacher password' -AsSecureString
@@ -136,6 +144,63 @@ await c.end();
 '@ @{WB_OWNER=$owner; WB_MARKER=$(if($marker){$marker}else{throw 'prepare-db on staging is not supported (staging DB already exists)'}); WB_LOGIN='workbench_app'; WB_RPW=$runtimePw; NODE_EXTRA_CA_CERTS="$env:LOCALAPPDATA\css-workbench-supabase-ca.crt"}
   Save-SecureBlob "$dbFiles\runtime.dpapi" (ConvertTo-SecureString $runtimePw -AsPlainText -Force)
   W "prepared: $out"
+}
+'convert-db' {
+  if($Site -ne 'production' -or $LocalOwnerUrl){ throw 'convert-db applies only to the hosted production target' }
+  $googleDeploy = '6b16423ee7949c99142ff166'
+  $s = Netlify
+  if($s.published_deploy.id -ne $googleDeploy){ throw "REFUSED: production is not on the Google-backed deploy ($($s.published_deploy.id)); the database may hold real student data" }
+  $stagingOwnerFile = "$env:LOCALAPPDATA\css-workbench-staging-pg.dpapi"
+  $ownerFile = if(Test-Path $pin.owner){ $pin.owner } elseif(Test-Path $stagingOwnerFile){ $stagingOwnerFile } else { throw 'no owner URI file' }
+  $recent = Get-ChildItem "$env:LOCALAPPDATA\WorkbenchBackup\db" -Filter '*.dump.dpapi' | Where-Object { $_.LastWriteTime -gt (Get-Date).AddHours(-2) } | Sort-Object LastWriteTime | Select-Object -Last 1
+  $rep = Get-ChildItem (Join-Path $PSScriptRoot 'reports') -Filter '10-backup-restore-*.txt' | Sort-Object LastWriteTime | Select-Object -Last 1
+  $repJson = if($rep){ Get-Content $rep.FullName -Raw | ConvertFrom-Json }
+  if(-not $recent -or -not $repJson -or $repJson.sealed -ne $recent.FullName -or @($repJson.verify.mismatches).Count -or -not $repJson.verify.sequencesMatch){ throw 'REFUSED: run ops\10-backup-restore.ps1 first (verified backup < 2 h old required)' }
+  W "backup gate OK: $($recent.Name)"
+  $stagingMarker = (Open-RawBlob "$env:LOCALAPPDATA\WorkbenchRehearsal-a5859462c5\staging.dpapi" | ConvertFrom-Json).WORKBENCH_STAGING_ID
+  $oldRuntimeFile = if(Test-Path "$($pin.private)\runtime.dpapi"){ "$($pin.private)\runtime.dpapi" } else { "$env:LOCALAPPDATA\WorkbenchRehearsal-a5859462c5\postgres-runtime.dpapi" }
+  $newPw = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
+  $out = Invoke-Node @'
+import pg from 'pg';import {connectionOptions} from './server/postgres.mjs';
+const c=new pg.Client(connectionOptions(process.env.WB_OWNER));await c.connect();
+const q=async(s,p)=>(await c.query(s,p)).rows;
+const [inst]=await q('SELECT marker,ready FROM workbench.installation');
+const archive=await q("SELECT snapshot->>'source' AS source FROM workbench.source_archive");
+const rehearsal=inst.marker==='production'&&archive.every(a=>a.source===process.env.WB_REHEARSAL)&&(archive.length===0||process.env.WB_REHEARSAL);
+if(!(inst.marker===process.env.WB_STAGING_MARKER||rehearsal))throw Error('REFUSED: database marker/archive is not staging or rehearsal data');
+const grants=async()=>JSON.stringify(await q("SELECT table_name,privilege_type,grantee FROM information_schema.role_table_grants WHERE table_schema='workbench' ORDER BY 1,2,3"));
+const before=await grants();
+const counts=async()=>Object.fromEntries((await q("SELECT c.relname n FROM pg_class c JOIN pg_namespace s ON s.oid=c.relnamespace WHERE s.nspname='workbench' AND c.relkind='r' ORDER BY 1")).map(r=>r.n)
+  .map(n=>[n,null]));
+const removed={};for(const t of Object.keys(await counts()))removed[t]=Number((await q(`SELECT count(*) n FROM workbench.${t}`))[0].n);
+await c.query('BEGIN');
+await c.query('TRUNCATE workbench.checkpoints,workbench.source_archive,workbench.corrections,workbench.admin_history,workbench.attempts,workbench.progress,workbench.diagnostics,workbench.rate_limits,workbench.students RESTART IDENTITY');
+await c.query("UPDATE workbench.teacher SET verifier=NULL,version='0',named=false,session_tag=NULL,expires=NULL,actor=NULL");
+await c.query("UPDATE workbench.installation SET marker='production',ready=false");
+await c.query(`ALTER ROLE workbench_app PASSWORD '${process.env.WB_NEWPW}'`);
+await c.query('COMMIT');
+await q("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename='workbench_app'");
+const after={};for(const t of Object.keys(removed))after[t]=Number((await q(`SELECT count(*) n FROM workbench.${t}`))[0].n);
+const [i2]=await q('SELECT marker,ready FROM workbench.installation');const [t2]=await q('SELECT * FROM workbench.teacher');
+const [p]=await q("SELECT has_schema_privilege('anon','workbench','USAGE') a, has_schema_privilege('authenticated','workbench','USAGE') b");
+console.log(JSON.stringify({removed,after,installation:i2,teacherReset:t2.verifier===null&&t2.version==='0'&&!t2.named,grantsUnchanged:before===await grants(),anonNoUsage:!p.a,authenticatedNoUsage:!p.b}));
+await c.end();
+'@ @{WB_OWNER=(Open-SecureBlob $ownerFile); WB_STAGING_MARKER=$stagingMarker; WB_REHEARSAL=$RehearsalSourceId; WB_NEWPW=$newPw; NODE_EXTRA_CA_CERTS="$env:LOCALAPPDATA\css-workbench-supabase-ca.crt"}
+  Save-SecureBlob "$($pin.private)\runtime.dpapi" (ConvertTo-SecureString $newPw -AsPlainText -Force)
+  W "converted: $out"
+  # Prove the new runtime credential works and the previous one is revoked (via the transaction pooler, as Netlify connects).
+  $owner = [Uri](Open-SecureBlob $ownerFile); $ref = $owner.UserInfo.Split(':')[0].Split('.')[1]
+  $mk = { param($pw) "postgresql://workbench_app.${ref}:$pw@$($owner.Host):6543/postgres" }
+  $probe = Invoke-Node @'
+import pg from 'pg';import {connectionOptions} from './server/postgres.mjs';
+const tryUrl=async u=>{const c=new pg.Client({...connectionOptions(u),connectionTimeoutMillis:15000});try{await c.connect();const r=(await c.query('SELECT marker,ready FROM workbench.installation')).rows[0];await c.end();return r;}catch(e){return {error:e.code||e.message.slice(0,40)};}};
+const fresh=await tryUrl(process.env.WB_NEW),old=await tryUrl(process.env.WB_OLD);
+console.log(JSON.stringify({newCredential:fresh,oldCredentialRejected:!!old.error,oldError:old.error}));
+'@ @{WB_NEW=(& $mk $newPw); WB_OLD=(& $mk (Open-SecureBlob $oldRuntimeFile)); NODE_EXTRA_CA_CERTS="$env:LOCALAPPDATA\css-workbench-supabase-ca.crt"}
+  W "runtime credential check: $probe"
+  # The owner URI now belongs to production: move it to the production pin so staging tooling can no longer open it.
+  if($ownerFile -eq $stagingOwnerFile){ Copy-Item $stagingOwnerFile $pin.owner; Remove-Item $stagingOwnerFile; W "owner URI moved to $($pin.owner) (staging file removed)" }
+  W "CONVERTED. Database is empty, marker 'production', not ready. Production site untouched."
 }
 'freeze' {
   $s = Netlify; W "published before freeze: $($s.published_deploy.id)"

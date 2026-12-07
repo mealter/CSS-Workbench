@@ -13,23 +13,27 @@ import pg from 'pg';
 
 const [dir,ownerUrl]=process.argv.slice(2);
 const root=path.resolve(import.meta.dirname,'..','..');
-const url=new URL(ownerUrl);assert.equal(url.hostname,'127.0.0.1');
+// Hosted mode (FIDELITY_RUNTIME_URL set): the snapshot was already imported into the hosted target by
+// ops/12-cutover.ps1 -Stage import; only the gateway checks run, against that database.
+const hosted=!!process.env.FIDELITY_RUNTIME_URL;
+const url=hosted?null:new URL(ownerUrl);if(!hosted)assert.equal(url.hostname,'127.0.0.1');
 const snapshotFile=path.join(dir,'snapshot.json');
 const expected=JSON.parse(fs.readFileSync(path.join(dir,'expected.json'),'utf8'));
+let owner,appRole,appPass;const out={};
+if(!hosted){
 const dbName='wb_fidelity_'+randomBytes(4).toString('hex');
 const admin=new pg.Client({connectionString:url.href});await admin.connect();
 await admin.query('CREATE DATABASE '+dbName);
 if(!(await admin.query("SELECT 1 FROM pg_roles WHERE rolname='workbench_runtime'")).rowCount)await admin.query('CREATE ROLE workbench_runtime NOLOGIN');
 await admin.end();
 url.pathname='/'+dbName;
-const owner=new pg.Client({connectionString:url.href});await owner.connect();
+owner=new pg.Client({connectionString:url.href});await owner.connect();
 // Runbook "isolated setup" step 3, with the production marker.
 await owner.query(fs.readFileSync(path.join(root,'db','001-workbench.sql'),'utf8').replace(/^CREATE ROLE workbench_runtime[^;]*;/m,''));
 await owner.query("INSERT INTO workbench.installation(singleton,marker) VALUES(true,'production')");
-const appRole='wb_app_'+randomBytes(4).toString('hex'),appPass=randomBytes(24).toString('hex');
+appRole='wb_app_'+randomBytes(4).toString('hex');appPass=randomBytes(24).toString('hex');
 await owner.query(`CREATE ROLE ${appRole} LOGIN PASSWORD '${appPass}' IN ROLE workbench_runtime`);
 
-const out={};
 const cli=mode=>JSON.parse(execFileSync(process.execPath,[path.join(root,'migration','import.mjs'),mode,snapshotFile],
   {cwd:root,env:{...process.env,WORKBENCH_MIGRATION_URL:url.href,WORKBENCH_TARGET_MARKER:'production',WORKBENCH_SOURCE_ID:expected.sheetId},encoding:'utf8'}));
 const applied=cli('apply');
@@ -37,9 +41,10 @@ out.reapplyIdempotent=JSON.stringify(cli('apply'))===JSON.stringify(applied);
 cli('verify');cli('activate');
 out.tables=Object.fromEntries(Object.entries(applied.tables).map(([t,v])=>[t,v.sourceCount===v.destinationCount&&v.sourceChecksum===v.destinationChecksum?v.sourceCount:'MISMATCH']));
 out.ready=(await owner.query('SELECT ready FROM workbench.installation')).rows[0].ready;
+}
 
 // Production gateway configuration after cutover (runbook: same SESSION_SECRET, GAS_SECRET -> PROOF_SECRET).
-const runtime=new URL(url.href);runtime.username=appRole;runtime.password=appPass;
+let runtime;if(hosted)runtime=new URL(process.env.FIDELITY_RUNTIME_URL);else{runtime=new URL(url.href);runtime.username=appRole;runtime.password=appPass;}
 const teacherPassword='Teacher-'+randomBytes(8).toString('hex'),salt=randomBytes(16).toString('hex');
 Object.assign(process.env,{WORKBENCH_STORAGE:'postgres',WORKBENCH_DATABASE_URL:runtime.href,SITE_ORIGIN:'http://localhost',
   SESSION_SECRET:expected.secrets.SESSION_SECRET,WORKBENCH_PROOF_SECRET:expected.secrets.GAS_SECRET,ADMIN_USERNAME:'teacher',
@@ -81,5 +86,5 @@ out.leaderboard=JSON.stringify(pick(ranking))===JSON.stringify(pick(expected.ran
 if(!out.leaderboard)out.leaderboardDetail={now:pick(ranking),was:pick(expected.ranking)};
 const snap=await body(await api({action:'teacherList'},teacherCookie));
 out.teacherSeesStudents=snap?.accounts?.length;
-await closeDatabase();await owner.end();
+await closeDatabase();await owner?.end();
 console.log(JSON.stringify(out,null,1));

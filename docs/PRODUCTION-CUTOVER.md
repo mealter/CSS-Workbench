@@ -1,7 +1,19 @@
 # Production cutover plan: Google Sheets → Supabase PostgreSQL
 
-Prepared 2026-12-07 by Claude for owner approval. **Nothing in this plan has touched production yet.**
+Prepared 2026-12-07 by Claude for owner approval. **The live site and the Google Sheet have not been touched.**
 Production today: `css-mashqlar`, live deploy `6b16423ee7949c99142ff166` (Google-compatible release, published deploy locked), Google Sheets + legacy Apps Script `67b732b`.
+
+**Owner decision (2026-12-07): reuse the existing `css-workbench-staging` Supabase project (Tokyo) as the production database.** No new project, no region change; moderate latency accepted. The `Hayda` project is not touched: every script connects only to the pinned project via its stored URI.
+
+### Conversion of the staging database (done 2026-12-07, before approval; no student data involved)
+| Step | Result |
+|---|---|
+| Verified backup of the staging DB before conversion | `WorkbenchBackup\db\staging-20261207-121234.dump.dpapi`: 219 students, 11 tables restored row-identical |
+| `ops\12-cutover.ps1 -Site production -Stage convert-db` (guarded: production still on the Google deploy, verified backup < 2 h, staging marker) | In one transaction: all synthetic records removed (219 students, 219 progress, 175 attempts, audit, diagnostics, rate limits, archive); teacher row reset; marker `production`, **not ready**. Schema, roles and grants unchanged; `anon`/`authenticated` still have no access |
+| Staging credentials revoked | `workbench_app` password rotated (new one only in `WorkbenchProduction\runtime.dpapi`); the old one is rejected on both pooler ports. The owner URI moved to the production pin; the staging copy was deleted, so staging tooling cannot open the database |
+| Staging website isolated | Database URL and CA removed from staging env; staging publishes its maintenance deploy (API 503 before any DB access). Older staging deploys only carry the revoked password and the staging marker, which a `production` database rejects (503) |
+| Load-test runners | `postgres-waves`/`staging-wave` abort before creating accounts unless the server reports their 32-hex staging marker; production reports `production` |
+| Procedure verified on this exact database | Production `import` stage with the production-shaped synthetic snapshot → apply/verify/activate 7/7; gateway against the hosted DB: all 7 students log in with original passwords, coursework/weekly/leaderboard identical, legacy cookies valid, teacher sees 7; hosted backup + restore check clean; then `convert-db -RehearsalSourceId` reset it to empty (it refuses without that ID) |
 
 ## 1. Recommendation
 
@@ -20,27 +32,25 @@ Production today: `css-mashqlar`, live deploy `6b16423ee7949c99142ff166` (Google
 | Each deploy keeps its own env: republishing a deploy after its variable was deleted keeps the old behavior (this is what rollback to the Google deploy relies on) | **PASS** | `ops/reports/11-maintenance-rehearsal.txt` |
 | Earlier: hosted import/verify/activate, waves 1–50 (0 failures), rate-limit fix, rollback rehearsal, security checks | PASS (not repeated) | `HANDOFF.md` |
 
-Cost: the Netlify team is on the **legacy Free plan**. It has no deploy credits, auto top-up is off and no payment method is on file. It allows 300 build minutes, 100 GB bandwidth and 125k function calls per month. Supabase Free allows 2 active projects (staging + production) and 500 MB of database; staging holds 218 students in 12 MB.
+Cost: the Netlify team is on the **legacy Free plan**. It has no deploy credits, auto top-up is off and no payment method is on file. It allows 300 build minutes, 100 GB bandwidth and 125k function calls per month. The database is the existing Free Supabase project (500 MB; 219 synthetic students used 12 MB), so no new project is needed.
 
-## 3. What you need to do (one-time, ~20 minutes, $0)
+**Latency (accepted):** the database is in Tokyo and Netlify functions run in Ohio. Hosted waves with the rate-limit fix had **0 failures up to 50 simultaneous students**, with request p95 ≈ 10 s at 50. Logins take about 4 s. The gateway's database timeouts were not hit. Expect slower saves when a whole class acts at the same second; unsent work stays as a local draft and syncs.
 
-1. **Create the production database.** In the same **Free** Supabase organization as staging, create the project `css-workbench-production`:
-   - Region: **East US (Ohio) — us-east-2**, the region where Netlify runs this site's functions. Staging is in Tokyo, which is the cause of its 5–10 s latency. With both in Ohio, every database round trip stays local. Choosing the region at creation costs nothing.
-   - Use a unique database password stored in your password manager.
-   - Stop if Supabase asks for billing, a trial or an upgrade.
-   - Leave the Data API schemas unchanged; `workbench` is not exposed.
-2. **Store the secrets for Claude.** Run this in your own PowerShell. It asks for the project's *session pooler* URI (Connect → Session pooler, port 5432) and a teacher login name and password of at least 14 characters with letters and non-letters. Everything is stored DPAPI-encrypted for your Windows user. The teacher password itself is not stored.
+## 3. What you need to do (one-time, ~10 minutes, $0)
+
+1. **Store the teacher credential.** Run this in your own PowerShell. The database URI is already stored, so it only asks for a teacher login name and password: at least 14 characters, with letters and non-letters. Only the scrypt verifier is stored, DPAPI-encrypted; keep the password in your password manager.
    ```powershell
    powershell -ExecutionPolicy Bypass -File ops\12-cutover.ps1 -Site production -Stage store-secrets
    ```
-3. **Pick a window:** about 45 minutes outside class time.
-4. **Create a canary student** on the live site before the window, for example `canary_test`, with any password you keep. It is used to check the site after cutover.
+2. **Pick a window:** about 45 minutes outside class time.
+3. **Create a canary student** on the live site before the window, for example `canary_test`, with any password you keep. It is used to check the site after cutover.
+4. Optional, cosmetic: rename the Supabase project to `css-workbench` in its settings. Nothing depends on the name.
 
 ## 4. Procedure
 
 | Step | Who | What | Production impact | Abort / rollback |
 |---|---|---|---|---|
-| A. Prepare DB (any day) | Claude | `ops\12-cutover.ps1 -Site production -Stage prepare-db`: schema, marker `production`, restricted `workbench_app` login (random password, DPAPI). Refuses a non-empty database | None (new empty DB only) | Nothing to undo |
+| A. Prepare DB | Claude | **Done**: converted staging database (see top). Before the window Claude re-checks that it is empty, marker `production`, not ready | None | Restore the staging backup only if staging tests must resume |
 | B. Dry run (recommended, T−1 day, outside class) | You + Claude | You: Apps Script editor of the production spreadsheet → add file `Export.gs` (from `migration/Export.gs`) → Script Properties `MIGRATION_FROZEN=1` → run `exportWorkbenchSnapshot_` → download → **delete `MIGRATION_FROZEN`**. Claude: importer against a disposable local database only, to find data-quality blockers (extra sheets, stale summaries) before the real window. The snapshot is sealed with DPAPI and the local DB is deleted afterwards | None. The legacy script ignores the flag. Read-only export | Nothing to undo |
 | C. Backup (window start) | You | Spreadsheet → File → Make a copy (restricted) | None | – |
 | D. Freeze | Claude | `-Stage freeze`: encrypted backup of all production env vars. Adds the PostgreSQL vars, teacher credential, `WORKBENCH_PROOF_SECRET` (= existing `GAS_SECRET`) and `WORKBENCH_MAINTENANCE=1`. `GAS_URL`, `GAS_SECRET`, `SESSION_SECRET` and `SITE_ORIGIN` stay untouched. Deploys and publishes a maintenance build | Students see "Xizmat yangilanmoqda" and keep unsent work as local drafts | Publish `6b16423ee7949c99142ff166` |
@@ -62,5 +72,5 @@ After the site reopens, going back to Google Sheets is supported **only if no st
 
 ## 6. Deferred until after migration (not blocking)
 
-- Remaining latency tuning. Staging p95 of about 10 s at 50 concurrent students was dominated by the Tokyo↔Ohio distance, which the region choice above removes. Re-measure in the first class.
+- Latency tuning (Tokyo database ↔ Ohio functions), deliberately not pursued. Re-measure in the first class.
 - Automating weekly backups (manual script for now).
