@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
-import {project} from '../migration/source.mjs';
+import {project,legacySummary} from '../migration/source.mjs';
 
 const exportCode=fs.readFileSync(new URL('../migration/Export.gs',import.meta.url),'utf8');
 const origin='https://css-workbench-staging-a5859462c5.netlify.app';
@@ -31,4 +31,13 @@ test('freeze, identity, active writes and unclassified records fail closed',()=>
     [{['SITE_'+origin]:'wrong'},'STAGING_ORIGIN_MISMATCH']
   ])assert.throws(()=>snapshot(props),new RegExp('EXPORT_'+code));
   assert.throws(()=>snapshot({},'wrong'),/EXPORT_WORKBOOK_PIN/);
+});
+test('only summaries from the pre-2026-11-30 curriculum are accepted as stale, and only when the work agrees',()=>{
+  const s={practice:3,passed:2,marks:9};
+  const row=(over={})=>Object.assign(['u',3,30,5/39,9,'{}','2026-11-25',2,9,41,14],over);
+  assert.equal(legacySummary(row(),5/39,s),true);
+  assert.equal(legacySummary(row(),5/129,s),false,'percentage must be out of the legacy 39');
+  for(const [i,v] of [[2,104],[2,31],[8,25],[9,121],[1,4],[1,''],[4,8],[7,3]])
+    assert.equal(legacySummary(row({[i]:v}),5/39,s),false,'column '+i+'='+v);
+  assert.equal(legacySummary(row(),5/39,{...s,practice:31}),false,'work beyond the legacy curriculum');
 });

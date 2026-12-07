@@ -15,6 +15,18 @@ const headers={
  WeeklyCorrections:['Time','Actor','StudentID','AttemptID','Version','PreviousJSON','NewJSON'],
  AdminHistory:['Time','Actor','StudentID','Operation','PreviousJSON','NewJSON','Status']
 };
+// Progress rows last saved before the 2026-11-30 curriculum expansion still carry that curriculum's totals
+// (30 lessons, 9 quizzes, 41 marks; percentage out of 39) because the live client only rewrites the summary on
+// the student's next save. The summary columns are derived: the importer recomputes them from the work JSON.
+// Accept exactly that shape (completed counts and marks must equal the recomputation), nothing looser.
+export const LEGACY_CURRICULUM=Object.freeze({lessons:30,quizzes:9,max:41});
+export function legacySummary(r,fraction,summary){
+  const L=LEGACY_CURRICULUM;
+  return Number(r[2])===L.lessons&&Number(r[8])===L.quizzes&&Number(r[9])===L.max
+    &&[[1,summary.practice],[4,summary.marks],[7,summary.passed]].every(([i,n])=>r[i]!==''&&Number(r[i])===n)
+    &&summary.practice<=L.lessons&&summary.passed<=L.quizzes&&summary.marks<=L.max
+    &&Math.abs(fraction-(summary.practice+summary.passed)/(L.lessons+L.quizzes))<1e-9;
+}
 export function project(snapshot){
  let location='manifest';
  const check=(v,reason)=>{if(!v)throw Error(location+': '+reason);};
@@ -69,13 +81,16 @@ export function project(snapshot){
    for(const [k,v] of Object.entries(overrides))if(Array.isArray(v))check(!!teacher.quizDone?.[k]===!!effective.done[k],'inconsistent corrected quiz');
    const fraction=typeof r[3]==='string'&&r[3].endsWith('%')?parseFloat(r[3])/100:Number(r[3]);
    const checks=[[1,summary.practice],[2,summary.lessons],[4,summary.marks],[7,summary.passed],[8,summary.quizzes],[9,summary.max]];
-   check(checks.every(([i,n])=>r[i]!==''&&Number(r[i])===n)&&Math.abs(fraction-summary.percentage)<1e-9,'summary differs from current curriculum');
+   const current=checks.every(([i,n])=>r[i]!==''&&Number(r[i])===n)&&Math.abs(fraction-summary.percentage)<1e-9;
+   const legacy=!current&&legacySummary(r,fraction,summary);
+   check(current||legacy,'summary differs from current curriculum');
    const derived={'HTML Completed Lessons':summary.html.practice,'HTML Total Lessons':summary.html.lessons,'HTML Completion (%)':Math.round(summary.html.percentage*1000)/10,'HTML Quiz Marks':summary.html.marks,'HTML Completed Quizzes':summary.html.passed,'HTML Total Quizzes':summary.html.quizzes,'HTML Maximum Quiz Marks':summary.html.max};
    for(const [prefix,course] of [['',summary],['HTML ',summary.html]]){
      for(const [key,v] of Object.entries(course.individual))derived[prefix+'Quiz '+key]=v;
      for(const [key,v] of Object.entries(course.byTopic))derived[prefix+'Topic '+key+' (%)']=Math.round(v.done*1000/v.total)/10;
    }
-   for(const [key,value] of Object.entries(derived))if(h.includes(key))check(Number(r[h.indexOf(key)])===value,'inconsistent derived column');
+   // A legacy-curriculum row predates the later derived columns, so those cells may be blank; filled cells must still match.
+   for(const [key,value] of Object.entries(derived))if(h.includes(key)&&!(legacy&&r[h.indexOf(key)]===''))check(Number(r[h.indexOf(key)])===value,'inconsistent derived column');
    check(Number.isSafeInteger(r[10])&&r[10]>=0,'invalid revision');
    db.progress.push({student,original,overrides,undo,summary,revision:r[10],updated:date(r[6])});
  });

@@ -139,6 +139,23 @@ function Assert-Canary([datetime]$afterUtc){
   W "canary PASS for live $live at $($r.finishedAt) ($(@($r.checks).Count) checks)"
 }
 
+# Fingerprint of all student-owned data except the canary account ('test'): accounts and credentials, progress
+# (revision, work, teacher awards), weekly attempts, corrections and teacher actions. Any change = a real write.
+function Get-WriteFingerprint(){
+  Invoke-Node @'
+import pg from 'pg';
+const c=new pg.Client({connectionString:process.env.WB_OWNER,ssl:{rejectUnauthorized:true}});await c.connect();
+const r=(await c.query(`SET search_path=workbench; SELECT
+ (SELECT count(*) FROM students WHERE id<>'test')::text AS students,
+ (SELECT coalesce(md5(string_agg(id||'|'||login||'|'||verifier||'|'||credential_version,',' ORDER BY id)),'') FROM students WHERE id<>'test') AS credentials,
+ (SELECT coalesce(md5(string_agg(student||'|'||revision||'|'||md5(original::text)||'|'||md5(overrides::text),',' ORDER BY student)),'') FROM progress WHERE student<>'test') AS progress,
+ (SELECT count(*) FROM attempts WHERE student<>'test')::text AS attempts,
+ (SELECT count(*) FROM corrections WHERE student<>'test')::text AS corrections,
+ (SELECT count(*) FROM admin_history WHERE student IS DISTINCT FROM 'test')::text AS admin`)).at(-1).rows[0];
+console.log(JSON.stringify(r));await c.end();
+'@ @{WB_OWNER=(Get-OwnerUrl); NODE_EXTRA_CA_CERTS="$env:LOCALAPPDATA\css-workbench-supabase-ca.crt"}
+}
+
 switch($Stage){
 'store-secrets' {
   if($Site -ne 'production'){ throw 'store-secrets is for production only' }
@@ -286,6 +303,7 @@ console.log(JSON.stringify({newCredential:fresh,oldCredentialRejected:!!old.erro
       W "$mode OK: $tables"
     }
   } finally { Remove-Item $tmp -ErrorAction SilentlyContinue }
+  $fp = Get-WriteFingerprint; [IO.File]::WriteAllText("$dbFiles\post-import-fingerprint.json",$fp); W "post-import fingerprint: $fp"
   W "IMPORTED + ACTIVATED. Next: backup (ops\10-backup-restore.ps1 -Env $Site), then -Stage open."
 }
 'open' {
@@ -300,7 +318,20 @@ console.log(JSON.stringify({newCredential:fresh,oldCredentialRejected:!!old.erro
 }
 'publish' {
   if($DeployId -notmatch '^[0-9a-f]{24}$'){ throw '-DeployId required' }
-  $null = Netlify; Publish $DeployId; $null = Probe
+  $null = Netlify
+  # Rollback to Google Sheets would drop everything written to PostgreSQL after the import. Refuse it once any
+  # student data (canary excluded) differs from the post-import fingerprint; the PostgreSQL recovery deploy (same DB) keeps those writes.
+  $fpFile = "$dbFiles\post-import-fingerprint.json"
+  if($Site -eq 'production' -and (Test-Path $fpFile)){
+    $target = Invoke-RestMethod "$base/deploys/$DeployId" -Headers $head
+    $cutoverStart = (Get-Item $fpFile).LastWriteTimeUtc
+    if([datetime]::Parse([string]$target.created_at,$null,[Globalization.DateTimeStyles]::RoundtripKind).ToUniversalTime() -lt $cutoverStart.AddHours(-6) -or $target.commit_ref -eq 'fd4650785241f2f756548dbfcf08aa177eb0f25f'){
+      $now = Get-WriteFingerprint; $was = [IO.File]::ReadAllText($fpFile)
+      if($now -ne $was){ throw "REFUSED: PostgreSQL has accepted student writes since the import ($was -> $now). Publishing the Google-backed deploy $DeployId would lose them. Publish the PostgreSQL recovery deploy instead (same database)." }
+      W "no student writes since import (fingerprint unchanged); Google rollback allowed"
+    }
+  }
+  Publish $DeployId; $null = Probe
   W "PUBLISHED (NOT CONFIRMED). Owner: node ops\canary\check.mjs <canary-username>; then -Stage confirm."
 }
 'confirm' {
