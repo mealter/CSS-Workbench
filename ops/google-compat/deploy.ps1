@@ -24,7 +24,7 @@ function Test-Manifest($dir){
 
 if($Stage -eq 'drafts'){
   W "published before: $($site.published_deploy.id) commit=$($site.published_deploy.commit_ref)"
-  $cli = "$env:TEMP\wb-production-build\node_modules\.bin\netlify.cmd"
+  $cli = "$env:LOCALAPPDATA\WorkbenchTools\netlify\node_modules\.bin\netlify.cmd"
   $env:NETLIFY_TELEMETRY_DISABLED = '1'; $env:NO_UPDATE_NOTIFIER = '1'
   foreach($pair in @(@('release', (Get-Content "$env:LOCALAPPDATA\WorkbenchRelease\latest.txt")), @('rollback-safe', (Get-Content "$env:LOCALAPPDATA\WorkbenchRelease\latest-rollback.txt")))){
     $label, $dir = $pair

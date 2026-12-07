@@ -28,7 +28,22 @@ Keep this file current after every milestone. Never write secrets, passwords, ve
 - Local PostgreSQL: migration interruption/resume, dashboard browser scenario, 6 local waves (1–50 students, 0 failures, p95 login→readback 2307 ms at 50) all passed.
 - Netlify staging site on mealter Free team, overage accumulation disabled.
 
-## Remaining objectives (status)
+## Status — feature freeze in effect (owner, 2026-12-07): finish the migration only
+**Plan for approval: `docs/PRODUCTION-CUTOVER.md`. Recommendation GO; nothing done on production yet.**
+
+| # | Essential task | Status |
+|---|---|---|
+| E1 | Hosted administrator dashboard | **PASS** ×2 (`ops/09-dashboard.ps1` → `ops/reports/09-dashboard.txt`): cards, HTML bulk award, undo, individual award, rename, reset→forced change, 2 student browsers, permanent ID. The staging teacher credential was **rotated** (original bootstrap password unknown): DB `teacher` row has a fresh verifier; password in `staging-teacher.dpapi`; previous row (verifier NULL, version 0 → env-hash fallback) in `teacher-before-rotation.dpapi` |
+| E2 | Backup + restore | **PASS** (`ops/10-backup-restore.ps1`): pg_dump 17.12 -Fc of hosted staging → DPAPI-sealed in `%LOCALAPPDATA%\WorkbenchBackup\db\` → pg_restore of the sealed copy into an empty local PG17 → all 11 tables row-identical (md5 per table, UTC), sequences/objects/grants/pin equal; the app logs the migrated student in on the restored copy (rev 7). Tools: `%LOCALAPPDATA%\WorkbenchTools\pgsql\bin` (EDB zip, owner-approved download, valid signatures) |
+| E3 | Passwords + progress migrate without loss | **PASS** (`ops/fidelity/legacy-source.mjs` + `postgres-target.mjs`): live release gateway + legacy 67b732b Code.gs → real Export.gs → importer CLI (marker production) → protocol-2 gateway; 7 production-shaped students: original passwords, state/revision/timestamps/CSS%/HTML%, weekly attempts, leaderboard identical; **legacy cookies stay valid**; export guards fire (freeze flag, open rate window, active lease) |
+| E4 | Production procedure | **Prepared + validated**: `ops/12-cutover.ps1` (store-secrets / prepare-db / freeze / import / open / publish). prepare-db + import rehearsed on local PG (refuses non-empty target and wrong source ID); freeze + open + publish rehearsed on staging with clean `git archive` builds; migrated-login canary on normal + recovery, dashboard canary on normal. `ops/11-maintenance-rehearsal.ps1` proved env is frozen per deploy (rollback to the Google deploy is safe) |
+| E5 | Final plan | `docs/PRODUCTION-CUTOVER.md`, awaiting owner approval |
+
+**Staging now:** normal `6b16578b0ce98f5e2d78c100` (live, clean build of `86025c8`), recovery `6b165773de5a605c8e2fca6e`, maintenance `6b1657523816ee3e4dd98bdc`; env without WORKBENCH_MAINTENANCE, RECOVERY_ONLY=0; env backup `netlify-env-before-cutover.dpapi`. Previous normal `6b16372913dfff61833ab032` still restorable.
+**Netlify team** = legacy Free plan (no deploy credits, auto top-up off, no payment method). Functions region **us-east-2** → create production Supabase in us-east-2 (staging is Tokyo = latency cause).
+**%TEMP% gets cleaned mid-session**: Netlify CLI now at `%LOCALAPPDATA%\WorkbenchTools\netlify`, playwright-core at `%LOCALAPPDATA%\WorkbenchTools\test-tools`. From this tool sandbox, local PG data dirs only initialize under %TEMP% (fine for disposable restore targets). Start local PG from Bash, not PowerShell (PowerShell waits on the server's inherited handles).
+
+## Earlier rehearsal objectives (history)
 | # | Objective | Status |
 |---|---|---|
 | 1 | Deploy PostgreSQL build to Netlify staging | **DONE** — current (with rate-limit fix): recovery `6b1637026e8c12249c7f5056`, normal `6b16372913dfff61833ab032` (live). Superseded: `6b16312151a0e9d22bf9d161`/`6b1631e051361552adbe501b` (pre-fix), `6b1635668a18a268c3bf1941`/`6b1635900dbf0ab97173cfbb` (bad first fix — do not restore) |
@@ -44,7 +59,7 @@ Keep this file current after every milestone. Never write secrets, passwords, ve
 | 11 | Final security/integrity checks | **DB + HTTP checks PASS** (`ops/reports/08-security.txt`) |
 | 12 | GO/NO-GO | **NO-GO** — #2 (dashboard/teacher paths) and #9 (backup/restore) outstanding; uncommitted fix in `server/postgres.mjs` needs owner review |
 
-## Key finding — FIXED 2026-12-07 09:33 (uncommitted, `server/postgres.mjs`)
+## Key finding — FIXED 2026-12-07 09:33 (`server/postgres.mjs`, committed in `1369bc3`)
 Fix: rate-limit reservations/releases are queued in `operation()` and run **after COMMIT, in autocommit, on the same connection**; both buckets reserved in one `INSERT … ON CONFLICT … RETURNING` statement (a refused reservation gives back the granted slot). All reservation callers (authStart, teacherStart) already returned immediately after reserving and wrote nothing else, so behavior is unchanged. Result: upsert mean 615 ms → **0.2 ms**, max 12.4 s → **6.6 ms**; 13th wrong login for one name still → 429.
 **Do not use a second connection/pool for the limiter**: tried first (deploys `6b16356…`/`6b16359…`) and it deadlocked Supabase's transaction pooler at 30 concurrent logins (every pooled backend held by an open request transaction waiting for its limiter query) → all 30 timed out.
 Remaining latency is cross-region (Tokyo DB ↔ Netlify functions): wave-50 request p95 ≈ 10 s, login→readback p95 ≈ 24 s. Co-locating would need a Supabase project in the functions' region (new infra — owner decision).
@@ -53,18 +68,17 @@ Remaining latency is cross-region (Tokyo DB ↔ Netlify functions): wave-50 requ
 Wave 30 failed with `login HTTP 503`. `pg_stat_statements`: `INSERT INTO rate_limits … ON CONFLICT DO UPDATE` mean **615 ms, max 12.4 s** (271 calls); `UPDATE rate_limits SET used=greatest(…)` mean 442 ms, max 9.2 s. All logins from one IP update the **same per-IP bucket row** inside the login transaction, so concurrent logins serialize on that row lock; each transaction is long because Netlify functions (likely us-east) talk to Supabase in **ap-northeast-1 (Tokyo)** over several round trips. Queue > `lock_timeout 5s` → rollback → 503. A classroom behind one school NAT IP reproduces this exactly. 0 deadlocks; `workbench_app` backends peaked at 16/60.
 Candidate fixes (not implemented — need owner decision): (a) increment rate buckets in their own short autocommit statement before/after the main transaction, or switch the per-IP limit to an append-only/sharded counter; (b) co-locate Netlify functions and the database region (Supabase region change = new project, which was out of scope). After a fix: redeploy staging, rerun waves 20→30→50.
 
-## Current blockers (need the owner)
-1. **Staging teacher password** for `tests/postgres-dashboard.mjs` (STAGING_TEACHER_NAME/PASSWORD). `staging.dpapi` has only ADMIN_PASSWORD_HASH; its `teacherKey` is the legacy key and does NOT match the hash (verified in memory).
-2. **PostgreSQL 17 client tools** (pg_dump/pg_restore) + a **separate empty restore target** (local PostgreSQL install, or a second free Supabase project) for objective 9. Requires a download/install.
-3. Review/commit the rate-limit fix in `server/postgres.mjs` (nothing committed yet).
-4. Decide whether ~10 s p95 at 50 concurrent students is acceptable or the DB should be co-located with Netlify functions.
+## Waiting on the owner
+1. Approve `docs/PRODUCTION-CUTOVER.md`.
+2. Create Supabase project `css-workbench-production` (Free org, **us-east-2**), then run `ops\12-cutover.ps1 -Site production -Stage store-secrets` in their own terminal.
+3. Choose the maintenance window; create a canary student on the live site; do the Apps Script export steps (plan steps B and F).
+(Earlier blockers resolved: dashboard (E1), PG tools + restore target (E2), rate-limit fix committed in `1369bc3`, latency → us-east-2 region choice.)
 
 ## Exact next action
-1. Owner supplies the staging teacher password (store it DPAPI-encrypted, e.g. `%LOCALAPPDATA%\WorkbenchRehearsal-a5859462c5\staging-teacher.dpapi`); `npm i --no-save playwright-core` (outside the repo if preferred); run `node tests/postgres-dashboard.mjs` with STAGING_ORIGIN, WORKBENCH_STAGING_ID, STAGING_TEACHER_NAME/PASSWORD, CHROME_PATH=`C:\Program Files\Google\Chrome\Application\chrome.exe` in process env.
-2. Install PG tools; pg_dump -Fc via owner session pooler → restore to empty target → verify counts with `ops/02-verify-activate.ps1`-style checks.
+After approval + owner step 2: `ops\12-cutover.ps1 -Site production -Stage prepare-db`, then the dry run (plan step B) against a disposable local DB.
 
 ## Operator scripts (all on this PC, secrets only in process memory, reports contain no secrets)
-`ops/01-discover.ps1` · `ops/02-verify-activate.ps1 verify|activate` (+`ops/import-stdin.mjs`) · `ops/03-netlify-env.ps1 -RecoveryOnly 1|0` · `ops/04-deploy.ps1 -Label recovery|normal` · `ops/05-migrated-login.ps1` · `ops/06-wave.ps1 -Size N` · `ops/07-rollback.ps1` · `ops/08-security.ps1`. Reports in `ops/reports/`. To restore the Google-era staging env, decrypt `netlify-env-before-postgres.dpapi` and re-apply via the Netlify env API, then restore deploy `6b147da58c0cf2ab432ff1b5`.
+`ops/01-discover.ps1` · `ops/02-verify-activate.ps1 verify|activate` (+`ops/import-stdin.mjs`) · `ops/03-netlify-env.ps1 -RecoveryOnly 1|0` · `ops/04-deploy.ps1 -Label recovery|normal` · `ops/05-migrated-login.ps1` · `ops/06-wave.ps1 -Size N` · `ops/07-rollback.ps1` · `ops/08-security.ps1` · `ops/09-dashboard.ps1` · `ops/10-backup-restore.ps1 -Target <local url> [-Env production]` · `ops/11-maintenance-rehearsal.ps1` · `ops/12-cutover.ps1 -Site staging|production -Stage …` · `ops/fidelity/*.mjs`. Reports in `ops/reports/`. To restore the Google-era staging env, decrypt `netlify-env-before-postgres.dpapi` and re-apply via the Netlify env API, then restore deploy `6b147da58c0cf2ab432ff1b5`.
 
 ## Separate track: Google-compatible production release (2026-12-07, awaiting owner approval)
 Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b` (verified byte-identical); Git-linked to `master` (push = deploy). Candidate built by `ops/google-compat/build.mjs` into `%LOCALAPPDATA%\WorkbenchRelease\google-compat-20261207-101501\` + fallback `rollback-safe-20261207-101501\`. All isolation tests pass. Report: `docs/GOOGLE-COMPAT-RELEASE.md`. **Owner approved → DEPLOYED 2026-12-07: live `6b16423ee7949c99142ff166`; rollback-safe draft `6b164258b79120c912be4b3c`; previous `6b0cf63f90ba655428e4a3b9`.** Env/Apps Script/Sheet untouched. **Published deploy LOCKED** (owner request) → pushes to `master` build but don't auto-publish. Never unlock/publish a protocol-2 build against the production Apps Script (all logins would 503). Browser tests use `NODE_PATH=%TEMP%\css-workbench-test-tools\node_modules` (playwright-core 1.65.1) and Chrome.
@@ -104,3 +118,4 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
   | 50 | 301 | 0 | 50 | 9975 | 24065 |
   Rate limit check: 12× wrong login → 401, 13th → 429. pg_stat_statements: reservation upsert mean 0.2 ms / max 6.6 ms (315 calls). Staging DB now ~12.9 MB, 217 students (mostly `pgstage_`/`pgrate_` synthetic).
 - 2026-12-07 09:36 — Claude: `ops/07-rollback.ps1` (IDs updated to the fixed releases) re-run: normal→recovery→normal, revisions 4→7, all read back, attemptId preserved. Normal `6b16372913dfff61833ab032` published.
+- 2026-12-07 11:28–12:05 — Claude (feature freeze; essential tasks only): hosted dashboard PASS (staging teacher credential rotated, DPAPI); pg_dump/pg_restore 17.12 downloaded with owner OK → staging backup sealed, restored row-identical, app login on the restore; production-layout fidelity test PASS (7 students, legacy cookies valid); maintenance/env-snapshot rehearsal PASS; `ops/12-cutover.ps1` rehearsed (local DB stages + staging Netlify stages, canaries PASS); `docs/PRODUCTION-CUTOVER.md` written for approval. Production untouched (still `6b16423e…`, locked).

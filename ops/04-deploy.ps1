@@ -5,7 +5,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $r = Join-Path $env:LOCALAPPDATA 'WorkbenchRehearsal-a5859462c5'
 $site = Get-Content "$r\staging-site.json" -Raw | ConvertFrom-Json
 if($site.name -ne 'css-workbench-staging-a5859462c5'){ throw 'Site pin mismatch' }
-$cli = "$env:TEMP\wb-production-build\node_modules\.bin\netlify.cmd"
+$cli = "$env:LOCALAPPDATA\WorkbenchTools\netlify\node_modules\.bin\netlify.cmd"
 $env:NETLIFY_TELEMETRY_DISABLED = '1'; $env:NO_UPDATE_NOTIFIER = '1'
 Push-Location $root
 try {
