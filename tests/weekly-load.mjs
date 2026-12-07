@@ -29,6 +29,8 @@ if(!isMainThread){
     getLastRow:()=>call('sheet',name,'getLastRow'),getLastColumn:()=>call('sheet',name,'getLastColumn'),
     appendRow:values=>call('append',name,values),
     getRange:(r,c,h=1,w=1)=>({
+      getDisplayValues:()=>call('read',name,r,c,h,w).map(row=>row.map(String)),
+      setNumberFormat(){return this;},
       getValues:()=>call('read',name,r,c,h,w),getValue:()=>call('read',name,r,c,1,1)[0][0],
       setValues(values){call('write',name,r,c,h,w,values);return this;},setFontWeight(){return this;},
       createTextFinder:user=>({matchEntireCell(){return this;},findNext(){

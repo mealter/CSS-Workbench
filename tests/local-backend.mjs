@@ -5,6 +5,7 @@ import {createHash,createHmac,randomBytes} from 'node:crypto';
 import handler from '../netlify/functions/api.mjs';
 class Tab {
   rows=[];
+  displayed=new Map();
   getLastRow(){return this.rows.length;}
   getLastColumn(){return Math.max(0,...this.rows.map(r=>r.length));}
   getMaxColumns(){return 100;}
@@ -14,6 +15,8 @@ class Tab {
     return {
       getValues:()=>Array.from({length:h},(_,i)=>Array.from({length:w},(_,j)=>tab.rows[r-1+i]?.[c-1+j]??'')),
       getValue:()=>tab.rows[r-1]?.[c-1]??'',
+      getDisplayValues:()=>Array.from({length:h},(_,i)=>Array.from({length:w},(_,j)=>tab.displayed.get([r+i,c+j].join(','))??String(tab.rows[r-1+i]?.[c-1+j]??''))),
+      getDisplayValue:()=>tab.displayed.get([r,c].join(','))??String(tab.rows[r-1]?.[c-1]??''),
       setValue(value){return this.setValues([[value]]);},
       setValues(matrix){matrix.forEach((row,i)=>{tab.rows[r-1+i]??=[];row.forEach((x,j)=>tab.rows[r-1+i][c-1+j]=x);});return this;},
       setFontWeight(){return this;},setNumberFormat(){return this;},
@@ -23,21 +26,21 @@ class Tab {
   appendRow(values){this.rows.push(values);}
   setFrozenRows(){}
 }
-export function fixture() {
+export function fixture(scriptSource) {
   const tabs={},settings=new Map(),secret=randomBytes(32).toString('hex');
-  Object.assign(process.env,{SITE_ORIGIN:'http://localhost',GAS_URL:'https://script.invalid/exec',GAS_SECRET:secret,SESSION_SECRET:randomBytes(32).toString('hex')});
+  Object.assign(process.env,{SITE_ORIGIN:'http://localhost',GAS_URL:'https://script.google.com/macros/s/LOCAL_TEST_ONLY/exec',GAS_SECRET:secret,SESSION_SECRET:randomBytes(32).toString('hex')});
   settings.set('GAS_SECRET',secret);
   const db={getSheetByName:k=>tabs[k],getSheets:()=>Object.values(tabs),insertSheet:k=>(tabs[k]=new Tab())};
   tabs.Users=new Tab();
   const ctx=vm.createContext({
     SpreadsheetApp:{openById:()=>db,flush(){}},
     LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
-    PropertiesService:{getScriptProperties:()=>({getProperty:k=>settings.get(k),setProperty:(k,v)=>settings.set(k,v),deleteProperty:k=>settings.delete(k),setProperties:o=>Object.entries(o).forEach(([k,v])=>settings.set(k,v))})},
+    PropertiesService:{getScriptProperties:()=>({getProperties:()=>Object.fromEntries(settings),getProperty:k=>settings.get(k),setProperty:(k,v)=>settings.set(k,v),deleteProperty:k=>settings.delete(k),setProperties:o=>Object.entries(o).forEach(([k,v])=>settings.set(k,v))})},
     Utilities:{DigestAlgorithm:{SHA_256:'sha256'},computeDigest:(algo,v)=>[...createHash(algo).update(v).digest()],
       computeHmacSha256Signature:(v,k)=>[...createHmac('sha256',k).update(v).digest()]},
     ContentService:{MimeType:{JSON:'json'},createTextOutput:text=>({setMimeType:()=>text})}
   });
-  vm.runInContext(fs.readFileSync(new URL('../apps-script/Code.gs',import.meta.url),'utf8'),ctx);
+  vm.runInContext(scriptSource??fs.readFileSync(new URL('../apps-script/Code.gs',import.meta.url),'utf8'),ctx);
   ctx.setup();ctx.setup();
   const original=global.fetch;
   const control={quota:false};

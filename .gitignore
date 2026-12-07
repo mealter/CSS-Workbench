@@ -4,3 +4,6 @@
 .netlify/
 node_modules/
 
+
+# Local operator run logs (machine paths, IDs) - keep out of the public repo
+ops/reports/

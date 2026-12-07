@@ -10,4 +10,9 @@
     Referrer-Policy = "same-origin"
     X-Frame-Options = "DENY"
     Content-Security-Policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    Cache-Control = "no-store"
+    Content-Security-Policy = "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
 

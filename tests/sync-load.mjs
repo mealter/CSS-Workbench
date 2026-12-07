@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {fixture} from './local-backend.mjs';
 import progress from '../server/progress.cjs';
 import topics from '../public/curriculum.js';
+import htmlTopics from '../public/html-topics.js';
 
 // Optionally compare with a pre-update Code.gs exported from version control.
 const scriptPath=process.argv[2]||new URL('../apps-script/Code.gs',import.meta.url);
@@ -28,6 +29,7 @@ if(!isMainThread){
     getMaxRows:()=>call('sheet',name,'getMaxRows'),getMaxColumns:()=>call('sheet',name,'getMaxColumns'),
     getLastRow:()=>call('sheet',name,'getLastRow'),getLastColumn:()=>call('sheet',name,'getLastColumn'),
     getRange:(r,c,h=1,w=1)=>({
+      getDisplayValues:()=>call('read',name,r,c,h,w).map(row=>row.map(String)),
       getValues:()=>call('read',name,r,c,h,w),getValue:()=>call('read',name,r,c,1,1)[0][0],
       setValues(values){call('write',name,r,c,h,w,values);return this;},setFontWeight(){return this;},
       createTextFinder:user=>({matchEntireCell(){return this;},findNext(){
@@ -119,6 +121,26 @@ if(!isMainThread){
       console.log(JSON.stringify({baseline,students:n,p50ms:pct(.5),p95ms:pct(.95),maxMs:pct(1),failed,consistent}));
       if(!baseline)assert.equal(failed,0);
       assert.equal(consistent,n-failed);
+    }
+    if(!baseline){
+      const htmlLesson=htmlTopics[0].sections[0].steps[0],htmlQuiz=htmlTopics[0].sections[0].steps.find(s=>s.questions);
+      const durations=[];let failures=0;
+      await Promise.all(users.slice(0,20).map(async(u,i)=>{
+        const state=progress.empty(),lesson='html-intro/'+htmlLesson.id,quiz='html-intro/'+htmlQuiz.id;
+        state.done[steps[0][0]]=true;state.done[lesson]=true;state.done[quiz]=true;
+        state.code[lesson]='<p>Salom, dunyo!</p>';state.answers[quiz]=htmlQuiz.questions.map(q=>q.answer);
+        const summary=progress.validate(state),start=performance.now();
+        const response=await f.api({action:'saveProgress',expectedUser:u.user,revision:u.revision,state},u.cookie);
+        durations.push(performance.now()-start);
+        if(response.status!==200){failures++;return;}
+        u.revision++;const row=f.tabs.Progress.rows.find(r=>r[0]===u.user),headers=f.tabs.Progress.rows[0];
+        assert.deepEqual(JSON.parse(row[5]),state);assert.equal(row[3],summary.percentage);
+        assert.equal(row[headers.indexOf('HTML Completion (%)')],Math.round(summary.html.percentage*1000)/10);
+        assert.equal(row[headers.indexOf('HTML Quiz Marks')],5);
+      }));
+      durations.sort((a,b)=>a-b);
+      console.log(JSON.stringify({course:'mixed',students:20,failed:failures,p50ms:Math.round(durations[9]),p95ms:Math.round(durations[18]),maxMs:Math.round(durations[19])}));
+      assert.equal(failures,0);
     }
     const u=users[0],state=progress.empty();
     const submit=code=>f.api({action:'saveProgress',expectedUser:u.user,revision:u.revision,state:{...state,code:{[steps[0][0]]:code}}},u.cookie);

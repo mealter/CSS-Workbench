@@ -7,7 +7,7 @@ const preview=await startPreview();
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
 const page=await browser.newPage({viewport:{width:1366,height:768}});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
-const dir='review/weekly';await fs.mkdir(dir,{recursive:true});
+const dir=process.env.WEEKLY_REVIEW_DIR||'review/weekly';await fs.mkdir(dir,{recursive:true});
 try{
   await page.route('https://fonts.**',r=>r.abort());
   await page.goto(preview.origin);await page.click('#switchAuth');await page.fill('#username','weeklystudent');

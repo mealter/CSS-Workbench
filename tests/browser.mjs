@@ -62,7 +62,7 @@ try{
     assert.equal(await p.locator('#credentials').evaluate(e=>getComputedStyle(e).backgroundColor),theme==='light'?'rgb(255, 255, 255)':'rgb(21, 27, 38)');
   }
   await p.evaluate(()=>{location.hash='home';});await sign(p,'student02',true);
-  assert.match(await p.textContent('#percent'),/ 0%/);
+  assert.match(await p.textContent('#percent'),/CSS: 0%/);
   await route(p,'borders-1');assert.notEqual(await p.inputValue('#ta'),'/* quota */');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await p.click('button[data-tab="code"]');

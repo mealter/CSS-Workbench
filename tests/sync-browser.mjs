@@ -23,6 +23,10 @@ try{
   assert.deepEqual(requests,['getSession','saveProgress']);assert.equal(row[3],1/(row[2]+row[8]));
   assert.equal(JSON.parse(row[5]).done[quiz],undefined);
   assert.equal(await p.textContent('#percent'),'CSS: '+Number((100/(row[2]+row[8])).toFixed(1))+'% · HTML: 0%');
+  const htmlPercent=f.tabs.Progress.rows[0].indexOf('HTML Completion (%)');
+  row[htmlPercent]=88;requests.length=0;
+  await p.reload();await p.waitForSelector('#home');await saved(p);
+  assert.deepEqual(requests,['getSession','saveProgress']);assert.equal(row[htmlPercent],0);assert.equal(row[3],1/(row[2]+row[8]));
   await p.evaluate(()=>location.hash='borders-1');await p.waitForSelector('#ta');
   // Wait for the write in Sheets, then hold the HTTP acknowledgement.
   let release,arrived;

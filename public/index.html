@@ -302,7 +302,8 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
 <label><input type="checkbox" id="visible"> Parolni ko‘rsatish</label>
 <p id="authMsg" role="status"></p><button class="btn primary" id="submitAuth">Tizimga kirish</button>
 <button class="btn" type="button" id="switchAuth">Ro‘yxatdan o‘tish</button>
-</form></main>
+<p>Parolingiz esdan chiqdimi? O‘qituvchidan vaqtinchalik parol oling.</p>
+<a href="/admin.html">O‘qituvchi kabineti</a></form></main>
 <dialog id="passwordDialog" aria-labelledby="changeTitle" class="auth-card"><form id="changeForm" novalidate>
 <h2 id="changeTitle">Parolni almashtirish</h2><p id="changeHint"></p>
 <label for="currentPassword">Joriy parol</label><input id="currentPassword" type="password" autocomplete="current-password" maxlength="128" required>
@@ -329,7 +330,7 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
         <button type="button" class="iconbtn" id="nextBtn" aria-label="Keyingi qadam">&#8250;</button>
       </div>
     </div>
-    <div id="account" class="gx"><strong id="who"></strong><span id="percent"></span><span id="sync" role="status"></span><span id="pending" hidden></span><time id="lastSync"></time><button id="manualSync" class="btn small" type="button">Hozir sinxronlash</button><button hidden id="importOld" class="btn small">Eski natijalarni import qilish</button><button class="btn small" id="openChange" type="button" hidden>Parolni almashtirish</button><button class="btn small" id="logout">Chiqish</button></div>
+    <div id="account" class="gx"><strong id="who"></strong><span id="percent"></span><span id="sync" role="status"></span><span id="pending" hidden></span><time id="lastSync"></time><button id="manualSync" class="btn small" type="button">Hozir sinxronlash</button><button hidden id="importOld" class="btn small">Eski natijalarni import qilish</button><button class="btn small" id="openChange" type="button">Parolni almashtirish</button><button class="btn small" id="logout">Chiqish</button></div>
     <span id="passwordNotice" role="status"></span>
     <div hidden id="resolve"><span id="conflictText"></span> <button id="keepLocal" class="btn small">Shu qurilmadagi nusxani saqlash</button> <button id="useCloud" class="btn small">Bulutdagi nusxani olish</button> <button id="htmlLocalCssCloud" class="btn small">HTML qurilmadan, CSS bulutdan</button> <button id="cssLocalHtmlCloud" class="btn small">CSS qurilmadan, HTML bulutdan</button></div>
   </header>

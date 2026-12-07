@@ -2,6 +2,8 @@
 
 An Uzbek-language CSS classroom workbench with student accounts and progress saved to a private Google spreadsheet. Open the deployed HTTPS site to use the application. Opening the HTML file directly runs outside the authentication gateway.
 
+See the [authentication findings, teacher setup, recovery instructions and verification report](docs/AUTHENTICATION.md) for the current account release.
+
 ## Classroom curriculum
 
 The ten-topic release includes 104 practical exercises and 25 quizzes. [Complete lesson list, screenshots, verification and upgrade steps](docs/CURRICULUM.md).
@@ -18,6 +20,7 @@ Run `node tests/preview.mjs` from the project root, open `http://localhost:4173`
 | `public/curriculum.js` | Original topic definitions shared by the browser and server. Edit lessons, question options and answer keys here. Keep existing topic and step IDs stable so students retain their work. |
 | `public/account.js`, `public/account.css` | Sign-in, registration, session restoration, local drafts, sync status, conflict resolution and responsive account UI. |
 | `netlify/functions/api.mjs` | Same-origin POST endpoint at `/api/workbench`. Supports register, login, logout, getSession, getProgress and saveProgress. Uses Node’s built-in crypto and fetch. |
+| `server/auth.mjs`, `public/admin.html`, `public/admin.js`, `public/admin.css` | Student and teacher authentication, session verification and the Uzbek teacher cabinet. |
 | `server/progress.cjs` | Validates curriculum keys, CSS strings, completion flags and answer indices. Derives teacher-facing totals and individual quiz scores. |
 | `apps-script/Code.gs` | Private spreadsheet adapter, setup and teacher password reset. Serializes writes per student. Reads run concurrently. A short script lock protects lease claims, registration and new column allocation. |
 | `netlify.toml`, `.env.example` | Hosting configuration and placeholder environment variable names. Netlify publishes only the public directory. |
@@ -37,7 +40,7 @@ You need a teacher-owned Google account that permits anonymous Apps Script web a
    ```
 
 4. **Set Script Properties.** In Apps Script, open **Project Settings → Script Properties**. Add `SHEET_ID` and `GAS_SECRET` with the values from steps 1 and 3. You will add `SITE_ORIGIN` once Netlify gives you the production address.
-5. **Initialize and authorize.** Return to the editor, select `setup` in the function selector and click **Run**. Choose the spreadsheet owner and review the requested permissions for spreadsheet access and external requests used by password reset. Approve your own script. Verify that **Users** and **Progress** appear in the spreadsheet with frozen headings. Running setup again checks the headers and preserves existing rows.
+5. **Initialize and authorize.** Return to the editor, select `setup` in the function selector and click **Run**. Choose the spreadsheet owner and review the requested permissions for spreadsheet access and external requests used by curriculum maintenance. Approve your own script. Verify that **Users** and **Progress** appear in the spreadsheet with frozen headings. Running setup again checks the headers and preserves existing rows.
 6. **Deploy Apps Script.** Choose **Deploy → New deployment → Select type → Web app**. Set **Execute as** to **Me** (the owner) and **Who has access** to **Anyone**, including anonymous callers. Deploy and copy the web app URL ending in `/exec`. The function authenticates to this endpoint with the shared secret. Keep the spreadsheet itself restricted. If your school disables anonymous web apps, ask its administrator whether this deployment is permitted. [Google web app deployment](https://developers.google.com/apps-script/guides/web)
 7. **Prepare your repository.** Upload the project folders and files to a personal Git repository, including the two backend folders, public files and `netlify.toml`. The placeholder template is safe to commit. Keep actual secrets out of the repository.
 8. **Create the Netlify project.** Choose a **Free** team, then **Add new project → Import an existing project** and select the repository and branch. Leave the base directory and build command empty. The configuration sets the publish directory to `public` and functions directory to `netlify/functions`. Deploy and copy the final production origin, for example `https://your-school.netlify.app`, with no trailing slash. Use that address consistently.
@@ -49,8 +52,9 @@ You need a teacher-owned Google account that permits anonymous Apps Script web a
    | `GAS_URL` | Deployed Google web app URL ending in `/exec` |
    | `GAS_SECRET` | Same first secret as the Apps Script property |
    | `SESSION_SECRET` | Independent second secret, used only by Netlify |
+   | `TEACHER_KEY_SHA256` | Digest of a separately generated teacher access key. Follow [teacher key setup](docs/AUTHENTICATION.md#release-steps). |
 
-10. **Finish configuration.** Add the identical `SITE_ORIGIN` to Apps Script **Project Settings → Script Properties** for teacher resets. In Netlify, trigger a fresh production deployment after setting the environment. Verify the **api** function appears in the deployment. A static drag-and-drop upload of the public folder omits the function.
+10. **Finish configuration.** Add the identical `SITE_ORIGIN` to Apps Script **Project Settings → Script Properties** for curriculum maintenance. In Netlify, trigger a fresh production deployment after setting the environment. Verify the **api** function appears in the deployment. A static drag-and-drop upload of the public folder omits the function.
 11. **Test with one disposable student before class.** Open the production address. Choose **Ro‘yxatdan o‘tish**, register and complete a practice exercise. Enter unfinished CSS in another exercise and wait for **Barcha o‘zgarishlar saqlandi**. Complete a quiz. Refresh, then sign into the same account in a private window. Check the code, answers, completed steps and sheet values. Log out of both windows. Test reset and sign in with the new password. Use a second account to confirm students see separate work.
 12. **Back up before class and before updates.** In the private spreadsheet, use **File → Make a copy** and keep the copy restricted to administrators. An XLSX download also preserves the tables. Keep the script source and recovery secrets separately. To restore to a new spreadsheet, point `SHEET_ID` at the restored copy, verify headers, deployment ownership and properties, then repeat the disposable-account check. Restoring an older copy restores older password hashes and revisions. Rotate `SESSION_SECRET` and redeploy after a rollback.
 
@@ -58,7 +62,7 @@ For future Apps Script changes, save the code, then **Deploy → Manage deployme
 
 ## Updating the existing classroom site
 
-Update the bound project's Code.gs and save. In **Deploy → Manage deployments**, edit the current web app, choose **New version**, then **Deploy**. Keep the deployment URL, owner and access settings. After that, publish the updated frontend and Netlify function together through your normal release process. Existing rows, passwords, secrets and environment variables carry forward. Skip spreadsheet initialization for this update.
+Update the bound project's Code.gs and save. In **Deploy → Manage deployments**, edit the current web app, choose **New version**, then **Deploy**. Keep the deployment URL, owner and access settings. After that, publish the updated frontend and Netlify function together through your normal release process. Keep the existing spreadsheet, deployment URL and secrets. Set the additional teacher key digest in Netlify. The [account release steps](docs/AUTHENTICATION.md#release-steps) cover the coordinated update.
 
 ## Reading and managing results
 
@@ -79,13 +83,13 @@ Practical completion comes from the browser. The gateway recalculates quiz marks
 
 ### Reset a forgotten password
 
-Open the spreadsheet and its bound Apps Script editor as a trusted administrator. Keep the spreadsheet tab open. Select **resetStudentPassword** and click **Run**. Enter the username in the spreadsheet dialog. The script generates a new random password, obtains a salted hash from the authenticated gateway and updates the student's row. Give the password shown in the final dialog privately to the student. Progress is preserved. The previous password and old sessions lose access to progress immediately. Running the function again generates a different password.
+Open **O‘qituvchi kabineti** on the sign-in page, enter the teacher access key, search for the student and choose **Parol berish**. Confirm a generated or manually entered temporary password. Give it privately to the student. It expires in 24 hours and the student chooses a personal password on first use. Signed-in students can also choose **Parolni almashtirish**. See the [account recovery guide](docs/AUTHENTICATION.md).
 
 ### Sessions and shared computers
 
-Usernames are case-insensitive, 3–32 characters, beginning with a Latin letter, followed by Latin letters, digits or underscores. Passwords are 8–128 UTF-16 units. Hashes encode a random 128-bit salt and scrypt parameters N=32768, r=8, p=3. Browser responses omit hashes.
+New usernames are case-insensitive, 3–32 characters, beginning with a Latin letter, followed by Latin letters, digits or underscores. Passwords are 8–128 UTF-16 units. Hashes encode a random 128-bit salt and scrypt parameters N=32768, r=8, p=3. Browser responses omit hashes.
 
-Signed HttpOnly, Secure, SameSite=Strict cookies expire after seven days. Logout clears the browser cookie. A previously copied token remains usable until expiry, password reset or signing-key rotation. Progress operations verify the cookie identity and current credential fingerprint. The browser also sends an expected identity to catch account switches between tabs. The gateway checks the exact Origin for browser requests. Shared ten-minute rate-limit buckets in Script Properties cap authentication attempts by username (12) and IP (160), including successful sign-ins. Bucket collisions can temporarily share a limit.
+Signed HttpOnly, Secure, SameSite=Strict cookies expire after seven days. Logout clears the browser cookie. A previously copied token remains usable until expiry, password reset or signing-key rotation. Progress operations verify the cookie identity and current credential fingerprint. The browser also sends an expected identity to catch account switches between tabs. The gateway checks the exact Origin for browser requests. Ten-minute limits in Script Properties reserve capacity by student (12) and source address (160). Successful authentication releases its reservation. Separate identifiers have independent counters. The teacher login has a separate limit.
 
 Drafts live under account- and tab-specific localStorage keys. A loaded lesson continues to accept edits offline. Reopening the app requires connectivity to verify the session and retrieve the current revision. Unsaved work can be recovered after signing back into the same account. On a shared school computer, use separate OS/browser profiles when local draft confidentiality matters. Anyone with direct access to the browser profile can inspect its storage.
 
@@ -115,10 +119,12 @@ Google lists **six minutes per script execution, 30 simultaneous executions per 
 | Service temporarily unavailable | Compare both GAS_SECRET values, verify SHEET_ID, run setup, and inspect Apps Script Executions and Netlify usage. Keep unsent drafts on the device until service returns. |
 | Too many attempts | Wait until the next ten-minute window. A shared classroom IP has a combined allowance. |
 | Progress differs between devices | Wait for the saved status on the first device. Reload the second. If both edited, use the version-choice prompt. |
-| Reset dialog is missing | Open the bound spreadsheet in the same account and check its tab for the dialog. Confirm SITE_ORIGIN in Script Properties and grant external-request permission. |
+| Teacher cabinet reports a configuration error | Set TEACHER_KEY_SHA256 for the Netlify function, redeploy the site, and check the version of the existing Apps Script deployment. |
 | Registration succeeded but the response was interrupted | Sign in with the same credentials. Duplicate registration is rejected under the script lock. |
 | Free-plan project paused | Check team credit usage and the next reset date. Resume on the free allowance when available. Keep the original browser profile for pending drafts. |
 | Changes to curriculum | Preserve IDs and deploy frontend and function together. Changed scoring rules take effect on the next changed save. |
 
 See [local test results and reproduction commands](TEST-RESULTS.md) for the verified scenarios and the remaining live deployment checks.
 
+
+The [Supabase migration and recovery runbook](docs/SUPABASE-MIGRATION.md) covers PostgreSQL setup, verification evidence and release gates.

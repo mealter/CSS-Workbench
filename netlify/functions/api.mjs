@@ -1,58 +1,10 @@
-import {randomBytes,randomInt,createHmac,timingSafeEqual,scrypt} from 'node:crypto';
-import {promisify} from 'node:util';
+import {randomInt} from 'node:crypto';
 import progress from '../../server/progress.cjs';
 import weekly from '../../server/weekly.cjs';
-const {empty,validate,fail} = progress;
-const derive = promisify(scrypt);
-const cookie = '__Host-workbench';
-const lifetime = 7*24*3600;
-const equal = (a,b) => typeof a === 'string' && typeof b === 'string' && Buffer.byteLength(a) === Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a),Buffer.from(b));
-const key = name => {
-  const value = process.env[name];
-  if (!value || value.length < 40) throw Error('configuration');
-  return value;
-};
-const mac = value => createHmac('sha256',key('SESSION_SECRET')).update(value).digest('base64url');
-const nameOK = u => typeof u === 'string' && /^[a-z][a-z0-9_]{2,31}$/.test(u);
-const passOK = p => typeof p === 'string' && p.length >= 8 && p.length <= 128;
-async function encode(password,salt=randomBytes(16).toString('hex')) {
-  const hash = await derive(password,salt,64,{N:32768,r:8,p:3,maxmem:64*1024*1024});
-  return ['scrypt',32768,8,3,salt,hash.toString('hex')].join('$');
-}
-const dummy = ['scrypt',32768,8,3,'0'.repeat(32),'0'.repeat(128)].join('$');
-function session(req) {
-  const raw = (req.headers.get('cookie') || '').split(/;\s*/).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1) || '';
-  const [user,tag,exp,sig] = raw.split('.');
-  if (!nameOK(user) || !(Number(exp)>Date.now()/1000) || !equal(sig,mac([user,tag,exp].join('.')))) fail(401,'Qayta tizimga kiring.');
-  return {user,tag};
-}
-function reply(data,status=200,token) {
-  const headers={'Cache-Control':'no-store'};
-  if(token!==undefined) headers['Set-Cookie']=cookie+'='+token+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+(token?lifetime:0);
-  return Response.json(data,{status,headers});
-}
-async function sheets(op,data) {
-  const result = await fetch(process.env.GAS_URL,{method:'POST',body:JSON.stringify({op,...data,secret:key('GAS_SECRET')}),signal:AbortSignal.timeout(20000)});
-  if (!result.ok) throw Error('upstream');
-  const answer = await result.json();
-  if(answer.error) {
-    const messages={401:'Qayta tizimga kiring.',409:'Bu foydalanuvchi nomi band yoki natijalar yangilangan.',429:'Urinishlar ko‘payib ketdi. Biroz kuting.'};
-    if(messages[answer.error]) fail(answer.error,messages[answer.error]);
-    throw Error('upstream');
-  }
-  // An unchanged save or explicit refresh also confirms a sync. Keep the
-  // spreadsheet's activity timestamp separate from this acknowledgement time.
-  if(['read','save','create'].includes(op))answer.syncedAt=new Date().toISOString();
-  // Google-compatible release: the legacy Apps Script keeps only CSS summary columns. Derive the
-  // HTML course summary from the stored state; nothing extra is written to the spreadsheet.
-  if(['read','create'].includes(op) && answer.state && typeof answer.state==='object'){
-    try{const html=validate(structuredClone(answer.state)).html;
-      Object.assign(answer,{htmlTotal:html.lessons+html.quizzes,htmlPercentage:Math.round(html.percentage*1000)/10,htmlMarks:html.marks});}
-    catch{/* Leave the fields absent; the client re-saves a canonical state. */}
-  }
-  return answer;
-}
+import {equal,key,mac,session,reply,sheets,teacher,identify,changePassword,logRef} from '../../server/auth.mjs';
+const {validate,fail}=progress;
 export default async function handler(req,context) {
+  let action,account;
   try {
     if(req.method!=='POST') return reply({},405);
     const raw=await req.text();
@@ -60,35 +12,30 @@ export default async function handler(req,context) {
     if(!(req.headers.get('content-type')||'').startsWith('application/json')) return reply({},415);
     let b; try { b=JSON.parse(raw); } catch { return reply({},400); }
     if(!b || typeof b!=='object') return reply({},400);
-    if(b.action==='curriculumSummaries' && equal(req.headers.get('x-workbench-secret'),key('GAS_SECRET'))){
+    if(process.env.WORKBENCH_MAINTENANCE==='1')return reply({message:'Xizmat yangilanmoqda. Qoralamangizni saqlang va keyinroq qayta urining.'},503);
+    if(process.env.WORKBENCH_STORAGE!=='postgres' && b.action==='curriculumSummaries' && equal(req.headers.get('x-workbench-secret'),key('GAS_SECRET'))){
       if(!Array.isArray(b.states)||b.states.length>25)return reply({},400);
       return reply({summaries:b.states.map(s=>validate({done:s.done,answers:s.answers,code:{}}))});
     }
-    if(b.action==='adminHash' && equal(req.headers.get('x-workbench-secret'),key('GAS_SECRET')) && passOK(b.password))
-      return reply({hash:await encode(b.password)});
-    if(!process.env.SITE_ORIGIN || req.headers.get('origin')!==process.env.SITE_ORIGIN) return reply({},403);
-    if(b.action==='logout') return reply({},200,'');
-    if(b.action==='login'||b.action==='register'){
-      const user=typeof b.username==='string'?b.username.trim().toLowerCase():'';
-      if(!nameOK(user)) fail(400,'Nom 3–32 belgidan iborat bo‘lsin. Lotin harfi bilan boshlang. Harf, raqam yoki pastki chiziq ishlating.');
-      if(!passOK(b.password)) fail(400,'Parol 8–128 belgidan iborat bo‘lsin.');
-      if(b.action==='register' && b.confirmation!==b.password) fail(400,'Parollar mos kelmadi.');
-      const ip=mac(context.ip || 'unknown');
-      const found=await sheets('attempt',{user,ip});
-      let hash=found.hash || dummy;
-      let snapshot;
-      if(b.action==='register'){
-        hash=await encode(b.password);
-        snapshot=await sheets('create',{user,hash,summary:validate(empty())});
-      } else {
-        if(!equal(await encode(b.password,hash.split('$')[4]),hash) || !found.hash) fail(401,'Nom yoki parol noto‘g‘ri.');
-        snapshot=await sheets('read',{user,credential:hash});
-      }
-      const payload=[user,createHmac('sha256',key('GAS_SECRET')).update(hash).digest('hex'),Math.floor(Date.now()/1000)+lifetime].join('.');
-      return reply({user,...snapshot},200,payload+'.'+mac(payload));
+    action=b.action;
+    if(['login','register','teacherReset','changePassword'].includes(action))account=b.username??b.expectedUser;
+    const site=new URL(process.env.SITE_ORIGIN);
+    if(site.pathname!=='/' || site.search || site.hash || site.username || site.password || req.headers.get('origin')!==site.origin)
+      throw Object.assign(Error('Saytning rasmiy manzilidan kiring.'),{status:403,reason:'origin_mismatch'});
+    if(typeof action!=='string')return reply({},400);
+    const requestedStage=req.headers.get('x-workbench-staging');
+    if(requestedStage && requestedStage!==process.env.WORKBENCH_STAGING_ID)return reply({},412);
+    if(action==='stagingInfo'){
+      if(!process.env.WORKBENCH_STAGING_ID)return reply({},404);
+      const info=await sheets('stagingInfo',{});
+      return reply({staging:info.staging,protocol:info.protocol,...(process.env.WORKBENCH_STORAGE==='postgres'?{storage:'postgres'}:{})});
     }
+    if(action.startsWith('teacher'))return await teacher(req,b,context);
+    if(action==='logout')return reply({},200,'');
+    if(action==='register'||action==='login')return await identify(b,context);
     const {user,tag}=session(req);
-    if(b.action==='getSession') return reply(b.withProgress ? {user,...await sheets('read',{user,fingerprint:tag})} : {user});
+    if(action==='changePassword')return await changePassword(b,user,tag,context);
+    if(action==='getSession')return reply({user,...await sheets(b.withProgress?'sessionRead':'sessionInfo',{user,fingerprint:tag})});
     if(['weeklyGet','weeklyLatest','weeklySubmit','getWeeklyLeaderboard'].includes(b.action)){
       if(b.expectedUser!==user)fail(401,'Hisob o‘zgardi. Qayta tizimga kiring.');
       const exam=Object.hasOwn(weekly,b.testId)?weekly[b.testId]:null;
@@ -137,7 +84,13 @@ export default async function handler(req,context) {
     if(!Number.isSafeInteger(b.revision)||b.revision<0) return reply({},400);
     const summary=validate(b.state);
     return reply(await sheets('save',{user,fingerprint,state:b.state,summary,revision:b.revision}));
-  } catch(e) {return reply({message:e.status?e.message:'Xizmat vaqtincha ishlamayapti. Keyinroq qayta urinib ko‘ring.'},e.status||503);}
+  } catch(e) {
+    // Never log a request, username, token, upstream body, error stack or credential.
+    if(['register','login','changePassword','teacherLogin','teacherReset'].includes(action) || !e.status)
+      console.warn(JSON.stringify({event:'workbench_auth',action:['register','login','changePassword','teacherLogin','teacherReset'].includes(action)?action:'service',
+        status:e.status||503,reason:e.reason||(e.status?'request_rejected':'service_unavailable'),ref:logRef(account)}));
+    return reply({message:e.status?e.message:'Hisob xizmatiga ulanib bo‘lmadi. Birozdan so‘ng qayta urining.'},e.status||503);
+  }
 }
 export const config={path:'/api/workbench'};
 

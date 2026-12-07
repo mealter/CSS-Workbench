@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHmac} from 'node:crypto';
+import {createHmac,createHash,randomBytes} from 'node:crypto';
 import {fixture} from './local-backend.mjs';
 import topics from '../public/curriculum.js';
 test('gateway and Apps Script contract on simulated services',async t=>{
@@ -41,21 +41,12 @@ test('gateway and Apps Script contract on simulated services',async t=>{
   assert.equal((await save(2,{...shorter,marks:100})).status,422);
   assert.equal((await call('saveProgress',{expectedUser:'student02',revision:2,state:shorter})).status,401);
   f.control.quota=true;assert.equal((await call('getProgress')).status,503);f.control.quota=false;
-  const reset=await f.api({action:'adminHash',password:'new-password'},'',{'x-workbench-secret':process.env.GAS_SECRET});
+  const teacherKey=randomBytes(32).toString('base64url');
+  process.env.TEACHER_KEY_SHA256=createHash('sha256').update(teacherKey).digest('hex');
+  const teacher=await f.api({action:'teacherLogin',accessKey:teacherKey});
+  assert.equal(teacher.status,200);
+  const reset=await f.api({action:'teacherReset',mode:'auto',username:'student01'},teacher.headers.get('set-cookie').split(';')[0]);
   assert.equal(reset.status,200);
-  const newHash=(await reset.json()).hash;
-  f.ctx.PropertiesService.getScriptProperties().setProperties({SITE_ORIGIN:'https://school.example'});
-  f.ctx.Utilities.getUuid=()=>'12345678-aaaa-bbbb-cccc-111111111111';
-  let resetNotice='';
-  f.ctx.SpreadsheetApp.getUi=()=>({ButtonSet:{OK_CANCEL:1},Button:{OK:1},
-    prompt:()=>({getSelectedButton:()=>1,getResponseText:()=>'student01'}),alert:text=>{resetNotice=text;}});
-  f.ctx.UrlFetchApp={fetch:(url,opts)=>{
-    assert.equal(url,'https://school.example/api/workbench');
-    assert.equal(opts.headers['x-workbench-secret'],process.env.GAS_SECRET);
-    return {getContentText:()=>JSON.stringify({hash:newHash})};
-  }};
-  f.ctx.resetStudentPassword();
-  assert.match(resetNotice,/12345678/);assert.equal(f.tabs.Users.rows[1][1],newHash);
   assert.equal((await call('getProgress')).status,401);
   assert.match((await call('logout')).headers.get('set-cookie'),/Max-Age=0/);
   let last;for(let i=0;i<13;i++)last=await auth('login',{password:'wrong-password'});

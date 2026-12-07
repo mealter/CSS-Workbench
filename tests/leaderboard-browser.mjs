@@ -7,7 +7,8 @@ const preview=await startPreview();
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
 const page=await browser.newPage({viewport:{width:1366,height:850}});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
-await fs.mkdir('review/leaderboard',{recursive:true});
+const reviewDir=process.env.LEADERBOARD_REVIEW_DIR||'review/leaderboard';
+await fs.mkdir(reviewDir,{recursive:true});
 try{
   await page.route('https://fonts.**',r=>r.abort());await page.goto(preview.origin);
   await page.click('#switchAuth');await page.fill('#username','leaderstudent');await page.fill('#password','school-pass');await page.fill('#confirmation','school-pass');await page.click('#submitAuth');
@@ -20,7 +21,7 @@ try{
   await page.click('#leader-refresh');await page.waitForSelector('.leader-table tbody tr');
   assert.equal(await page.locator('.leader-table tbody tr').count(),4);assert.equal(await page.locator('.leader-mine').count(),1);
   assert.equal(await page.locator('.leader-mine td').nth(3).textContent(),'18/30');
-  await page.screenshot({path:'review/leaderboard/desktop.png',fullPage:true});
+  await page.screenshot({path:reviewDir+'/desktop.png',fullPage:true});
   await page.fill('#leader-search','vali');assert.equal(await page.locator('.leader-table tbody tr').count(),1);
   await page.fill('#leader-search','no-match');assert.equal(await page.locator('#leader-no-match').isVisible(),true);
   await page.selectOption('#leader-mode','best');await page.waitForFunction(()=>document.querySelector('.leader-mine td:nth-child(4)')?.textContent==='29/30');
@@ -30,7 +31,7 @@ try{
   for(const theme of ['light','dark'])for(const width of [360,1366]){
     await page.setViewportSize({width,height:800});await page.emulateMedia({colorScheme:theme});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-    await page.screenshot({path:'review/leaderboard/'+theme+'-'+width+'.png',fullPage:true});
+    await page.screenshot({path:reviewDir+'/'+theme+'-'+width+'.png',fullPage:true});
   }
   await page.route('**/api/workbench',r=>r.request().postDataJSON()?.action==='getWeeklyLeaderboard'?r.abort():r.continue());
   await page.click('#leader-refresh');await page.getByText('Ma’lumotlarni yuklashda xatolik yuz berdi.').waitFor();
