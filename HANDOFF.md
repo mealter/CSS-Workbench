@@ -6,7 +6,13 @@ Keep this file current after every milestone. Never write secrets, passwords, ve
 ## Where things stand (evidence-based)
 
 ### Repository
-- Git HEAD: `67b732b` (2026-11-30, "haftalik updated") = the legacy Google release. **All PostgreSQL, dashboard, auth and migration work is uncommitted** (modified + untracked files: `server/postgres.mjs`, `server/auth.mjs`, `db/`, `migration/`, `public/admin.*`, `tests/postgres-*.mjs`, all `docs/*` except CURRICULUM/LEADERBOARD/WEEKLY-TESTS). Do not reset, stash or check out. Nothing has been committed by Claude.
+- **Git organized 2026-12-07** (public repo `github.com/mealter/CSS-Workbench`, remote `origin`):
+  - `master` = `fd4650785241f2f756548dbfcf08aa177eb0f25f` — exactly the live Google-compatible release (deploy `6b16423ee7949c99142ff166`; text EOL normalized to LF). Parent `67b732b`.
+  - `supabase-migration` = all unfinished Supabase/auth/dashboard work (first commit `1369bc3285f1aa5a8ca41de2b1719ce5f04aae2c`, parent = master release commit). **Local checkout is on this branch.**
+  - `ops/reports/` is git-ignored (machine paths/IDs; stays local). Staging marker and Supabase project ref are redacted here (values live in the DPAPI files).
+  - Pre-reorganization backup: `%LOCALAPPDATA%\WorkbenchBackup\20261207-102859\` (full worktree copy + `repo.bundle`).
+  - Netlify built `master` as deploy `6b1644e224f24e617d0f4742` (not published; production locked on `6b16423e…`).
+  - **Never merge `supabase-migration` into `master` while Netlify could publish it**: its protocol-2 gateway 503s every login against the production Apps Script.
 - Newest files (6 Dec 2026, ~18:30 UTC): `docs/SUPABASE-MIGRATION.md`, `migration/source.mjs`, `migration/Export.gs`, `tests/migration-export.test.mjs`, `server/postgres.mjs`, `.env.example`. These match Codex's last report (export fix + staging import).
 
 ### Verified by Claude on 2026-12-07
