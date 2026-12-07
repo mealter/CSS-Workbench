@@ -112,13 +112,15 @@ After the site reopens, going back to Google Sheets is supported **only if no st
   - No code change was needed: `server/auth.mjs` already prefers `WORKBENCH_PROOF_SECRET` in PostgreSQL mode.
   - **Effect:** every student is signed out once. Passwords, coursework, drafts, overlays and weekly attempts are unchanged. Teacher sessions are unaffected.
   - Rehearsed first on a disposable PostgreSQL. Verified live: the probe's diagnostic reference changed from `25bd1822…` (old key) to `754dbb04…` (new key) with API 401 as expected.
-- **Live after rotation:** normal `6b1729943b506f510722a7eb` (locked), recovery `6b17297ba4a59a27c7c8ee5c`, both commit `a63dc97`. The owner canary must pass against this deploy, followed by `-Stage confirm`. The result is recorded in `HANDOFF.md`.
+- **Live after rotation:** normal `6b1729943b506f510722a7eb` (locked), recovery `6b17297ba4a59a27c7c8ee5c`, both commit `a63dc97`. **Confirmed:** the owner canary passed 13/13 against it at 21:52:37 UTC, and `-Stage confirm` reported CONFIRMED.
 - **Rollback now:**
   - Use `-Stage publish -DeployId 6b17297ba4a59a27c7c8ee5c` (recovery, same database). Older PostgreSQL deploys (`6b1724a2…`, `6b170b7a…`) still work from their own environment snapshots, with the old key; publishing one signs everyone out again.
   - **The Google Sheets rollback is retired:** student data has changed since the import, so the guard refuses it.
-- **Apps Script.** The frozen script (`MIGRATION_FROZEN=1`) rejects every request after its secret check, so the old value no longer gives access to any data. Still, replace the Script Property `GAS_SECRET` with a new random value (64 hex characters) in the Apps Script editor under Project Settings → Script properties. After that the Google deploy `6b1644e2…` can no longer reach it, which is expected because that rollback is retired.
+- **Apps Script.** The owner replaced the Script Property `GAS_SECRET` with a new value. The script stays frozen (`MIGRATION_FROZEN=1`). The Google deploy `6b1644e2…` can no longer reach it, which is expected because the Google rollback is retired.
 - **Keep:**
   - the original and restricted copies of the spreadsheet, both frozen;
   - the sealed backups (`%LOCALAPPDATA%\WorkbenchBackup\db\production-20261208-003827.dump.dpapi`, the sealed snapshot and the env backup in `%LOCALAPPDATA%\WorkbenchProduction`).
-- `D:\workbench-private-snapshot.json` (plaintext password hashes; a sealed copy exists) should be deleted by the owner.
+- The owner deleted the plaintext `D:\workbench-private-snapshot.json`. Sealed copies remain in `%LOCALAPPDATA%\WorkbenchProduction`.
 - **Ongoing:** weekly `ops\10-backup-restore.ps1`, the Supabase inactivity pause during holidays, and the first-class monitoring in section 5.
+
+**Project status: CLOSED (2026-12-08).** Production runs on Supabase PostgreSQL. The live deploy `6b1729943b506f510722a7eb` is confirmed and locked, on the Netlify Free and Supabase Free plans ($0).
