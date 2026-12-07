@@ -14,9 +14,12 @@ export function key(name){
 }
 const hmac=(secret,value,format)=>createHmac('sha256',secret).update(value).digest(format);
 export const mac=value=>hmac(key('SESSION_SECRET'),value,'base64url');
-const proofKey=()=>key(process.env.WORKBENCH_STORAGE==='postgres'?'WORKBENCH_PROOF_SECRET':'GAS_SECRET');
+// The PostgreSQL proof secret must equal the legacy GAS_SECRET. Production keeps GAS_SECRET as a Netlify secret
+// (unreadable through the API), so PostgreSQL mode falls back to it when WORKBENCH_PROOF_SECRET is not set.
+const proofName=()=>process.env.WORKBENCH_STORAGE==='postgres'&&process.env.WORKBENCH_PROOF_SECRET?'WORKBENCH_PROOF_SECRET':'GAS_SECRET';
+const proofKey=()=>key(proofName());
 const proof=hash=>hmac(proofKey(),hash,'hex');
-export const logRef=user=>typeof user==='string' && (process.env.WORKBENCH_STORAGE==='postgres'?process.env.WORKBENCH_PROOF_SECRET:process.env.GAS_SECRET)?
+export const logRef=user=>typeof user==='string' && process.env[proofName()]?
   hmac(proofKey(),'account:'+normalized(user),'hex').slice(0,16):undefined;
 const digest=value=>createHash('sha256').update(value).digest('hex');
 const normalized=value=>typeof value==='string'?value.normalize('NFKC').trim().toLowerCase():'';

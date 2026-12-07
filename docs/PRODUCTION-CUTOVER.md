@@ -1,7 +1,10 @@
 # Production cutover plan: Google Sheets → Supabase PostgreSQL
 
 Prepared 2026-12-07 by Claude for owner approval. **The live site and the Google Sheet have not been touched.**
-Production today: `css-mashqlar`, live deploy `6b16423ee7949c99142ff166` (Google-compatible release, published deploy locked), Google Sheets + legacy Apps Script `67b732b`.
+Production today: `css-mashqlar`, live deploy `6b1644e224f24e617d0f4742` (Google-compatible release `fd46507`, Netlify production-context Git build, published deploy locked), Google Sheets + legacy Apps Script `67b732b`.
+
+### Incident 2026-12-07 (fixed before cutover)
+The first release publish `6b16423ee7949c99142ff166` was a CLI draft. CLI drafts run in the `deploy-preview` context, and `GAS_SECRET`/`SESSION_SECRET` are production-context-only Netlify secrets, so every API call returned 503 "Xizmat vaqtincha ishlamayapti" from about 10:22 local time (05:22 UTC). The post-deploy probe missed it because a request without a session is rejected (401) before any secret is read. No account was partially created: registration fails on the IP hash (needs `SESSION_SECRET`) before Apps Script is called; the spreadsheet was never frozen. Fix: published `6b1644e224f24e617d0f4742`, the production-context Git build of the same commit (identical files), locked. **Rule: production is only ever published from a Netlify production-context build, never a CLI draft.** `6b16423e…` and `6b164258…` must never be republished.
 
 **Owner decision (2026-12-07): reuse the existing `css-workbench-staging` Supabase project (Tokyo) as the production database.** No new project, no region change; moderate latency accepted. The `Hayda` project is not touched: every script connects only to the pinned project via its stored URI.
 
@@ -53,21 +56,21 @@ Cost: the Netlify team is on the **legacy Free plan**. It has no deploy credits,
 | A. Prepare DB | Claude | **Done**: converted staging database (see top). Before the window Claude re-checks that it is empty, marker `production`, not ready | None | Restore the staging backup only if staging tests must resume |
 | B. Dry run (recommended, T−1 day, outside class) | You + Claude | You: Apps Script editor of the production spreadsheet → add file `Export.gs` (from `migration/Export.gs`) → Script Properties `MIGRATION_FROZEN=1` → run `exportWorkbenchSnapshot_` → download → **delete `MIGRATION_FROZEN`**. Claude: importer against a disposable local database only, to find data-quality blockers (extra sheets, stale summaries) before the real window. The snapshot is sealed with DPAPI and the local DB is deleted afterwards | None. The legacy script ignores the flag. Read-only export | Nothing to undo |
 | C. Backup (window start) | You | Spreadsheet → File → Make a copy (restricted) | None | – |
-| D. Freeze | Claude | `-Stage freeze`: encrypted backup of all production env vars. Adds the PostgreSQL vars, teacher credential, `WORKBENCH_PROOF_SECRET` (= existing `GAS_SECRET`) and `WORKBENCH_MAINTENANCE=1`. `GAS_URL`, `GAS_SECRET`, `SESSION_SECRET` and `SITE_ORIGIN` stay untouched. Deploys and publishes a maintenance build | Students see "Xizmat yangilanmoqda" and keep unsent work as local drafts | Publish `6b16423ee7949c99142ff166` |
+| D. Freeze | Claude | `-Stage freeze`: encrypted backup of all production env vars. Adds the PostgreSQL vars, teacher credential and `WORKBENCH_MAINTENANCE=1`. `GAS_URL`, `GAS_SECRET`, `SESSION_SECRET` and `SITE_ORIGIN` stay untouched (PostgreSQL mode uses `GAS_SECRET` as the password-proof secret). Triggers a Netlify production build of `master` (kept unpublished by the lock), checks context `production` + commit, then publishes it | Students see "Xizmat yangilanmoqda" and keep unsent work as local drafts | Publish `6b1644e224f24e617d0f4742` |
 | E. Quiet period | – | Wait ≥ 10 min; Apps Script → Executions shows nothing new | – | same |
 | F. Export | You | Same as B, but keep `MIGRATION_FROZEN=1`. Send Claude the file path and the spreadsheet ID | None | same |
-| G. Import | Claude | `-Stage import -Snapshot <file> -SourceId <id>`: apply → verify (counts + SHA-256 per table) → activate. Then `ops\10-backup-restore.ps1 -Env production -Target <disposable local>` for the first backup and restore check | DB only | Any failure: stay frozen, investigate, or publish `6b16423e…` (Sheets untouched → zero loss) |
-| H. Open | Claude | `-Stage open`: removes maintenance, builds recovery + normal drafts, publishes normal, **locks** it | Site live on PostgreSQL. Existing cookies stay valid; local drafts sync | Before any student writes: publish `6b16423e…` |
+| G. Import | Claude | `-Stage import -Snapshot <file> -SourceId <id>`: apply → verify (counts + SHA-256 per table) → activate. Then `ops\10-backup-restore.ps1 -Env production -Target <disposable local>` for the first backup and restore check | DB only | Any failure: stay frozen, investigate, or publish `6b1644e2…` (Sheets untouched → zero loss) |
+| H. Open | Claude | `-Stage open`: removes maintenance, triggers recovery + normal production builds, publishes normal, **locks** it | Site live on PostgreSQL. Existing cookies stay valid; local drafts sync | Before any student writes: publish `6b1644e2…` |
 | I. Canary | You + Claude | Canary student: log in, open a lesson, save, weekly test. Teacher: `/admin.html` login, find the canary, reset its password, forced change. Claude: probes and DB counts | – | App defect: publish the recovery deploy (same DB), or fix forward |
 | J. Monitor | Claude | First class: errors, latency, rate limits, DB size | – | – |
 
-After the site reopens, going back to Google Sheets is supported **only if no student has written yet**. Claude checks this with SQL; there is no reverse migration. If students have written, the fallback targets are the PostgreSQL recovery deploy and the pg_dump backups. Keep the frozen spreadsheet, `6b16423e…` and the env backup for at least 2 weeks.
+After the site reopens, going back to Google Sheets is supported **only if no student has written yet**. Claude checks this with SQL; there is no reverse migration. If students have written, the fallback targets are the PostgreSQL recovery deploy and the pg_dump backups. Keep the frozen spreadsheet, `6b1644e2…` and the env backup for at least 2 weeks.
 
 ## 5. After cutover
 
 - **Backups:** the Free Supabase plan has no downloadable backups. Run `ops\10-backup-restore.ps1 -Env production -Target <disposable local cluster>` weekly and before any change. It dumps, seals and restore-verifies in about a minute. Restore targets go in a throwaway folder under `%TEMP%` (`initdb`/`pg_ctl` from `%LOCALAPPDATA%\WorkbenchTools\pgsql\bin`).
 - **Inactivity pause:** Supabase pauses Free projects after about 7 days without database activity, for example during school holidays. Data is kept. Resume it in the Supabase dashboard before classes restart.
-- **Git:** production will run `supabase-migration` at the cutover commit. Netlify publishing stays locked, so merging that branch into `master` afterwards builds but does not go live.
+- **Git:** before the window, `supabase-migration` is fast-forwarded into `master` and pushed; with publishing locked this only builds, it does not go live. The cutover script refuses unless `origin/master` equals the cutover commit and each build is production-context at that commit.
 - **New to students and teachers:** a self-service password change, plus the teacher dashboard at `/admin.html` (search, resets, awards, undo, weekly corrections). HTML % now appears in the dashboard (it is no longer a Sheet column).
 
 ## 6. Deferred until after migration (not blocking)

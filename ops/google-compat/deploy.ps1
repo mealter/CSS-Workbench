@@ -1,6 +1,8 @@
 # Production deploy of the Google-compatible release (owner-approved 2026-12-07).
-# -Stage drafts : verify manifests, upload release + rollback-safe builds as DRAFT deploys (nothing published)
-# -Stage publish -DeployId <id> : publish a recorded draft (Netlify restore), wait until live
+# -Stage drafts : RETIRED. CLI drafts run in the deploy-preview context, which has no GAS_SECRET/SESSION_SECRET
+#   (production-context-only secrets): publishing one caused the 2026-12-07 outage (all API calls 503).
+#   Production builds come only from Netlify Git builds of master (production context).
+# -Stage publish -DeployId <id> : publish a production-context deploy (Netlify restore), wait until live
 # Never changes env vars, Apps Script, or site settings.
 param([Parameter(Mandatory)][ValidateSet('drafts','publish')][string]$Stage, [string]$DeployId)
 $ErrorActionPreference = 'Stop'
@@ -23,6 +25,7 @@ function Test-Manifest($dir){
 }
 
 if($Stage -eq 'drafts'){
+  throw 'drafts stage retired: CLI drafts lack production secrets (2026-12-07 outage). Push master; Netlify builds it unpublished under the lock.'
   W "published before: $($site.published_deploy.id) commit=$($site.published_deploy.commit_ref)"
   $cli = "$env:LOCALAPPDATA\WorkbenchTools\netlify\node_modules\.bin\netlify.cmd"
   $env:NETLIFY_TELEMETRY_DISABLED = '1'; $env:NO_UPDATE_NOTIFIER = '1'
@@ -46,6 +49,7 @@ if($Stage -eq 'publish'){
   if($DeployId -notmatch '^[0-9a-f]{24}$'){ throw 'DeployId required' }
   $d = Invoke-RestMethod "$base/deploys/$DeployId" -Headers $head
   if($d.site_id -ne $siteId -or $d.state -ne 'ready'){ throw "Deploy $DeployId not a ready deploy of css-mashqlar" }
+  if($d.context -ne 'production'){ throw "REFUSED: $DeployId is a $($d.context) deploy without production secrets" }
   W "publishing $DeployId (was $($site.published_deploy.id))"
   $null = Invoke-RestMethod "$base/sites/$siteId/deploys/$DeployId/restore" -Headers $head -Method Post
   for($i=0;$i -lt 30;$i++){ $s = Invoke-RestMethod "$base/sites/$siteId" -Headers $head; if($s.published_deploy.id -eq $DeployId){ W "LIVE: $DeployId"; exit 0 }; Start-Sleep 2 }

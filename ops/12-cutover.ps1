@@ -68,7 +68,8 @@ function Set-SiteEnv($key,$value){
 }
 function Remove-SiteEnv($key){ if(Get-SiteEnv | Where-Object key -eq $key){ $null = Invoke-RestMethod ($envEndpoint + '/' + $key + $q) -Headers $head -Method Delete } }
 function Deploy-Draft($label){
-  # Clean tree of the committed HEAD (never stray working-tree files).
+  if($Site -eq 'production'){ return Build-Production $label }
+  # Staging only (all-context env). Clean tree of the committed HEAD (never stray working-tree files).
   $commit = (git -C $root rev-parse HEAD).Trim()
   if(@(git -C $root status --porcelain -- public netlify server db package.json netlify.toml).Count){ throw 'Uncommitted application changes; commit first' }
   $dir = Join-Path $env:TEMP "wb-cutover-$label-$PID"; New-Item -ItemType Directory -Force $dir | Out-Null
@@ -85,8 +86,29 @@ function Deploy-Draft($label){
   $id = (($json -join "`n") | ConvertFrom-Json).deploy_id
   W "$label DRAFT deploy_id=$id commit=$commit"; return $id
 }
+function Build-Production($label){
+  # Production secrets (GAS_SECRET, SESSION_SECRET) exist ONLY in the production deploy context. CLI drafts run as
+  # deploy-preview (empty secrets -> every API call 503; root cause of the 2026-12-07 outage) and the CLI refuses
+  # --prod while publishing is locked. So: Netlify's own production build of master, which the lock keeps unpublished.
+  $commit = (git -C $root rev-parse HEAD).Trim()
+  $remote = ((git -C $root ls-remote origin refs/heads/master) -split '\s+')[0]
+  if($remote -ne $commit){ throw "origin/master ($remote) is not the cutover commit $commit; push it to master first (publishing is locked)" }
+  $before = (Invoke-RestMethod "$base/sites/$($pin.id)" -Headers $head).published_deploy
+  if(-not $before.locked){ throw 'REFUSED: production publishing is not locked' }
+  $build = Invoke-RestMethod "$base/sites/$($pin.id)/builds" -Headers $head -Method Post
+  $id = $build.deploy_id; W "$label build requested: deploy $id"
+  for($i=0;$i -lt 90;$i++){
+    $d = Invoke-RestMethod "$base/deploys/$id" -Headers $head
+    if($d.state -eq 'ready'){ break }; if($d.state -eq 'error'){ throw "build $id failed: $($d.error_message)" }; Start-Sleep 10
+  }
+  if($d.state -ne 'ready'){ throw "build $id not ready" }
+  if($d.context -ne 'production' -or $d.commit_ref -ne $commit){ throw "build $id has context=$($d.context) commit=$($d.commit_ref); refusing" }
+  if((Invoke-RestMethod "$base/sites/$($pin.id)" -Headers $head).published_deploy.id -ne $before.id){ throw 'lock did not hold: published deploy changed' }
+  W "$label PRODUCTION BUILD deploy_id=$id commit=$commit (unpublished, locked)"; return $id
+}
 function Publish($id){
   $d = Invoke-RestMethod "$base/deploys/$id" -Headers $head
+  if($Site -eq 'production' -and $d.context -ne 'production'){ throw "REFUSED: $id is a $($d.context) deploy; production needs a production-context build (secrets)" }
   if($d.site_id -ne $pin.id -or $d.state -ne 'ready'){ throw "Deploy $id is not a ready deploy of $($pin.name)" }
   $was = (Invoke-RestMethod "$base/sites/$($pin.id)" -Headers $head).published_deploy.id
   $null = Invoke-RestMethod "$base/sites/$($pin.id)/deploys/$id/restore" -Headers $head -Method Post
@@ -147,7 +169,7 @@ await c.end();
 }
 'convert-db' {
   if($Site -ne 'production' -or $LocalOwnerUrl){ throw 'convert-db applies only to the hosted production target' }
-  $googleDeploy = '6b16423ee7949c99142ff166'
+  $googleDeploy = '6b1644e224f24e617d0f4742'  # production-context Git build of fd46507 (6b16423e was a broken deploy-preview draft)
   $s = Netlify
   if($s.published_deploy.id -ne $googleDeploy){ throw "REFUSED: production is not on the Google-backed deploy ($($s.published_deploy.id)); the database may hold real student data" }
   $stagingOwnerFile = "$env:LOCALAPPDATA\css-workbench-staging-pg.dpapi"
@@ -212,9 +234,12 @@ console.log(JSON.stringify({newCredential:fresh,oldCredentialRejected:!!old.erro
     $owner = [Uri](Open-SecureBlob $pin.owner); $ref = $owner.UserInfo.Split(':')[0].Split('.')[1]
     $dbUrl = "postgresql://workbench_app.${ref}:$(Open-SecureBlob "$($pin.private)\runtime.dpapi")@$($owner.Host):6543/postgres"
     $t = Open-RawBlob "$($pin.private)\teacher.dpapi" | ConvertFrom-Json
-    $proof = & $val 'GAS_SECRET'; if(-not $proof){ throw 'production GAS_SECRET missing' }
+    # GAS_SECRET and SESSION_SECRET are production-context Netlify secrets (unreadable via API). They stay as they are:
+    # PostgreSQL mode uses GAS_SECRET as the proof secret when WORKBENCH_PROOF_SECRET is unset (server/auth.mjs).
+    if(-not ($existing | Where-Object key -eq 'GAS_SECRET') -or -not ($existing | Where-Object key -eq 'SESSION_SECRET')){ throw 'production GAS_SECRET/SESSION_SECRET missing' }
+    if($existing | Where-Object key -eq 'WORKBENCH_PROOF_SECRET'){ throw 'unexpected WORKBENCH_PROOF_SECRET on production; it must be unset' }
     $set = [ordered]@{ WORKBENCH_STORAGE='postgres'; WORKBENCH_DATABASE_URL=$dbUrl; WORKBENCH_DATABASE_CA_PEM=[IO.File]::ReadAllText("$env:LOCALAPPDATA\css-workbench-supabase-ca.crt")
-      WORKBENCH_PROOF_SECRET=$proof; ADMIN_USERNAME=$t.ADMIN_USERNAME; ADMIN_PASSWORD_HASH=$t.ADMIN_PASSWORD_HASH; WORKBENCH_RECOVERY_ONLY='0'; WORKBENCH_MAINTENANCE='1' }
+      ADMIN_USERNAME=$t.ADMIN_USERNAME; ADMIN_PASSWORD_HASH=$t.ADMIN_PASSWORD_HASH; WORKBENCH_RECOVERY_ONLY='0'; WORKBENCH_MAINTENANCE='1' }
   } else {
     if((& $val 'WORKBENCH_STORAGE') -ne 'postgres'){ throw 'staging is expected to be on PostgreSQL already' }
     $set = [ordered]@{ WORKBENCH_RECOVERY_ONLY='0'; WORKBENCH_MAINTENANCE='1' }

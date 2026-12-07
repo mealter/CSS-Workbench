@@ -47,9 +47,11 @@ out.ready=(await owner.query('SELECT ready FROM workbench.installation')).rows[0
 let runtime;if(hosted)runtime=new URL(process.env.FIDELITY_RUNTIME_URL);else{runtime=new URL(url.href);runtime.username=appRole;runtime.password=appPass;}
 const teacherPassword='Teacher-'+randomBytes(8).toString('hex'),salt=randomBytes(16).toString('hex');
 Object.assign(process.env,{WORKBENCH_STORAGE:'postgres',WORKBENCH_DATABASE_URL:runtime.href,SITE_ORIGIN:'http://localhost',
-  SESSION_SECRET:expected.secrets.SESSION_SECRET,WORKBENCH_PROOF_SECRET:expected.secrets.GAS_SECRET,ADMIN_USERNAME:'teacher',
+  // Production keeps its (unreadable) GAS_SECRET/GAS_URL; no WORKBENCH_PROOF_SECRET is set. GAS_URL points nowhere
+  // reachable to prove PostgreSQL mode never calls Google.
+  SESSION_SECRET:expected.secrets.SESSION_SECRET,GAS_SECRET:expected.secrets.GAS_SECRET,GAS_URL:'https://script.invalid/exec',ADMIN_USERNAME:'teacher',
   ADMIN_PASSWORD_HASH:['scrypt',32768,8,3,salt,scryptSync(teacherPassword,salt,64,{N:32768,r:8,p:3,maxmem:67108864}).toString('hex')].join('$')});
-for(const k of ['GAS_URL','GAS_SECRET','WORKBENCH_STAGING_ID','WORKBENCH_RECOVERY_ONLY','WORKBENCH_MAINTENANCE'])delete process.env[k];
+for(const k of ['WORKBENCH_PROOF_SECRET','WORKBENCH_STAGING_ID','WORKBENCH_RECOVERY_ONLY','WORKBENCH_MAINTENANCE'])delete process.env[k];
 const {default:handler}=await import('../../netlify/functions/api.mjs');
 const {closeDatabase}=await import('../../server/postgres.mjs');
 const api=(data,cookie='')=>handler(new Request('http://localhost/api/workbench',{method:'POST',headers:{origin:'http://localhost','content-type':'application/json',cookie},body:JSON.stringify(data)}),{ip:'127.0.0.1'});
