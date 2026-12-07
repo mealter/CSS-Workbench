@@ -101,3 +101,24 @@ After the site reopens, going back to Google Sheets is supported **only if no st
 
 - Latency tuning (Tokyo database ↔ Ohio functions), deliberately not pursued. Re-measure in the first class.
 - Automating weekly backups (manual script for now).
+
+## 7. Completion record (closed 2026-12-08)
+
+- **Cutover confirmed.** The owner's canary `test` passed 13/13 checks against `6b1724a27e1b3e0772246241` at 21:39:35 UTC, after that deploy was published. `-Stage confirm` reported CONFIRMED. The owner also verified the teacher dashboard and completion by hand.
+- **Teacher completion fix** (`a63dc97`) went out in that same confirmed release (see `docs/TEACHER-DASHBOARD.md`).
+- **GAS_SECRET retired from production (21:47 UTC, Dec 8).**
+  - In PostgreSQL mode the gateway used `GAS_SECRET` only as the HMAC key for login proofs, session tags, rate-limit buckets and diagnostic references.
+  - A new random `WORKBENCH_PROOF_SECRET` (Netlify secret, production context, scopes builds/functions/runtime; the Free plan rejects other scope sets) replaces it, and `GAS_SECRET` was deleted from the site environment. The new value was never printed or stored outside Netlify.
+  - No code change was needed: `server/auth.mjs` already prefers `WORKBENCH_PROOF_SECRET` in PostgreSQL mode.
+  - **Effect:** every student is signed out once. Passwords, coursework, drafts, overlays and weekly attempts are unchanged. Teacher sessions are unaffected.
+  - Rehearsed first on a disposable PostgreSQL. Verified live: the probe's diagnostic reference changed from `25bd1822…` (old key) to `754dbb04…` (new key) with API 401 as expected.
+- **Live after rotation:** normal `6b1729943b506f510722a7eb` (locked), recovery `6b17297ba4a59a27c7c8ee5c`, both commit `a63dc97`. The owner canary must pass against this deploy, followed by `-Stage confirm`. The result is recorded in `HANDOFF.md`.
+- **Rollback now:**
+  - Use `-Stage publish -DeployId 6b17297ba4a59a27c7c8ee5c` (recovery, same database). Older PostgreSQL deploys (`6b1724a2…`, `6b170b7a…`) still work from their own environment snapshots, with the old key; publishing one signs everyone out again.
+  - **The Google Sheets rollback is retired:** student data has changed since the import, so the guard refuses it.
+- **Apps Script.** The frozen script (`MIGRATION_FROZEN=1`) rejects every request after its secret check, so the old value no longer gives access to any data. Still, replace the Script Property `GAS_SECRET` with a new random value (64 hex characters) in the Apps Script editor under Project Settings → Script properties. After that the Google deploy `6b1644e2…` can no longer reach it, which is expected because that rollback is retired.
+- **Keep:**
+  - the original and restricted copies of the spreadsheet, both frozen;
+  - the sealed backups (`%LOCALAPPDATA%\WorkbenchBackup\db\production-20261208-003827.dump.dpapi`, the sealed snapshot and the env backup in `%LOCALAPPDATA%\WorkbenchProduction`).
+- `D:\workbench-private-snapshot.json` (plaintext password hashes; a sealed copy exists) should be deleted by the owner.
+- **Ongoing:** weekly `ops\10-backup-restore.ps1`, the Supabase inactivity pause during holidays, and the first-class monitoring in section 5.
