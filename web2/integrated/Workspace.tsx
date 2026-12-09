@@ -5,7 +5,7 @@
 // - every edit is stored in the coursework state (one save per input), the preview follows 120 ms later;
 // - reset needs a second press within 3 s, restores the starting code and removes the saved copy (saved at once).
 // The editor is the classic one (textarea over a highlighted copy): no editor library, and typing does not re-render React.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { coursework, useCoursework } from '../src/legacy/coursework';
 import { relayEditorEvents, type Engines, type Step, type Topic } from '../src/legacy/engines';
 import { BoxExplorer } from './BoxExplorer';
@@ -35,6 +35,12 @@ export function Workspace({ engines, topic: T, index }: { engines: Engines; topi
   const [mode, setMode] = useState<'you' | 'goal'>('you');
   const [hint, setHint] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  // Another lesson opens in the same DOM, like the classic openStep()/openLesson(): no remount (the costly part on slow
+  // PCs), only the per-lesson state is reset: result, stale, file, preview mode, tab, hint, reset confirmation.
+  const [openKey, setOpenKey] = useState(key);
+  if (openKey !== key) {
+    setOpenKey(key); setResult(null); setStale(false); setTab('lesson'); setFile(isHtml ? 'html' : 'css'); setMode('you'); setHint(false); setConfirm(false);
+  }
   const ta = useRef<HTMLTextAreaElement>(null), hl = useRef<HTMLElement>(null), gut = useRef<HTMLDivElement>(null);
   const hostYou = useRef<HTMLDivElement>(null), frameYou = useRef<HTMLIFrameElement>(null), titlePreview = useRef<HTMLSpanElement>(null);
   const live = useRef({ result, stale }); live.current = { result, stale };
@@ -77,9 +83,10 @@ export function Workspace({ engines, topic: T, index }: { engines: Engines; topi
     const t = ta.current!, saved = coursework.read().code[key];
     t.value = saved != null ? saved : isHtml ? L.html : L.css;
     lines.current = 0; syncEditor(); t.scrollTop = 0; t.scrollLeft = 0; syncScroll(); updatePreview();
+    const scroll = document.getElementById('lessonScroll'); if (scroll) scroll.scrollTop = 0;   // classic renderLessonPane
     const unrelay = relayEditorEvents(t);
     return () => { unrelay(); clearTimeout(previewTimer.current); clearTimeout(resetTimer.current); };
-  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const onInput = () => {
     coursework.setCode(key, ta.current!.value);
@@ -148,6 +155,9 @@ export function Workspace({ engines, topic: T, index }: { engines: Engines; topi
   const last = index === T.steps.length - 1, firstFail = result ? result.findIndex(r => !r.ok) : -1;
   const editable = isHtml ? 'html' : 'css', editing = file === editable;
   const S = T.sections[L.section!];
+  // Highlighted once per lesson, not on every status change.
+  const exampleHtml = useMemo(() => (L.example ? (isHtml ? LE().hlHTML(L.example) : LE().hlCSS(L.example, true)) : ''), [L, isHtml]);
+  const otherFileHtml = useMemo(() => (isHtml ? LE().hlCSS(L.css || '/* Qo‘shimcha CSS berilmagan. */') : LE().hlHTML(L.html)), [L, isHtml]);
   useEffect(() => { if (hint) document.getElementById('hintBox')?.scrollIntoView({ block: 'nearest' }); }, [hint]);
 
   return (
@@ -163,9 +173,9 @@ export function Workspace({ engines, topic: T, index }: { engines: Engines; topi
             <p className="font-mono text-small text-muted">{L.section! + 1}-boʻlim · {S.title}</p>
             <h1 className="mt-1 text-h3 font-semibold">{L.title}</h1>
             <div className="v2-prose mt-3" dangerouslySetInnerHTML={{ __html: L.learn }} />
-            {L.example && <pre className="v2-code my-3" dangerouslySetInnerHTML={{ __html: isHtml ? LE().hlHTML(L.example) : LE().hlCSS(L.example, true) }} />}
+            {L.example && <pre className="v2-code my-3" dangerouslySetInnerHTML={{ __html: exampleHtml }} />}
             <div className="v2-task"><p className="v2-task-label">Topshiriq</p><div dangerouslySetInnerHTML={{ __html: L.task }} /></div>
-            {T.id === 'box-model' && <BoxExplorer />}
+            {T.id === 'box-model' && <BoxExplorer key={key} />}
             {T.id === 'html-document' && <div className="v2-tab-demo"><span id="htmlTitlePreview" ref={titlePreview} /></div>}
             <div id="doneBox">{s === 'pass' && <p className="v2-done">{last ? ((T as Topic & { finish?: string }).finish || 'Mavzu tugadi. Tabriklaymiz!') : 'Dars bajarildi.'}</p>}</div>
             <h2 className="mt-5 font-mono text-small text-muted uppercase">Tekshiruvlar</h2>
@@ -202,7 +212,7 @@ export function Workspace({ engines, topic: T, index }: { engines: Engines; topi
             </div>
           </div>
           <pre className="v2-code v2-htmlview" id="htmlView" tabIndex={0} aria-label="Bu darsning HTML kodi (faqat oʻqish uchun)" hidden={editing}
-            dangerouslySetInnerHTML={{ __html: isHtml ? LE().hlCSS(L.css || '/* Qo‘shimcha CSS berilmagan. */') : LE().hlHTML(L.html) }} />
+            dangerouslySetInnerHTML={{ __html: otherFileHtml }} />
           <p className="v2-kbd">Tab — chekinish. Muharrirdan chiqish uchun Esc, keyin Tab bosing. Ctrl+Enter — tekshirish.</p>
         </section>
         <section className="v2-pane v2-pane-preview" aria-label="Natija">
@@ -217,7 +227,7 @@ export function Workspace({ engines, topic: T, index }: { engines: Engines; topi
             <iframe className="v2-host v2-htmlframe" id="htmlYou" ref={frameYou} title="HTML natijasi" hidden={mode !== 'you' || !isHtml} />
             <div className="v2-host" id="hostGoal" role="img" aria-label="Maqsad koʻrinishi" hidden={mode !== 'goal'}>
               {/* Loaded only when first shown, like the classic setMode('goal'). */}
-              <GoalImage show={mode === 'goal'} src={'/goals/' + T.id + '-' + L.id + '.png'} />
+              <GoalImage key={key} show={mode === 'goal'} src={'/goals/' + T.id + '-' + L.id + '.png'} />
             </div>
           </div>
         </section>

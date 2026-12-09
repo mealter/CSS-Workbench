@@ -19,6 +19,8 @@ export const nextHash = (T: Topic, index: number) => (index < T.steps.length - 1
 export function StepNav({ topic: T, index, children }: { topic: Topic; index: number; children?: ReactNode }) {
   const { state } = useCoursework();
   const [menu, setMenu] = useState(false);
+  const [at, setAt] = useState(T.id + '-' + index);
+  if (at !== T.id + '-' + index) { setAt(T.id + '-' + index); setMenu(false); }   // a new step closes the menu
   const menuRef = useRef<HTMLDivElement>(null);
   const isDone = (st: Step) => !!state.done[keyOf(T, st)];
   const st = T.steps[index];

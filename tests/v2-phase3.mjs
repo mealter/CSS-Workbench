@@ -86,7 +86,16 @@ async function sequence(lesson,ui){
   await s.p.click('#resetBtn');await snap('reset confirmed');
   await s.p.click('#resetBtn');await s.p.waitForTimeout(3300);await snap('reset confirmation expires');
   await s.p.fill('#ta',solutions[lesson.key]);await s.p.click('#checkBtn');
-  await s.p.click('#checkBtn');await s.p.waitForTimeout(200);obs.push({label:'next after a pass',hash:await s.p.evaluate(()=>location.hash)});
+  // Leave with per-lesson state changed (hint open, goal preview, read-only file, lesson scrolled): the next lesson
+  // must open fresh in both interfaces (classic openStep/openLesson; /v2/ updates the same DOM in place).
+  await s.p.click('#hintBtn');await s.p.click('#tabGoal');await s.p.click(lesson.html?'#tabCss':'#tabHtml');
+  await s.p.evaluate(()=>{document.querySelector('#lessonScroll').scrollTop=400;});
+  await s.p.click('#checkBtn');await s.p.waitForTimeout(400);obs.push({label:'next after a pass',hash:await s.p.evaluate(()=>location.hash)});
+  obs.push({label:'the next lesson opens fresh',...await observe(s),...await s.p.evaluate(()=>{const sel=id=>document.querySelector(id).getAttribute('aria-selected');return {
+    hint:document.querySelector('#hintBox').hidden,hintBtn:document.querySelector('#hintBtn').getAttribute('aria-expanded'),
+    tabs:[sel('#tabCss'),sel('#tabHtml'),sel('#tabYou'),sel('#tabGoal')],editor:document.querySelector('#editor').hidden,htmlView:document.querySelector('#htmlView').hidden,
+    goalHidden:document.querySelector('#hostGoal').hidden,goalLoaded:document.querySelector('#hostGoal img').hasAttribute('src'),
+    scroll:document.querySelector('#lessonScroll').scrollTop,lessonTab:document.querySelector('#lesson').dataset.tab};})});
   await s.ctx.close();
   return obs;
 }

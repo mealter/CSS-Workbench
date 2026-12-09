@@ -33,8 +33,9 @@ const Stale = () => (
 );
 const loadStep = (): Promise<{ default: ComponentType<StepProps> }> => import('./Step').catch(() => ({ default: Stale }));
 let StepScreen: ComponentType<StepProps> = lazy(loadStep);
-const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 2500));
-idle(() => void loadStep().then(m => { StepScreen = m.default; }));
+// Fetched right away (6.6 KB gzip, fetched in every session anyway): waiting for idle time could leave a weak PC
+// fetching it only when the student opens the first lesson.
+setTimeout(() => void loadStep().then(m => { StepScreen = m.default; }), 0);
 
 const slot = (name: string) => document.querySelector<HTMLElement>('[data-react-slot="' + name + '"]')!;
 // How strongly each screen dims the wallpaper: reading and coding screens stay quiet.
@@ -59,7 +60,7 @@ function Screen({ route, engines }: { route: Route; engines: Engines }) {
     case 'course': return <Course engines={engines} course={route.course} />;
     case 'topic': return <TopicView engines={engines} topicId={route.topicId} />;
     case 'stats': return <Stats engines={engines} />;
-    case 'step': return <Suspense fallback={<div className="p-10" aria-busy="true"><div className="skeleton h-40" /></div>}><StepScreen key={route.topicId + route.index + '@' + restores} engines={engines} topicId={route.topicId} index={route.index} /></Suspense>;
+    case 'step': return <Suspense fallback={<div className="p-10" aria-busy="true"><div className="skeleton h-40" /></div>}><StepScreen key={'@' + restores} engines={engines} topicId={route.topicId} index={route.index} /></Suspense>;
     case 'weekly': return <WeeklyTest id={route.id} />;
     case 'weeklyLeaderboard': return <WeeklyLeaderboard />;
     default: return <Home engines={engines} />;

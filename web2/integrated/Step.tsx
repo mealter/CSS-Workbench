@@ -1,4 +1,5 @@
 // Lesson and quiz screen (loaded on demand): the practice workspace or the topic quiz, under the step navigation.
+// It stays mounted from step to step (the workspace updates in place, like the classic page); a quiz opens fresh.
 import { useEffect } from 'react';
 import type { Engines } from '../src/legacy/engines';
 import { Quiz } from './Quiz';
@@ -13,7 +14,7 @@ export default function Step({ engines, topicId, index }: { engines: Engines; to
     <div className="v2-stepscreen">
       <StepNav topic={T} index={index} />
       <div className="v2-stepbody">
-        {st.questions ? <Quiz engines={engines} topic={T} index={index} /> : <Workspace engines={engines} topic={T} index={index} />}
+        {st.questions ? <Quiz key={T.id + '-' + index} engines={engines} topic={T} index={index} /> : <Workspace engines={engines} topic={T} index={index} />}
       </div>
     </div>
   );

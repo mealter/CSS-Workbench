@@ -21,7 +21,9 @@ export const coursework = {
   /** Passed to createAccount as `restore`: the engine replaces the whole state (sign-in, merge, recovery copy). */
   restore(next: CourseState) { state = next; restores++; emit(); },
   attach(a: Notify) { account = a; },
-  setCode(key: string, code: string) { state.code[key] = code; account?.changed(); emit(); },
+  // Typing: saved like classic (account.changed), but React is not woken up: no screen renders saved code, and a
+  // re-render per keystroke is what made typing slower than classic on slow PCs. Views read code via read().
+  setCode(key: string, code: string) { state.code[key] = code; account?.changed(); },
   /** Classic check()/checkQuiz(): mark done and save at once (saveStore(true)), also when it was already done. */
   setDone(key: string) { state.done[key] = true; account?.changed(true); emit(); },
   /** Classic reset: delete store.code[key]; saveStore(true). */
