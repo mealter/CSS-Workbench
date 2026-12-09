@@ -89,9 +89,11 @@ await check('4 navigation does not interrupt a pending save',async()=>{
   const [l]=await lessons(p);
   stack.control.apiDelay=a=>a==='saveProgress'?2500:0;
   try{
+    // Open the step inside /v2/ (a hash route), edit, then leave immediately (no debounce wait) through the nav's
+    // "Klassik" link, which opens the same step in the classic page.
+    await p.getByRole('link',{name:/Davom etish/}).click();await p.waitForURL(u=>/^#[a-z-]+-\d+$/.test(u.hash));
     await v2edit(p,l.key,'h1{color:navy} /* N1 typed then left at once */');
-    // Leave immediately (no debounce wait) through the home's own link to the classic editor.
-    await Promise.all([p.waitForURL(u=>!u.pathname.startsWith('/v2/')),p.getByRole('link',{name:/Davom etish/}).click()]);
+    await Promise.all([p.waitForURL(u=>!u.pathname.startsWith('/v2/')),p.getByRole('link',{name:/Klassik/}).first().click()]);
     await p.waitForFunction(()=>!document.querySelector('#app').hidden);
     assert.ok(await until(()=>serverHas(user,'N1 typed then left')),'the save sent on leaving reached the server');
     assert.ok(await saved(p),'classic page settles to saved');

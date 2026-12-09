@@ -18,5 +18,9 @@ export default defineConfig({
   build: {
     outDir: process.env.WB_V2_OUT ?? here('../public/v2'), emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 600,
     modulePreload: { polyfill: false }, sourcemap: false, reportCompressedSize: false,
+    // Never inline assets: the kanji glyph subsets load per unicode-range only when a screen shows them.
+    assetsInlineLimit: 0,
+    // index.html is the React interface; pages.ts is the skin and link shim for the reused classic pages.
+    rollupOptions: { input: { index: here('./integrated/index.html'), pages: here('./integrated/pages/pages.ts') } },
   },
 });

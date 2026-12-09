@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {sourceHash} from '../web2/scripts/v2-source.mjs';
+import {sourceHash,REUSED,classicSource,SKIN_MARK} from '../web2/scripts/v2-source.mjs';
 
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const page=read('public/v2/index.html');
@@ -15,7 +15,7 @@ test('every element account.js manages exists exactly once, outside the React sl
   const ids=[...new Set([...read('public/account.js').matchAll(/el\('([A-Za-z]+)'\)/g)].map(m=>m[1]))];
   assert.ok(ids.length>=35,'found '+ids.length+' managed ids');
   const doc=page.replace(/<!--[\s\S]*?-->/g,'');
-  for(const id of [...ids,'activityInfo','activityNotice','activityOk','v2EditorHost'])
+  for(const id of [...ids,'activityInfo','activityNotice','activityOk'])
     assert.equal(doc.split('id="'+id+'"').length-1,1,'#'+id);
   // React slots are empty in the page and carry no ids.
   for(const m of doc.matchAll(/<([a-z]+)([^>]*data-react-slot="[^"]+"[^>]*)>(.*?)<\/\1>/g)){
@@ -34,4 +34,17 @@ test('the integrated page loads the same engine files, in the classic order, bef
 
 test('the classic page does not link to /v2/ (teacher-only access while it is tested)',()=>{
   for(const p of ['public/index.html','public/leaderboard.html','public/admin.html'])assert.doesNotMatch(read(p),/\/v2\//,p);
+});
+
+test('reused classic pages in /v2/ are the current classic page plus only the skin block',()=>{
+  const unstamp=s=>s.split('\r\n').join('\n').replace(/\?v=[0-9a-f]+"/g,'"').replace(/<meta name="wb-version" content="[0-9a-f]*">/,'<meta name="wb-version" content="">');
+  for(const p of REUSED){
+    const v2=unstamp(read('public/v2/'+p)),start=v2.indexOf(SKIN_MARK),end=v2.indexOf('</head>');
+    assert.ok(start>0,p+': skin block');
+    const skin=v2.slice(start,end);
+    assert.equal(v2.slice(0,start)+v2.slice(end),classicSource(p),p+' differs from public/'+p+' (rebuild: cd web2; npm run build:v2)');
+    // The skin adds exactly: noindex, one stylesheet and one module script, all from /v2/assets/.
+    assert.deepEqual(skin.split('\n').filter(Boolean).slice(1).map(l=>l.replace(/pages-[\w-]+\./,'pages-*.')),
+      ['<meta name="robots" content="noindex">','<link rel="stylesheet" href="/v2/assets/pages-*.css">','<script type="module" src="/v2/assets/pages-*.js"></script>']);
+  }
 });

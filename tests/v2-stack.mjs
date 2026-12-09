@@ -37,7 +37,7 @@ export async function startStack({latency=0,port=0}={}){
   process.env.ADMIN_USERNAME='teacher';
   process.env.ADMIN_PASSWORD_HASH=['scrypt',32768,8,3,salt,scryptSync(teacherPassword,salt,64,{N:32768,r:8,p:3,maxmem:67108864}).toString('hex')].join('$');
   const {default:handler}=await import('../netlify/functions/api.mjs');
-  const stats={api:{},static:0,notModified:0};
+  const stats={api:{},static:0,notModified:0,paths:{}};
   const control={latency,offline:false,apiDelay:null};
   const server=http.createServer(async(req,res)=>{
     try{
@@ -59,10 +59,10 @@ export async function startStack({latency=0,port=0}={}){
       const file=path.join(publicDir,path.normalize(rel));
       if(!file.startsWith(publicDir)){res.writeHead(404);res.end();return;}
       const bytes=await fs.readFile(file);
-      // Netlify's default: every response revalidates (ETag, 304). The netlify.toml rules allow nothing longer.
+      // As netlify.toml: content-hashed /v2/assets/* are immutable; everything else revalidates (ETag, 304).
       const etag='"'+createHash('sha1').update(bytes).digest('hex')+'"';
-      stats.static++;
-      res.setHeader('ETag',etag);res.setHeader('Cache-Control',rel.endsWith('.html')?'no-cache':'public, max-age=0, must-revalidate');
+      stats.static++;stats.paths[rel]=(stats.paths[rel]||0)+1;
+      res.setHeader('ETag',etag);res.setHeader('Cache-Control',rel.startsWith('/v2/assets/')?'public, max-age=31536000, immutable':rel.endsWith('.html')?'no-cache':'public, max-age=0, must-revalidate');
       if(req.headers['if-none-match']===etag){stats.notModified++;res.writeHead(304);res.end();return;}
       const ext=rel.split('.').pop();
       res.setHeader('Content-Type',TYPES[ext]||'application/octet-stream');

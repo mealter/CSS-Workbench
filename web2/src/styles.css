@@ -1,4 +1,4 @@
-@import "tailwindcss";
+/* Tailwind is imported by the entry stylesheet (src/app.css for the prototype, integrated/integrated.css for /v2/). */
 
 /* Tailwind reads theme tokens only through these variables; apply.ts fills them per theme. */
 @theme inline {

@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 // public/v2/index.html is the integrated React interface (web2/scripts/build-v2.mjs); it loads the same engine files.
-const PAGES=['index.html','admin.html','leaderboard.html',...(fs.existsSync(path.join(root,'public/v2/index.html'))?['v2/index.html']:[])];
+const PAGES=['index.html','admin.html','leaderboard.html',...['v2/index.html','v2/leaderboard.html','v2/admin.html'].filter(p=>fs.existsSync(path.join(root,'public',p)))];
 const TEXT=/\.(html|js|mjs|cjs|css|json|svg|sql|txt)$/;
 const read=file=>{const b=fs.readFileSync(path.join(root,file));return TEXT.test(file)?Buffer.from(b.toString('utf8').replace(/\r\n/g,'\n')):b;};
 const hash=data=>createHash('sha256').update(data).digest('hex');

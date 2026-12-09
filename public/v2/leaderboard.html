@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="wb-version" content="a49e41efbd69a634">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Reyting · Web Workbench</title>
+<link rel="stylesheet" href="/leaderboard.css?v=fcd33a7f52">
+<script src="/leaderboard.js?v=902457a577" defer></script>
+<script src="/app-update.js?v=ed4b444b80" defer></script>
+<!-- v2: Serenity skin and link shim -->
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/v2/assets/pages-s8B5wlgn.css">
+<script type="module" src="/v2/assets/pages-D48w0V3l.js"></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" id="home" href="/"><span class="logo" aria-hidden="true"></span><span>Web Workbench</span></a>
+  <span class="who" id="who" hidden></span>
+  <div class="bar-actions">
+    <button type="button" class="ghost" id="profileOpen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Mening profilim</span></button>
+    <button type="button" class="ghost icon" id="theme" aria-label="Mavzu rangini almashtirish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div>
+      <p class="eyebrow" id="viewer">Sinf reytingi</p>
+      <h1>Reyting</h1>
+      <p class="sub" id="subtitle">Natijalar yuklanmoqda…</p>
+    </div>
+    <div class="hero-side">
+      <button type="button" class="refresh" id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span id="refreshLabel">Yangilash</span></button>
+      <a class="weekly-link" id="weeklyLink" href="/#leaderboard" hidden>Haftalik test reytingi →</a>
+    </div>
+  </section>
+
+  <nav class="cats" id="cats" aria-label="Reyting turi"></nav>
+  <div class="filters">
+    <div class="periods" id="periods" role="group" aria-label="Davr"></div>
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <span class="sr">O‘quvchini qidirish</span><input id="search" type="search" placeholder="O‘quvchini qidirish" autocomplete="off" maxlength="32"></label>
+  </div>
+  <p class="note" id="note" role="note"></p>
+
+  <div id="board" aria-live="polite" aria-busy="true"></div>
+</main>
+
+<div class="me-bar" id="meBar" hidden><button type="button" id="meJump"></button></div>
+
+<dialog id="profile" aria-labelledby="profileTitle">
+  <div class="sheet">
+    <header class="sheet-head"><div><p class="eyebrow">Shaxsiy profil · faqat sizga ko‘rinadi</p><h2 id="profileTitle">Mening profilim</h2></div>
+      <button type="button" class="ghost icon" id="profileClose" aria-label="Yopish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div id="profileBody" aria-live="polite"></div>
+  </div>
+</dialog>
+</body>
+</html>

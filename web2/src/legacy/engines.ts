@@ -1,12 +1,13 @@
 // Typed facade over the unchanged, tested engines in public/*.js (loaded as classic `defer` scripts by integrated/index.html).
 // Nothing here re-implements sign-in, synchronisation, conflict recovery, drafts or activity tracking: it calls the same
 // factories with the same arguments as the classic page (public/index.html), so storage keys and server calls are identical.
+import { useEffect, useState } from 'react';
 import { coursework, type CourseState } from './coursework';
 
 export interface Question { q: string; options: string[]; answer: number }
 export interface Step { id: string; title?: string; editor?: string; questions?: Question[]; type?: 'lesson' | 'quiz'; no?: number; section?: number; checks?: unknown[]; tests?: unknown[] }
-export interface Topic { id: string; title: string; course?: string; sections: Array<{ title?: string; steps: Step[] }>; steps: Step[]; lessonCount: number; quizCount: number }
-interface Summary { practice: number; lessons: number; passed: number; quizzes: number; marks: number; max: number; percentage: number }
+export interface Topic { id: string; title: string; course?: string; blurb?: string; isNew?: boolean; sections: Array<{ title?: string; steps: Step[] }>; steps: Step[]; lessonCount: number; quizCount: number }
+interface Summary { practice: number; lessons: number; passed: number; quizzes: number; marks: number; max: number; percentage: number; byTopic: Record<string, { done: number; total: number }> }
 interface Account { changed(now?: boolean): void; unsaved(): boolean; flush(): Promise<boolean>; awarded(key: string): boolean; start(): Promise<void> }
 interface ActivityContext { view: string; course: 'html' | 'css' | null; lesson: string | null }
 interface Activity { start(user: string): void; stop(): void; visited(step: string): void; checked(ok: boolean): void; debug(): unknown }
@@ -14,14 +15,14 @@ interface Activity { start(user: string): void; stop(): void; visited(step: stri
 declare global {
   // Function declarations and global lexical bindings created by the classic scripts.
   function createAccount(o: { legacyKey: string; topics: Topic[]; read: () => CourseState; restore: (s: CourseState) => void; activity: Activity }): Account;
-  function createActivityTracker(o: { prefix: string; editor: Element | null; context: () => ActivityContext; request: (body: string, keepalive: boolean) => Promise<Response>; notice: () => void }): Activity;
+  function createActivityTracker(o: { prefix: string; editor: EventTarget | null; context: () => ActivityContext; request: (body: string, keepalive: boolean) => Promise<Response>; notice: () => void }): Activity;
   function summarizeCourses(steps: Map<string, Step>, state: CourseState, clean?: boolean, awards?: Record<string, boolean>): { css: Summary; html: Summary };
   const htmlTopics: Topic[];
   interface Window {
     TOPICS: Topic[];
     workbenchActivityDebug?: () => unknown;
     wbUpdateGuard?: { weeklyOpen(): boolean; unsaved(): boolean; flush(): Promise<boolean>; blockedText(): string };
-    wbV2Debug?: { boots: number; accounts: number; trackers: number; restores: number; renders?: number; edit?: (key: string, code: string) => void; remount?: () => void };
+    wbV2Debug?: { boots: number; accounts: number; trackers: number; restores: number; renders?: number; edit?: (key: string, code: string) => void; remount?: () => void; context?: () => ActivityContext };
   }
 }
 
@@ -59,6 +60,18 @@ function flatten(all: Topic[]) {
 const el = (id: string) => document.getElementById(id)!;
 
 /**
+ * The activity tracker listens for `input` and `keydown` on one editor target, bound once at sign-in. Editors mount and
+ * unmount with the workspace, so the tracker gets this permanent relay instead; the workspace forwards its editor's
+ * events here (see relayEditorEvents). The classic page passes its permanent <textarea> the same way.
+ */
+export const editorEvents = new EventTarget();
+export function relayEditorEvents(node: HTMLElement) {
+  const forward = (e: Event) => editorEvents.dispatchEvent(new Event(e.type));
+  node.addEventListener('input', forward, { passive: true }); node.addEventListener('keydown', forward, { passive: true });
+  return () => { node.removeEventListener('input', forward); node.removeEventListener('keydown', forward); };
+}
+
+/**
  * Starts the engines once per page. React may mount, unmount and remount (StrictMode, navigation, error boundaries):
  * every call returns the same instance, so listeners, timers, Web Locks and the activity tracker exist exactly once.
  */
@@ -78,7 +91,7 @@ export function bootEngines(): Promise<Engines> {
 
     debug.trackers++;
     const activity = createActivityTracker({
-      prefix: STORE_KEY + '.', editor: el('v2EditorHost'), context: () => context,
+      prefix: STORE_KEY + '.', editor: editorEvents, context: () => context,
       request: (body, keepalive) => fetch('/api/workbench', { method: 'POST', credentials: 'same-origin', keepalive, priority: 'low',
         headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(30000) } as RequestInit),
       notice() { let seen = false; try { seen = localStorage.getItem(noticeKey()) === '1'; } catch { /* ignore */ } if (!seen) toggleNotice(true); },
@@ -101,6 +114,7 @@ export function bootEngines(): Promise<Engines> {
       blockedText: () => '',
     };
     engines = { topics, steps, account, activity, setView(v) { context = v; } };
+    debug.context = () => context;
     void account.start();
     return engines;
   });
@@ -108,3 +122,15 @@ export function bootEngines(): Promise<Engines> {
 }
 
 export const getEngines = () => engines;
+/** Classic rule (activityContext, renderTopic): a topic is HTML only when it says so. */
+export const courseOf = (t: Topic): 'html' | 'css' => (t.course === 'html' ? 'html' : 'css');
+
+/** The engines once booted (null for the first render only). */
+export function useEngines() {
+  const [e, setE] = useState<Engines | null>(engines);
+  useEffect(() => { if (e) return; let live = true; void bootEngines().then(x => live && setE(x)); return () => { live = false; }; }, [e]);
+  return e;
+}
+
+/** Teacher completion overlay as summarizeCourses expects it. */
+export const awardsOf = (e: Engines) => Object.fromEntries([...e.steps.keys()].filter(k => e.account.awarded(k)).map(k => [k, true]));

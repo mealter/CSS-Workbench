@@ -1,8 +1,11 @@
 /* Styles for the engine-owned markup in integrated/index.html. Only selectors here: no element in that markup
    is ever rendered by React, so this file is the whole visual layer for sign-in, sync status and recovery notices. */
+@import "tailwindcss" source(none);
 @import "../src/styles.css";
+@source "./";
 /* Tailwind scans from the Vite root (integrated/); the shared components live in src/. */
-@source "../src/components";
+@source "../src/components/Artwork.tsx";
+@source "../src/components/Scene.tsx";
 
 html, body { height: 100%; }
 body { margin: 0; overflow: auto; }
