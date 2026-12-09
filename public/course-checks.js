@@ -13,11 +13,29 @@ const courseLabels = {
 function courseTest([selector, mode, want, detail]) {
   const title = selector + ' — ' + (courseLabels[mode] || (mode==='format' ? want+' yozuvi' : mode)) +
     (mode==='format' ? ' ('+({named:'rang nomi',one:'bitta qiymat',two:'ikkita qiymat',three:'uchta qiymat',four:'to‘rtta qiymat',shorthand:'qisqa yozuv',hex6:'olti xonali HEX',hex3:'uch xonali HEX'}[detail]||detail.toUpperCase())+')' : want&&!detail && want!=='viewport' ? ' '+want : '');
-  return [title, c => {
+  // New modes: 'image' compares the background-image file, 'same' compares a computed value with the value the
+  // browser computes for the wanted declaration on the same element (so equivalent spellings pass).
+  const shown = mode==='image' ? selector+' — background-image: url('+want+')' : mode==='same' ? selector+' — '+want+': '+detail : title;
+  return [shown, c => {
     const nodes=c.qa(selector), root=nodes[0].getRootNode();
     const assert=(ok, reason)=>c.assert(ok, title+'. '+(reason||'Qiymatni va selektorni tekshiring.'));
     const close=(a,b)=>Math.abs(a-b)<0.065;
     const sheet=root.querySelectorAll('style')[1];
+    if(mode==='image'){
+      for(const e of nodes){const v=c.val(e,'background-image'),file=(v.match(/url\(["']?([^"')]*)/)||[])[1]||'';
+        c.assert(file.endsWith('/'+want),shown+'. Hozirgi qiymat: '+v+'.');}
+      return;
+    }
+    if(mode==='same'){
+      for(const e of nodes){
+        const probe=e.cloneNode(false);
+        probe.style.setProperty('position','absolute','important');probe.style.setProperty('visibility','hidden','important');
+        probe.style.setProperty(want,detail,'important');e.after(probe);
+        const zero=v=>v.replace(/(^|[\s,(])-?0(?:px|%|em|rem)?(?=[\s,)]|$)/g,'$10');
+        try{c.assert(c.val(probe,want)!==''&&zero(c.val(e,want))===zero(c.val(probe,want)),shown+'. Hozirgi qiymat: '+c.val(e,want)+'.');}finally{probe.remove();}
+      }
+      return;
+    }
     const sides=['top','right','bottom','left'];
     function matchesFormat(value) {
       const v=value.replace(/\s*!important\s*$/i,'').trim();
