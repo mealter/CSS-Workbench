@@ -121,3 +121,5 @@ label.inline{display:inline-flex;flex-direction:column;gap:.2rem;margin:0;font-s
 #receipt .ok-line{margin:0 0 .3rem;font-weight:700}#receipt:focus{outline:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#resetSubmit .spin{animation-duration:2s}}
+
+.head-actions{display:flex;gap:.6rem;align-items:center}.lb-link{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border-radius:.45rem;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(135deg,#4f46e5,#8b5cf6)}

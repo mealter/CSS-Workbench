@@ -1,4 +1,5 @@
 import {createHash,createHmac,randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
+import {PERIODS} from './leaderboard.mjs';
 import {promisify} from 'node:util';
 import progress from './progress.cjs';
 import {SLOT,validDate} from './activity.mjs';
@@ -198,7 +199,7 @@ export async function teacher(req,b,context){
   if(!process.env.ADMIN_PASSWORD_HASH && !legacyActions.includes(b.action))
     fail(503,'Kabinet uchun foydalanuvchi nomi va parolni sozlang.','teacher_configuration');
   const activity=['teacherActivityLive','teacherActivityStudent','teacherActivityInterval','teacherActivitySettings'];
-  if(process.env.WORKBENCH_RECOVERY_ONLY==='1' && !['teacherSearch','teacherList','teacherDetail',...activity].includes(b.action))fail(503,messages.upgrading,'upgrading');
+  if(process.env.WORKBENCH_RECOVERY_ONLY==='1' && !['teacherSearch','teacherList','teacherDetail','teacherLeaderboard',...activity].includes(b.action))fail(503,messages.upgrading,'upgrading');
   if(b.action==='teacherPassword'){
     if(!process.env.ADMIN_PASSWORD_HASH || !strongTeacherPassword(b.password) || b.password===b.currentPassword)
       fail(400,'Yangi parol kamida 14 belgidan iborat bo‘lsin. Harf hamda raqam yoki boshqa belgi ishlating.');
@@ -209,6 +210,11 @@ export async function teacher(req,b,context){
     return reply({},200,'',teacherCookie);
   }
   if(b.action==='teacherList')return reply(await sheets('teacherList',auth));
+  if(b.action==='teacherLeaderboard'){
+    if(process.env.WORKBENCH_STORAGE!=='postgres')fail(404,messages.activity_unavailable,'activity_unavailable');
+    if(Object.keys(b).sort().join(',')!=='action,period'||!PERIODS.includes(b.period))fail(400,'Davrni tanlang.');
+    return reply(await sheets('teacherLeaderboard',{...auth,period:b.period}));
+  }
   // Activity analytics: read-only, teacher session required (checked above and again in storage).
   if(activity.includes(b.action)){
     if(process.env.WORKBENCH_STORAGE!=='postgres')fail(404,messages.activity_unavailable,'activity_unavailable');

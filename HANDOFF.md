@@ -170,3 +170,25 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
     - Also covers the error, network-failure and expired-session paths.
     - Screenshots: `docs/password-reset-screenshots/`.
   - **Regressions:** units 43/43, `auth-browser`, and `postgres-migration` with the dashboard all PASS.
+- 2026-12-09 — Claude: **shared class leaderboard** `/leaderboard.html` (owner spec; separate release after the password-reset hotfix).
+  - **Files:**
+    - New: `public/leaderboard.{html,css,js}` and `server/leaderboard.mjs`.
+    - Gateway actions `leaderboard`, `leaderboardProfile`, `leaderboardVisibility` (student session) and `teacherLeaderboard` (teacher session), in `netlify/functions/api.mjs`, `server/auth.mjs` and `server/postgres.mjs`.
+    - "🏆 Reyting" links in the student top bar, on the home page and in the dashboard header. CSP header for the page in `netlify.toml`.
+    - No schema change: the opt-out flag is `students.metadata.leaderboardHidden`.
+  - **Rankings:**
+    - Umumiy, HTML and CSS use the curriculum's own completion rules (lifetime; teacher awards counted and shown separately).
+    - Faollik, Kod yozish and Mashqlar (genuine only) are filtered by Bugun, Bu hafta, Bu oy, Bu yil or Jami in Asia/Tashkent.
+    - Izchillik is the current streak.
+    - Ties share a rank.
+    - Each student has a private profile with tiles, a yearly heatmap, a 14-day chart and the opt-out switch.
+  - **Privacy:**
+    - Peers see only the fields listed in `docs/CLASS-LEADERBOARD.md`; the server enforces this.
+    - The teacher sees everyone, with opted-out students marked.
+    - No identifiers, idle or away time, or session data appear in student responses.
+  - **Load:**
+    - One request per period, all categories together.
+    - Server cache of 60 s per warm function; manual refresh at most once a minute; no polling.
+    - The page has no activity tracker, and these calls do not use the 20,000 analytics cap.
+    - About 3k Netlify calls a month for the current class.
+  - **Tests:** new `tests/class-leaderboard.mjs` ALL PASS (52 synthetic students). Screenshots: `docs/leaderboard-screenshots/`. `tests/preview.mjs` now ignores query strings; the selector in `leaderboard-browser` was updated for the new home-page link.

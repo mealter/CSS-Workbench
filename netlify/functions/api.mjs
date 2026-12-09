@@ -3,6 +3,7 @@ import progress from '../../server/progress.cjs';
 import weekly from '../../server/weekly.cjs';
 import {equal,key,mac,session,reply,sheets,teacher,identify,changePassword,logRef} from '../../server/auth.mjs';
 import {validateReport} from '../../server/activity.mjs';
+import {PERIODS} from '../../server/leaderboard.mjs';
 const {validate,fail}=progress;
 export default async function handler(req,context) {
   let action,account;
@@ -43,6 +44,14 @@ export default async function handler(req,context) {
       // A student may only report for the identity of their own signed session.
       if(b.expectedUser!==user)fail(401,'Hisob o‘zgardi. Qayta tizimga kiring.');
       return reply(await sheets('activityReport',{user,fingerprint:tag,report:validateReport(b)}));
+    }
+    // Shared leaderboard: the signed session decides who is asking; the request carries no identity.
+    if(['leaderboard','leaderboardProfile','leaderboardVisibility'].includes(action)){
+      if(process.env.WORKBENCH_STORAGE!=='postgres')return reply({message:'Reyting hozircha mavjud emas.'},404);
+      const keys=Object.keys(b).sort().join(',');
+      if(action==='leaderboard'?keys!=='action,period'||!PERIODS.includes(b.period):
+        action==='leaderboardVisibility'?keys!=='action,hidden'||typeof b.hidden!=='boolean':keys!=='action')return reply({},400);
+      return reply(await sheets(action,{user,fingerprint:tag,period:b.period,hidden:b.hidden}));
     }
     if(action==='changePassword')return await changePassword(b,user,tag,context);
     if(action==='getSession')return reply({user,...await sheets(b.withProgress?'sessionRead':'sessionInfo',{user,fingerprint:tag})});

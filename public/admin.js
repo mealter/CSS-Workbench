@@ -17,7 +17,7 @@ function clearRecovery(){
 }
 function endSession(){
   clearTimeout(expiryTimer);sessionVersion++;
-  byId('dashboard').hidden=byId('signOut').hidden=true;byId('teacherLogin').hidden=false;
+  byId('dashboard').hidden=byId('signOut').hidden=byId('lbLink').hidden=true;byId('teacherLogin').hidden=false;
   byId('teacherLogin').reset();byId('changeAdmin').reset();byId('query').value='';
   accounts=[];active='';detail=null;
   for(const id of ['cards','topics','quizzes','weekly','history','events','profile','student','stats','percentages','bulk'])byId(id).replaceChildren();
@@ -25,7 +25,7 @@ function endSession(){
   if(window.ActivityUI)ActivityUI.reset();
 }
 function startSession(until){
-  byId('dashboard').hidden=byId('signOut').hidden=false;byId('teacherLogin').hidden=true;
+  byId('dashboard').hidden=byId('signOut').hidden=byId('lbLink').hidden=false;byId('teacherLogin').hidden=true;
   byId('teacherLogin').reset();clearTimeout(expiryTimer);
   expiryTimer=setTimeout(()=>{endSession();byId('notice').textContent='Seans tugadi. Qayta kiring.';},Math.max(0,until-Date.now()));
   byId('query').focus();

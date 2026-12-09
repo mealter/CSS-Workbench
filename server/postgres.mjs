@@ -3,6 +3,7 @@ import {createHmac,timingSafeEqual} from 'node:crypto';
 import {isDeepStrictEqual as same} from 'node:util';
 import curriculum from './progress.cjs';
 import {activityReport,teacherActivity,budget,countCall} from './activity.mjs';
+import {leaderboard,profile,clearLeaderboardCache} from './leaderboard.mjs';
 
 let pool;
 export function connectionOptions(uri){
@@ -49,7 +50,7 @@ export async function postgresOperation(op,b,secret){
     if(e.storageError)return {protocol:2,...e.storageError};
     if(e.code==='23505')return {protocol:2,error:409,reason:'record_changed'};
     // Activity analytics before db/002-activity.sql is applied: the feature is simply unavailable.
-    if(e.code==='42P01'&&/ctivity/.test(op))return {protocol:2,error:404,reason:'activity_unavailable'};
+    if(e.code==='42P01'&&/ctivity|eaderboard/.test(op))return {protocol:2,error:404,reason:'activity_unavailable'};
     throw Error('Database unavailable');
   }finally{c.release();}
 }
@@ -102,6 +103,20 @@ async function operation(c,op,b,secret,marker,deferred){
     if(answer.error)reject(answer.error,answer.reason);
     return answer;
   }
+  // Shared leaderboard and the student's own profile: read-only apart from the visibility choice, short timeouts,
+  // no lock on progress rows, and no analytics budget use (it records nothing).
+  if(['leaderboard','leaderboardProfile','leaderboardVisibility'].includes(op)){
+    await rows("SET LOCAL lock_timeout = '2s'");await rows("SET LOCAL statement_timeout = '5s'");
+    const s=await one('SELECT id,verifier,metadata FROM students WHERE id=$1',b.user),cred=s&&unpack(s.verifier);
+    if(!cred||!equal(mac(secret,cred.hash+(s.metadata.nonce?':'+s.metadata.nonce:'')),b.fingerprint))reject(401,'student_session');
+    if(cred.until)reject(403,'change_required');
+    if(op==='leaderboardVisibility'){
+      await rows('UPDATE students SET metadata=metadata||$2::jsonb WHERE id=$1',s.id,json({leaderboardHidden:b.hidden}));
+      clearLeaderboardCache();return {hidden:b.hidden};
+    }
+    if(op==='leaderboardProfile')return profile({rows},s.id,+now);
+    return leaderboard({rows},{period:b.period,viewer:s.id},+now);
+  }
   let teacher;
   if(op.startsWith('teacher')){
     teacher=await one('SELECT * FROM teacher WHERE singleton FOR UPDATE');
@@ -125,6 +140,7 @@ async function operation(c,op,b,secret,marker,deferred){
     }
     if(op==='teacherEvents')return {events:await rows('SELECT at,reason,ref FROM diagnostics ORDER BY seq DESC LIMIT 40')};
     if(op.startsWith('teacherActivity')){await analytics();return teacherActivity({rows},op,b,+now);}
+    if(op==='teacherLeaderboard'){await rows("SET LOCAL statement_timeout = '5s'");return leaderboard({rows},{period:b.period,teacher:true},+now);}
     if(op==='teacherSearch'||op==='teacherList'){
       const data=await rows('SELECT s.id,s.login,s.metadata,s.verifier,p.summary,p.updated FROM students s JOIN progress p ON p.student=s.id ORDER BY s.id');
       if(op==='teacherSearch'){

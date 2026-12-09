@@ -13,7 +13,7 @@ try{
   await page.route('https://fonts.**',r=>r.abort());await page.goto(preview.origin);
   await page.click('#switchAuth');await page.fill('#username','leaderstudent');await page.fill('#password','school-pass');await page.fill('#confirmation','school-pass');await page.click('#submitAuth');
   await page.waitForSelector('#weeklyHome');assert.equal(await page.locator('#weeklyHome a[href="#leaderboard"]').count(),1);
-  await page.locator('.leader-home a').click();await page.getByText('Hozircha test topshirgan o‘quvchilar yo‘q.').waitFor();
+  await page.locator('.leader-home a[href="#leaderboard"]').click();await page.getByText('Hozircha test topshirgan o‘quvchilar yo‘q.').waitFor();
   const tab=preview.f.ctx.SpreadsheetApp.openById('fixture').insertSheet('WeeklyTests');
   tab.appendRow(['Username','TestID','TestName','Score','MaximumScore','Percentage','CorrectAnswers','IncorrectAnswers','UnansweredQuestions','SubmittedAt','AttemptNumber','AttemptID','AnswerHash','Topics']);
   const row=(user,score,attempt)=>[user,'week-1','1-hafta testi',score,30,score/30,score,30-score,0,new Date(),attempt,'x','x','{}'];
