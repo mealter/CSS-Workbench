@@ -57,7 +57,7 @@ try{
   const saved=()=>pupil.waitForFunction(()=>document.querySelector('#sync').textContent==='Barcha o‘zgarishlar saqlandi',null,{timeout:20000});
   await pupil.fill('#ta','h1 { color: blue; } /* before teacher */');await saved();
   assert.match((await stored()).original.code[key],/before teacher/);
-  await teacher.goto(origin+'/admin.html');await teacher.fill('#teacherName','teacher');await teacher.fill('#teacherPass',teacherPassword);
+  await teacher.goto(origin+(process.env.WB_ADMIN_PATH||'/admin.html'));await teacher.fill('#teacherName','teacher');await teacher.fill('#teacherPass',teacherPassword);
   await teacher.click('#teacherLogin button');await teacher.waitForSelector('#cards button');
   await teacher.evaluate(u=>location.hash='oquvchi/'+u,user);await teacher.waitForSelector('#bulk button');
   const press=async name=>{await teacher.getByRole('button',{name,exact:true}).first().click();await teacher.waitForFunction(()=>!document.body.inert,null,{timeout:20000});return teacher.locator('#notice').textContent();};

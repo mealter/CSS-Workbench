@@ -72,7 +72,7 @@ export async function rehearseDashboard(hosted=false){
       assert.equal((await read(page)).state.code[key],value);
     }
     await save(student,draft);
-    await teacher.goto(origin+'/admin.html');await teacher.fill('#teacherName',teacherName);await teacher.fill('#teacherPass',teacherPassword);
+    await teacher.goto(origin+(process.env.WB_ADMIN_PATH||'/admin.html'));await teacher.fill('#teacherName',teacherName);await teacher.fill('#teacherPass',teacherPassword);
     await teacher.click('#teacherLogin button');await teacher.fill('#query',id);
     const card=teacher.locator('#cards button').filter({hasText:id});
     assert.equal(await card.locator('strong').innerText(),id);assert.equal(await card.locator('progress').count(),2);

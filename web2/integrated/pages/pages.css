@@ -17,3 +17,16 @@ html:root:root:root {
 html body { background:radial-gradient(ellipse at 20% -10%,#2a2a37 0,transparent 55%),radial-gradient(ellipse at 90% 0,#252531 0,transparent 45%),#16161d; color:#dcd7ba; }
 /* One appearance in /v2/: the classic light/dark switch has nothing to switch. */
 #theme { display:none !important; }
+
+/* Teacher dashboard (admin.css). Surfaces, text and lines follow Serenity; every chart colour (series --s*, heatmap
+   --h1..4, status --ok/--warn/--away/--off) keeps the classic dark-mode value, so no chart changes meaning.
+   Contrast on the card: text 11.3:1, muted 6.6:1, button text on --accent 6.2:1, selected tab 5.9:1. */
+html:root:root:root:has(#teacherLogin) {
+  --page:#16161d; --card:#1f1f28; --text:#dcd7ba; --line:#75736a; --accent:#3a5fa8;
+  --muted:#a9a596; --soft:#2a2a37; --s0:#3a3a48; --h0:#2a2a37;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --off:#7d8796; --h1:#1757ac; --h2:#2370cd; --h3:#519ced; --h4:#b6d5f8;
+  --ok:#0aac23; --warn:#fbb315; --away:#f18a59;
+}
+html:root:has(#teacherLogin) body { background:#16161d; }
+:root:has(#teacherLogin) .tabs [role=tab][aria-selected=true] { color:#7e9cd8; border-bottom-color:#7e9cd8; }
+:root:has(#teacherLogin) input, :root:has(#teacherLogin) select, :root:has(#teacherLogin) textarea { background:#2a2a37; color:#dcd7ba; }

@@ -306,7 +306,7 @@ try{
   await tctx.clock.install({time:Date.now()});
   const teacher=await tctx.newPage();teacher.on('pageerror',e=>{errors++;console.error('pageerror',e.message);});
   const polls=[];teacher.on('request',r=>{if(r.url()===api&&r.postDataJSON()?.action==='teacherActivityLive')polls.push(Date.now());});
-  await teacher.goto(origin+'/admin.html');await teacher.fill('#teacherName','teacher');await teacher.fill('#teacherPass',teacherPassword);
+  await teacher.goto(origin+(process.env.WB_ADMIN_PATH||'/admin.html'));await teacher.fill('#teacherName','teacher');await teacher.fill('#teacherPass',teacherPassword);
   await tracked(teacher);const t0=Date.now();await teacher.click('#teacherLogin button');
   await teacher.waitForSelector('#actCards .act-card');const renderMs=Date.now()-t0;
   const cards=await teacher.locator('#actCards .act-card').count();assert.ok(cards>=50,'cards '+cards);

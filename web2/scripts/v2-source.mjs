@@ -28,7 +28,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
 // Classic pages reused in /v2/ with their scripts unchanged (leaderboard, teacher dashboard). Generated from the
 // classic page on every build: same markup and scripts, absolute engine URLs, plus the Serenity skin and link shim.
 // Their content stamps are written afterwards by ops/stamp-assets.mjs, like every other page.
-export const REUSED=['leaderboard.html'];
+export const REUSED=['leaderboard.html','admin.html'];
 const unstamp=s=>s.replace(/(\b(?:src|href)=")\/?([a-z0-9-]+\.(?:js|css))(?:\?v=[0-9a-f]+)?"/g,'$1/$2"').replace(/<meta name="wb-version" content="[0-9a-f]*">/,'<meta name="wb-version" content="">');
 /** The classic page, normalised: no stamps, absolute engine URLs, LF line endings. */
 export const classicSource=page=>unstamp(lf(fs.readFileSync(path.join(web2,'..','public',page),'utf8')));

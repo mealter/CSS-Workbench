@@ -142,7 +142,7 @@ try{
         const p=await ctx.newPage();p.on('dialog',d=>d.accept());p.on('pageerror',e=>{failures++;console.error('pageerror',e.message);});return p;
       };
       const teacher=await page(),pupil=await page();
-      await teacher.goto(origin+'/admin.html');await teacher.fill('#teacherName','teacher');await teacher.fill('#teacherPass',teacherPassword);
+      await teacher.goto(origin+(process.env.WB_ADMIN_PATH||'/admin.html'));await teacher.fill('#teacherName','teacher');await teacher.fill('#teacherPass',teacherPassword);
       await teacher.click('#teacherLogin button');await teacher.waitForSelector('#cards button');
       await teacher.evaluate(u=>location.hash='oquvchi/'+u,user);await teacher.waitForSelector('#bulk button');
       const mutate=async target=>{
