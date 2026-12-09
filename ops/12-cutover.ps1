@@ -96,7 +96,7 @@ function Build-Production($label){
   $remote = ((git -C $root ls-remote origin refs/heads/master) -split '\s+')[0]
   if($remote -ne $commit){ throw "origin/master ($remote) is not the cutover commit $commit; push it to master first (publishing is locked)" }
   # Pages must reference the current content-stamped assets and version.json (open pages compare it to detect updates).
-  & node (Join-Path $root 'ops/stamp-assets.mjs') --check; if($LASTEXITCODE){ throw 'REFUSED: stale asset stamps; run node ops/stamp-assets.mjs, commit and push' }
+  & node (Join-Path $root 'ops/stamp-assets.mjs') --check | Out-Host; if($LASTEXITCODE){ throw 'REFUSED: stale asset stamps; run node ops/stamp-assets.mjs, commit and push' }
   $before = (Invoke-RestMethod "$base/sites/$($pin.id)" -Headers $head).published_deploy
   if(-not $before.locked){ throw 'REFUSED: production publishing is not locked' }
   $build = Invoke-RestMethod "$base/sites/$($pin.id)/builds" -Headers $head -Method Post
