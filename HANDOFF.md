@@ -153,7 +153,8 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
     - Backup `production-20261209-000903.dump.dpapi` (restore row-identical).
     - 002 rehearsed on the restored copy, then applied to production in 0.45 s with a 3 s lock timeout: version 2, enabled, cap 20 000, runtime-only grants.
     - Commit `ff5353d` released as deploy `6b18cd40b55d17beb8c18767` (locked; previous `6b1729943b506f510722a7eb`).
-    - Owner canary pending, so not confirmed. `activity-browser` ALL PASS (12) on the released code.
+    - `activity-browser` ALL PASS (12) on the released code.
+    - **Confirmed** together with the password-reset hotfix (see below): owner canary PASS, 13 checks, against deploy `6b18d13714ec8394831a01cf` (commit `141783c`) at 2026-12-09T03:58Z. `-Stage confirm` was recorded. Rollback target: `6b18cd40b55d17beb8c18767` (analytics without the fix), or `6b1729943b506f510722a7eb` (before analytics).
 - 2026-12-09 — Claude: **teacher password-reset hotfix** (owner report: "nothing visibly happens").
   - **Cause:** every dashboard error went to `#notice` at the top of the page, far above the reset form at the bottom. The page also went inert with no indicator. A short password (server rule 8–128) was rejected by the server with a message the teacher never saw. The server and both reset modes were correct.
   - **Fix** (`public/admin.html`, `admin.js`, `admin.css`):

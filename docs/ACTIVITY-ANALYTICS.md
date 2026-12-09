@@ -170,7 +170,7 @@ The binding limit is **Netlify function calls: 125,000 per month for the whole s
 
 ## Deployment (owner approval required)
 
-Nothing below has been run. Follow the established release procedure. **Never publish Netlify CLI drafts to production.**
+**Deployed 2026-12-09:** backup `production-20261209-000903`, 002 applied (cap 20,000), released in `ff5353d`, and confirmed with the password-reset hotfix as deploy `6b18d13714ec8394831a01cf` (owner canary, 13 checks). The steps are kept below for reference. Follow the established release procedure. **Never publish Netlify CLI drafts to production.**
 
 1. **Commit and review.** Commit the activity files on `supabase-migration`, review the diff, then fast-forward `master` and push. Publishing is locked, so this only builds.
 2. **Back up production.** Start a disposable local PG 17 cluster, then run:
