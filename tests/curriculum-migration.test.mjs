@@ -38,7 +38,7 @@ test('migrate legacy scores twice while preserving identity, drafts, quiz answer
   assert.equal(row[allHeaders.indexOf('HTML Total Lessons')],66);
   assert.equal(row[allHeaders.indexOf('HTML Total Quizzes')],11);
   assert.equal(row[allHeaders.indexOf('HTML Completion (%)')],0);
-  assert.equal(row[2],149);assert.equal(row[8],34);assert.equal(row[3],39/183);
+  assert.equal(row[2],104);assert.equal(row[8],25);assert.equal(row[3],39/129);
   assert.equal(row[5],JSON.stringify(state));assert.equal(row[6],timestamp);assert.equal(row[10],15);assert.equal(tabs.Users.rows[1][1],hash);
   const login=await f.api({action:'login',username:'oldstudent',password:'old-password'});assert.equal(login.status,200);
   const cookie=login.headers.get('set-cookie').split(';')[0];assert.deepEqual((await login.json()).state,state);

@@ -9,15 +9,15 @@ const isQuiz=k=>!!progress.steps.get(k).questions;
 const summarize=overrides=>progress.validate(progress.applyOverrides(progress.empty(),overrides),overrides);
 const all=(list,value)=>Object.fromEntries(list.map(k=>[k,value]));
 
-test('teacher completion: practical-only overlay stops at 85.7% HTML / 81.4% CSS; quiz awards reach exactly 100%',()=>{
+test('teacher completion: practical-only overlay stops at 85.7% HTML / 80.6% CSS; quiz awards reach exactly 100%',()=>{
   const practical=keys.filter(k=>!isQuiz(k)),quizzes=keys.filter(isQuiz);
   // The reported bug: completing every practical step leaves every topic quiz uncounted.
   const before=summarize(all(practical,true));
-  assert.equal(before.lessons,149);assert.equal(before.quizzes,34);assert.equal(before.html.lessons,66);assert.equal(before.html.quizzes,11);
-  assert.equal(Number((before.percentage*100).toFixed(1)),81.4);assert.equal(Number((before.html.percentage*100).toFixed(1)),85.7);
+  assert.equal(before.lessons,104);assert.equal(before.quizzes,25);assert.equal(before.html.lessons,66);assert.equal(before.html.quizzes,11);
+  assert.equal(Number((before.percentage*100).toFixed(1)),80.6);assert.equal(Number((before.html.percentage*100).toFixed(1)),85.7);
   const full=summarize({...all(practical,true),...all(quizzes,true)});
   assert.equal(full.percentage,1);assert.equal(full.html.percentage,1);
-  assert.equal(full.passed,34);assert.equal(full.html.passed,11);
+  assert.equal(full.passed,25);assert.equal(full.html.passed,11);
   // Awards are not answers: no marks are invented.
   assert.equal(full.marks+full.html.marks,0);
   const html=summarize(all(keys.filter(k=>k.startsWith('html-')),true));

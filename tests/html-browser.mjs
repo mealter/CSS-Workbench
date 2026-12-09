@@ -81,7 +81,7 @@ try{
   const cssRefs=JSON.parse(await fs.readFile('tests/reference-solutions.json','utf8'));
   await page.fill('#ta',cssRefs['borders/border-style']);await page.press('#ta','Control+Enter');
   await page.waitForFunction(()=>document.querySelector('#sync').textContent==='Barcha o‘zgarishlar saqlandi');
-  assert.match(await page.textContent('#percent'),/CSS: 0\.5% · HTML: 100%/);
+  assert.match(await page.textContent('#percent'),/CSS: 0\.8% · HTML: 100%/);
   await page.evaluate(()=>location.hash='html-intro-1');await page.waitForFunction(()=>document.querySelector('.lesson-title')?.textContent==='Birinchi salom');
   await page.click('#tabGoal');await page.waitForFunction(()=>document.querySelector('#hostGoal img')?.naturalWidth>0);
   await page.click('#tabYou');
