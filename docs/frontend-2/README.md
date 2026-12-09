@@ -1,41 +1,27 @@
-# Web Workbench 2.0 — frontend prototype
+# Web Workbench 2.0 — frontend prototype (final design direction)
 
-An isolated, interactive React prototype of the new interface. It runs entirely in the browser with fictional
-data. It does not call production services, read student data, change the database or deploy anything.
-The live platform (`public/`, `netlify/`, `server/`) is untouched.
+An isolated, interactive React prototype of the new interface. It runs entirely in the browser with fictional data. It does not call production services, read student data, change the database or deploy anything. The live platform (`public/`, `netlify/`, `server/`) is untouched.
 
 - Branch: `frontend-modernization` (local only, not pushed, so it cannot trigger a Netlify build).
-- Code: [`web2/`](../../web2) · Screenshots: [`screenshots/`](screenshots) · Artwork: [ARTWORK-BRIEF.md](ARTWORK-BRIEF.md)
+- Code: [`web2/`](../../web2) · Screenshots: [`screenshots/`](screenshots)
+- Next step: [INTEGRATION-PLAN.md](INTEGRATION-PLAN.md) · Adding artwork: [ARTWORK-BRIEF.md](ARTWORK-BRIEF.md)
 
-## Design iteration 2 (current)
+## Final direction
 
-What changed after the first review:
+- **Identity.** The original Japanese Serenity look stays: Kanagawa palette, translucent Hyprland-style windows, the floating Waybar bar, the Hyprlock sign-in and the current landscape. It is the default appearance.
+- **Homepage.** One calm layout with only:
+  - a greeting, with today's active time, coding time and streak in a single line;
+  - the continue-learning window;
+  - the HTML and CSS course cards;
+  - the weekly-test reminder, shown only while a test is open.
 
-- **Homepage rebuilt.** There are three compositions of the same six pieces. Switch between them with the *Prototip · bosh sahifa* control (bottom right) or the address.
-  - **a · Ufq** (horizon): the greeting sits over open artwork, then one calm row of work.
-  - **b · Kakemono** (hanging scroll): one reading column on the left, artwork on the right.
-  - **c · Ma** (negative space): a single centred column with artwork all around.
-- **Each homepage shows only six pieces:** greeting, resume learning, two course cards, today's three numbers, the weekly-test reminder, and the latest unlock (only while it is new).
-- **Detailed widgets moved:**
-  - the fetch panel, weekly chart, ranking preview, achievement list and test history are on a new **Statistika** page (`#/stats`, top-bar workspace 五);
-  - the full ranking stays in Reyting, and all achievements in Rice Studio.
-- **Typography:**
-  - **Inter** replaces IBM Plex Sans for interface text; monospace is kept for code and terminal-style details.
-  - Every ad-hoc size became a semantic token. The smallest interface text is now 13 px, where it used to be about 9–11 px.
-  - Buttons are 44 px tall (52 px for primary actions, 36 px compact), and the navigation is 15 px with 32 px targets.
-- **Teacher dashboard:**
-  - same roster plus contextual profile structure;
-  - larger text throughout: 16 px names and table text, 22 px student name in the profile, 30 px page heading;
-  - 59 px rows, with the roster and profile each scrolling inside their own panel;
-  - visible page actions;
-  - the sidebar collapses to an icon rail below 1536 px, so the table keeps its width at 1366×768.
-- **Artwork:** not solved yet. The procedural scenes remain as clearly temporary placeholders.
-  - Painted files dropped into `web2/src/assets/art/` replace them automatically, everywhere they appear.
-  - [ARTWORK-BRIEF.md](ARTWORK-BRIEF.md) lists exactly what is needed and the licensing routes that cost nothing.
+  Charts, ranking, the fetch panel, achievements and appearance previews live on Statistika, Reyting and Rice Studio. The three experimental layouts from iteration 2 are gone.
+- **Readability.** The iteration-2 typography stays: Inter, 16 px body text, 18 px instructions, 16 px editor, 44 px buttons, and nothing smaller than 13 px. The teacher dashboard keeps its larger rows and contextual student profile.
+- **Skins.** The appearance architecture and the painted-artwork slot (`web2/src/assets/art/`) are ready for your image folder. Achievement unlocks remain a client-side mock, with no backend.
 
 ## Run it
 
-Prerequisites: Node.js 20, plus the dependencies installed once with `npm install` in `web2/`.
+Prerequisites: Node.js 20.
 
 ```powershell
 cd web2
@@ -43,26 +29,27 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5174/>. The production-like build is `npm run build`, then `npx vite preview --port 4174`.
+Open <http://localhost:5174/>. For the production-like build, run `npm run build` and then `npx vite preview --port 4174` (<http://localhost:4174/>).
 
 | Address | Screen |
 |---|---|
-| `#/login` | Sign-in (any login opens the student desktop; the login `ustoz` opens the teacher dashboard) |
-| `#/desktop/a` · `#/desktop/b` · `#/desktop/c` | Student homepage: Ufq · Kakemono · Ma |
-| `#/stats` | Statistika (detailed numbers moved off the homepage) |
+| `#/login` | Sign-in. Any login opens the student homepage; the login `ustoz` opens the teacher dashboard. |
+| `#/desktop` | Student homepage |
 | `#/workspace/text-shadow/glow` | Coding workspace (sample exercise with live checks) |
 | `#/explorer/css` | Course explorer |
 | `#/quiz/borders/quiz-basics` · `#/quiz/weekly` | Topic quiz · weekly test |
+| `#/stats` | Statistika |
 | `#/leaderboard` | Class leaderboard |
 | `#/studio` · `#/studio/achievements` | Rice Studio · achievements |
 | `#/teacher` | Teacher dashboard |
 
 Things to try:
-- **Workspace:** type `.neon { text-shadow: 0 0 8px #facc15; }` into the editor. The check turns green, a toast confirms, and the status line goes Saqlanmagan → Saqlanmoqda → Saqlandi. `Ctrl+Enter` runs the checks. Also try dragging the splitters, the maximize buttons, Diqqat rejimi (focus mode) and Qaytarish (reset).
-- **Sync states:** click the sync badge in the top bar. *Prototip: holatni ko‘rish* shows all six states.
-- **Rice Studio:** pick a locked theme (Ronin, for example) and press *Butun ekranda sinash* to try it across the whole app. A locked theme can be previewed but not equipped. On the Yutuqlar tab, *Prototip: bildirishnoma* shows the unlock notification.
-- **Quiz:** keys `1`–`4` select an answer, `Enter` checks it and `←`/`→` move between questions. In the weekly test, *Yakunlash* asks for confirmation and counts unanswered questions.
-- **Teacher dashboard:** sort and search the roster, then pick a student. *Parolni tiklash*, *Bajarilgan deb belgilash* and *Ota-onaga hisobot* (downloads a sample HTML report) all show a busy state on the pressed button only.
+- **Workspace:** type `.neon { text-shadow: 0 0 8px #facc15; }` into the editor. The check turns green, and the status line goes Saqlanmagan → Saqlanmoqda → Saqlandi. `Ctrl+Enter` runs the checks. The splitters, maximize, Diqqat rejimi (focus mode) and Qaytarish (reset) all work.
+- **Sync badge** (top bar): *Prototip: holatni ko‘rish* shows all six sync states.
+- **Rice Studio:** preview a locked theme with *Butun ekranda sinash*. It can be previewed but not equipped.
+- **Quiz:** `1`–`4` answer, `Enter` checks, `←`/`→` move between questions.
+- **Teacher dashboard:** sort and search the roster, then pick a student. *Parolni tiklash* and *Ota-onaga hisobot* show a busy state on the pressed button only.
+- **Sozlamalar** (avatar menu → settings): text size up to 125 %, reduced motion, solid panels.
 
 ## Screenshots
 
@@ -70,21 +57,15 @@ All are at browser zoom 100 %.
 
 | | |
 |---|---|
-| ![](screenshots/01-home-a-ufq.jpg) a · Ufq, 1920×1080 | ![](screenshots/04-home-a-ufq-laptop.jpg) a · Ufq, 1366×768 |
-| ![](screenshots/02-home-b-kakemono.jpg) b · Kakemono, 1920×1080 | ![](screenshots/05-home-b-kakemono-laptop.jpg) b · Kakemono, 1366×768 |
-| ![](screenshots/03-home-c-ma.jpg) c · Ma, 1920×1080 | ![](screenshots/06-home-c-ma-laptop.jpg) c · Ma, 1366×768 |
-| ![](screenshots/07-teacher.jpg) Teacher dashboard, 1920×1080 | ![](screenshots/08-teacher-laptop.jpg) Teacher dashboard, 1366×768 |
-| ![](screenshots/09-stats.jpg) Statistika | ![](screenshots/10-workspace.jpg) Coding workspace |
-| ![](screenshots/21-home-a-text-125.jpg) Text size "Juda katta" (125 %) | ![](screenshots/22-teacher-text-125-laptop.jpg) Teacher at 125 % text, 1366×768 |
+| ![](screenshots/01-home.jpg) Homepage, 1920×1080 | ![](screenshots/02-home-laptop.jpg) Homepage, 1366×768 |
+| ![](screenshots/04-workspace.jpg) Coding workspace | ![](screenshots/05-workspace-laptop.jpg) Workspace, 1366×768 |
+| ![](screenshots/06-explorer.jpg) Course explorer | ![](screenshots/07-quiz.jpg) Topic quiz |
+| ![](screenshots/08-weekly-test.jpg) Weekly test | ![](screenshots/09-leaderboard.jpg) Leaderboard |
+| ![](screenshots/10-stats.jpg) Statistika | ![](screenshots/11-studio.jpg) Rice Studio |
+| ![](screenshots/13-teacher.jpg) Teacher dashboard | ![](screenshots/14-teacher-laptop.jpg) Teacher, 1366×768 |
+| ![](screenshots/15-login.jpg) Sign-in | ![](screenshots/17-home-text-125-laptop.jpg) Homepage at 125 % text, 1366×768 |
 
-Also in `screenshots/`:
-- workspace at 1366 (11);
-- explorer (12), leaderboard (13), Rice Studio (14), achievements (15), weekly test (16), sign-in (17);
-- Kakemono on a phone (18);
-- Kakemono with solid panels (19);
-- Ufq in the Sakura theme (20).
-
-The prototype-only variant switcher is hidden in the captures. Regenerate them with `npm run shots`; it needs `playwright-core` on `NODE_PATH` and `CHROME_PATH` pointing at Chrome.
+Also in `screenshots/`: the homepage on a phone (03), achievements (12), and the homepage with solid panels (16). Regenerate them with `npm run shots`; it needs `playwright-core` on `NODE_PATH` and `CHROME_PATH` pointing at Chrome.
 
 ## Design system: “Japanese Serenity”
 
@@ -123,7 +104,7 @@ The Japanese font is cut to the 53 characters actually used. That is 42 KB inste
 - Windows open with a short scale-and-fade, staggered by position.
 - Reading and coding windows (`data-calm`) are almost opaque and drop the blur.
 
-**Wallpapers.** These are generated SVG landscapes, not image files. One drawing routine produces:
+**Wallpapers.** The current landscape is a generated SVG scene. It stays the default for now, and your artwork will plug into the image slot for new skins. One drawing routine produces:
 - seeded mountain ridgelines with mist bands between them;
 - a shaded Fuji with a snow cap;
 - moon reflections on the lake, tapered ukiyo-e clouds, a pagoda, a torii with its reflection, pine silhouettes and lanterns;
@@ -182,12 +163,12 @@ Measured on this machine with Chrome against the production build (`vite preview
 
 | Interaction | ×1 CPU | ×4 CPU |
 |---|---|---|
-| Desktop → workspace, editor ready (first version) | 549 ms | 878 ms |
+| Homepage → workspace, editor ready (first version) | 549 ms | 878 ms |
 | … after the fixes below | **78 ms** | **391 ms** |
 | Leaderboard category switch, click → second frame (first version) | ~20 ms | up to 293 ms |
 | … after the fixes below | **8–16 ms** | **25–73 ms** |
-| Slowest keystroke in the editor, input → next paint (Event Timing API) | 24 ms (iteration 2) | — |
-| Long tasks during the full smoke run | max 98 ms, none over 200 ms (iteration 2) | — |
+| Slowest keystroke in the editor, input → next paint (Event Timing API) | 24–32 ms | — |
+| Long tasks during the full smoke run | max 80–98 ms, none over 200 ms | — |
 
 Fixes made after measuring:
 - **Lazy screens.** A `lazy()` screen always suspends on its first render, and React then holds the fallback for about 300 ms, even if the chunk is already cached. Now every chunk is prefetched while the browser is idle, starting with the editor. Once it arrives, the real component replaces the lazy one, so later navigation never suspends.
@@ -212,29 +193,12 @@ Bundle sizes (gzip):
 
 `npm run build` then `node scripts/smoke.mjs` runs 17 interaction checks. They cover sign-in, solving an exercise live, sync states, focus mode, quiz keyboard flow, leaderboard pagination, Studio's lock and preview rules, and the teacher busy state. The current result is 17/17 PASS with no console errors.
 
-## Proposed integration architecture (for later approval)
+## Integration
 
-**1. Same backend, new client.** The React app talks to the existing `netlify/functions/api.mjs` actions without changing them. No migrations and no new endpoints are needed for screens that already exist.
-
-**2. Reuse the engines; do not rewrite them.**
-- **Sync and conflict recovery.** The coursework sync and conflict-recovery logic in `public/account.js` (drafts, `inflight`, recovery copies, `flush()`) gets wrapped as an ES module with the same behaviour. A small Zustand store subscribes to its status events. The existing regression suites must pass unchanged against it: cross-device sync, recovery safety, and teacher-during-class.
-- **Validation** (`course-checks.js`, `html-engine.js`) keeps running inside the preview frame. The prototype's computed-style checker is a stand-in for the demo only.
-- **Curriculum** stays in `public/*.js`. The build imports it the way `scripts/extract-curriculum.mjs` already does, so step IDs and progress keys never change.
-- **The activity tracker** (`activity.js`) is reused as is, so the privacy rules in §11 stay intact.
-
-**3. Incremental rollout.** Build the new client to a separate path (for example `/v2/`) next to the current pages. Migrate screens from lowest to highest risk:
-1. leaderboard (read-only);
-2. course explorer;
-3. desktop;
-4. quiz and weekly test;
-5. workspace (highest risk; full PostgreSQL regression run);
-6. teacher dashboard.
-
-Old and new clients can run side by side. Rollback stays exactly as today. Adding the `web2` build to Netlify changes the build configuration, so it needs your approval and a normal release.
-
-**4. Later decisions.**
-- **Achievements and per-account appearance** need stored data: unlocks, equipped items and streak history. That means a new, versioned, additive migration, which needs your approval when we get there.
-- **Until then,** appearance stays in the browser's `localStorage`, as in this prototype. It uses its own key and never touches coursework drafts.
+See [INTEGRATION-PLAN.md](INTEGRATION-PLAN.md). In short:
+- the same backend and the same tested engines, loaded unchanged;
+- the new client served from `/v2/` next to the current pages;
+- screens migrated phase by phase, each with the full existing test suite, staging and your approval.
 
 ## Limitations of this prototype
 
@@ -245,9 +209,10 @@ Old and new clients can run side by side. Rollback stays exactly as today. Addin
   - The HTML samples show their check labels as "integratsiyada" (to be checked after integration).
   - The other 199 practice steps open with a placeholder, although the course tree, explorer and progress show all 260 real steps.
 - **Sync.** All sync states are simulated. Conflict recovery is only represented by its status and wording.
-- **Art.** The wallpapers are still procedural placeholders, not the painted art you asked for. The image slot is built and tested, but the paintings themselves must be supplied: see [ARTWORK-BRIEF.md](ARTWORK-BRIEF.md).
+- **Art.** The default landscape is the original generated scene. Painted skins wait for your image folder. The image slot is built and tested.
 - **Rewards.** Avatar frames, badges and titles are visual placeholders. Achievement progress is mock data.
 - **Teacher dashboard.**
+  - The page actions (*48-hafta natijalari*, *Sinf hisoboti*) only show a notice.
   - Only the O‘quvchilar (students) section is built.
   - Faollik (activity), Haftalik testlar (weekly tests) and Hisobotlar (reports) in the side menu are placeholders.
   - Reyting (leaderboard) opens the student leaderboard.

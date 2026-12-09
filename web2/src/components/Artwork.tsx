@@ -7,7 +7,7 @@ import { Scene } from './Scene';
       <wallpaper-id>-<width>.avif   and/or   <wallpaper-id>-<width>.webp   (widths e.g. 1280, 1920, 2560)
       <wallpaper-id>-lqip.webp      a ~32 px wide preview, inlined, shown blurred while the real file loads
   and that wallpaper switches from the procedural placeholder to the painting automatically.
-  docs/frontend-2/ARTWORK-BRIEF.md lists the scenes, composition rules and size budget.
+  docs/frontend-2/ARTWORK-BRIEF.md explains the file names and size budget.
 */
 const FILES = import.meta.glob('../assets/art/*.{avif,webp,jpg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const LQIP = import.meta.glob('../assets/art/*-lqip.webp', { eager: true, query: '?inline', import: 'default' }) as Record<string, string>;
