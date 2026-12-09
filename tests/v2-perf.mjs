@@ -102,17 +102,20 @@ for(const ui of Object.keys(UI)){
   await s.ctx.close();
 }
 
-// Interactions that exist only in the classic interface so far. They are the targets for phases 1, 3 and 5.
-const classic=results.ui.classic.interactions={};
-for(const cpu of CPUS){
+// Interactions, measured the same way in both interfaces (the teacher dashboard in /v2/ once it exists).
+const V2_ADMIN=await fs.access(new URL('../public/v2/admin.html',import.meta.url)).then(()=>true,()=>false);
+for(const ui of ['classic','v2'])for(const cpu of CPUS){
+  const into=results.ui[ui].interactions??={};
+  const base=ui==='v2'?'/v2/':'/';
   const s=await session({cpu,cookies:loginCookies});
   const page=s.page;
-  await page.goto(stack.origin+'/');await ready(page);
+  await page.goto(stack.origin+base);await ready(page);
   const nav=[],validate=[];
   const lessons=await page.evaluate(()=>TOPICS[0].steps.map((st,i)=>st.questions?-1:i).filter(i=>i>=0).slice(0,6).map(i=>TOPICS[0].id+'-'+(i+1)));
   for(const h of lessons){
     nav.push(await page.evaluate(h=>new Promise(res=>{const t=performance.now();location.hash=h;
-      const tick=()=>{const ta=document.querySelector('#ta');if(ta&&ta.offsetParent&&document.querySelector('#crumbLesson').textContent)requestAnimationFrame(()=>res(performance.now()-t));else requestAnimationFrame(tick);};requestAnimationFrame(tick);}),h));
+      const want=h.split('-').pop()+' / ';   // the new step is shown (both interfaces write "<n> / <total>" in #stepCount)
+      const tick=()=>{const ta=document.querySelector('#ta'),c=document.querySelector('#stepCount');if(ta&&ta.offsetParent&&c&&c.textContent.startsWith(want))requestAnimationFrame(()=>res(performance.now()-t));else requestAnimationFrame(tick);};requestAnimationFrame(tick);}),h));
   }
   // Exercise validation with the reference solution of each lesson.
   for(const h of lessons.slice(0,4)){
@@ -132,17 +135,23 @@ for(const cpu of CPUS){
   const ev=(await page.evaluate(()=>window.__events)).filter(e=>e.name==='keydown'||e.name==='keypress'||e.name==='input').map(e=>e.duration);
   // Leaderboard page.
   const lb=performance.now();
-  await page.goto(stack.origin+'/leaderboard.html');
+  await page.goto(stack.origin+base+'leaderboard.html');
   await page.waitForFunction(()=>/o‘quvchi ·/.test(document.querySelector('#subtitle').textContent),null,{timeout:30000});
   const leaderboardMs=performance.now()-lb;
   await page.evaluate(()=>{window.__events=[];});
   await page.click('#search');await page.keyboard.type('perf_1',{delay:60});await page.waitForTimeout(500);
   const lbEv=(await page.evaluate(()=>window.__events)).map(e=>e.duration);
   await s.ctx.close();
+  function summary(){return {
+    lessonNavigationMs:{median:median(nav),max:Math.max(...nav)},
+    validationMs:{median:median(validate),max:Math.max(...validate)},
+    editorEventMs:{count:ev.length,p50:pctl(ev,.5),p95:pctl(ev,.95),max:ev.length?Math.max(...ev):null,note:'only events slower than 16 ms are reported by Event Timing'},
+    leaderboardPageMs:Math.round(leaderboardMs),leaderboardSearchEventMaxMs:lbEv.length?Math.max(...lbEv):0};}
   // Teacher dashboard.
   const t=await session({cpu});
   const t0=performance.now();
-  await t.page.goto(stack.origin+'/admin.html');await t.page.fill('#teacherName','teacher');await t.page.fill('#teacherPass',stack.teacherPassword);
+  if(ui==='v2'&&!V2_ADMIN){await t.ctx.close();into['cpu'+cpu]=summary();console.log(ui+' interactions cpu'+cpu,JSON.stringify(into['cpu'+cpu]));continue;}
+  await t.page.goto(stack.origin+base+'admin.html');await t.page.fill('#teacherName','teacher');await t.page.fill('#teacherPass',stack.teacherPassword);
   await t.page.click('#teacherLogin button');await t.page.waitForSelector('#cards button',{timeout:60000});
   const teacherMs=performance.now()-t0;
   await t.page.evaluate(()=>{window.__events=[];});
@@ -151,14 +160,10 @@ for(const cpu of CPUS){
   const filterMs=performance.now()-q0;
   const teacherApi={...t.net.api};
   await t.ctx.close();
-  classic['cpu'+cpu]={
-    lessonNavigationMs:{median:median(nav),max:Math.max(...nav)},
-    validationMs:{median:median(validate),max:Math.max(...validate)},
-    editorEventMs:{count:ev.length,p50:pctl(ev,.5),p95:pctl(ev,.95),max:ev.length?Math.max(...ev):null,note:'only events slower than 16 ms are reported by Event Timing'},
-    leaderboardPageMs:Math.round(leaderboardMs),leaderboardSearchEventMaxMs:lbEv.length?Math.max(...lbEv):0,
+  into['cpu'+cpu]={...summary(),
     teacherLoginToCardsMs:Math.round(teacherMs),teacherFilterMs:Math.round(filterMs),teacherApiCalls:teacherApi,
   };
-  console.log('classic interactions cpu'+cpu,JSON.stringify(classic['cpu'+cpu]));
+  console.log(ui+' interactions cpu'+cpu,JSON.stringify(into['cpu'+cpu]));
 }
 results.v2Bundle=await bundle();
 async function bundle(){
@@ -167,6 +172,6 @@ async function bundle(){
   return out;
 }
 await fs.mkdir(new URL('../docs/frontend-2/perf/',import.meta.url),{recursive:true});
-await fs.writeFile(new URL('../docs/frontend-2/perf/phase0'+(quick?'-quick':'')+'.json',import.meta.url),JSON.stringify(results,null,2)+'\n');
+await fs.writeFile(new URL('../docs/frontend-2/perf/'+(process.env.PERF_NAME||'phase0')+(quick?'-quick':'')+'.json',import.meta.url),JSON.stringify(results,null,2)+'\n');
 await browser.close();await stack.close();
 console.log('done');

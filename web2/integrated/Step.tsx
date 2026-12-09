@@ -1,9 +1,8 @@
-// Lesson and quiz screen (loaded on demand). Quizzes run here; practice lessons open in the classic page until the
-// workspace lands (phase 3).
+// Lesson and quiz screen (loaded on demand): the practice workspace or the topic quiz, under the step navigation.
 import { useEffect } from 'react';
 import type { Engines } from '../src/legacy/engines';
 import { Quiz } from './Quiz';
-import { stepHash } from './router';
+import { Workspace } from './Workspace';
 import { StepNav } from './StepNav';
 
 export default function Step({ engines, topicId, index }: { engines: Engines; topicId: string; index: number }) {
@@ -14,12 +13,7 @@ export default function Step({ engines, topicId, index }: { engines: Engines; to
     <div className="v2-stepscreen">
       <StepNav topic={T} index={index} />
       <div className="v2-stepbody">
-        {st.questions ? <Quiz engines={engines} topic={T} index={index} /> : (
-          <div className="p-8">
-            <h1 className="text-h3 font-semibold">{st.title}</h1>
-            <a className="btn mt-5" data-variant="primary" href={'/#' + stepHash(T.id, index)}>Klassik interfeysda ochish</a>
-          </div>
-        )}
+        {st.questions ? <Quiz engines={engines} topic={T} index={index} /> : <Workspace engines={engines} topic={T} index={index} />}
       </div>
     </div>
   );

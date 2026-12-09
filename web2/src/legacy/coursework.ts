@@ -24,6 +24,8 @@ export const coursework = {
   setCode(key: string, code: string) { state.code[key] = code; account?.changed(); emit(); },
   /** Classic check()/checkQuiz(): mark done and save at once (saveStore(true)), also when it was already done. */
   setDone(key: string) { state.done[key] = true; account?.changed(true); emit(); },
+  /** Classic reset: delete store.code[key]; saveStore(true). */
+  removeCode(key: string) { delete state.code[key]; account?.changed(true); emit(); },
   setAnswers(key: string, answers: Array<number | null>) { state.answers[key] = answers.slice(); account?.changed(); emit(); },
   /** Classic quiz change handler: a new choice clears the completion (unless a teacher awarded it) and stores all
    *  answers, in one saveStore(). */
