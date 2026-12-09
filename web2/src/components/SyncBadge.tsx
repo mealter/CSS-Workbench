@@ -22,7 +22,7 @@ export function SyncBadge({ compact = false }: { compact?: boolean }) {
   const ago = Math.max(0, Math.round((Date.now() - at) / 60000));
   return (
     <div ref={ref} className="relative">
-      <button className={'flex h-7 items-center gap-1.5 rounded-md px-2 text-[0.78rem] transition-colors hover:bg-ink/8 ' + s.tone} onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={'Sinxronlash: ' + s.label}>
+      <button className={'flex h-7 items-center gap-1.5 rounded-md px-2 text-meta transition-colors hover:bg-ink/8 ' + s.tone} onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={'Sinxronlash: ' + s.label}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.span key={status} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.15 }}>
             <s.Icon size={15} className={status === 'saving' ? 'spin' : status === 'unsaved' ? 'pulse' : ''} />
@@ -32,16 +32,16 @@ export function SyncBadge({ compact = false }: { compact?: boolean }) {
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div className="win absolute right-0 top-9 z-40 w-80 p-4 text-sm" style={{ boxShadow: 'var(--shadow-pop)' }} initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
+          <motion.div className="win absolute right-0 top-9 z-40 w-80 p-4 text-ui" style={{ boxShadow: 'var(--shadow-pop)' }} initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
             <p className={'flex items-center gap-2 font-semibold ' + s.tone}><s.Icon size={16} /> {s.label}</p>
             <p className="mt-1.5 text-muted">{s.detail}</p>
-            <p className="mt-2 font-mono text-[0.72rem] text-faint">Server tasdiqlagan oxirgi saqlash: {ago === 0 ? 'hozirgina' : ago + ' daq oldin'}</p>
+            <p className="mt-2 font-mono text-meta text-faint">Server tasdiqlagan oxirgi saqlash: {ago === 0 ? 'hozirgina' : ago + ' daq oldin'}</p>
             <div className="mt-3 flex gap-2">
               <button className="btn" data-size="sm" data-variant="primary" onClick={() => { set('saving'); setTimeout(() => set('saved'), 700); }}>Hozir saqlash</button>
               {status === 'conflict' && <button className="btn" data-size="sm">Nusxalarni ko‘rish</button>}
             </div>
             <div className="mt-4 border-t hair pt-3">
-              <p className="mb-2 font-mono text-[0.68rem] tracking-wider text-faint uppercase">Prototip: holatni ko‘rish</p>
+              <p className="mb-2 font-mono text-meta tracking-wider text-faint uppercase">Prototip: holatni ko‘rish</p>
               <div className="flex flex-wrap gap-1">
                 {(Object.keys(SYNC) as SyncStatus[]).map(k => <button key={k} className="btn" data-size="sm" aria-pressed={k === status} onClick={() => set(k, k !== 'saved')}>{SYNC[k].short}</button>)}
               </div>

@@ -45,6 +45,7 @@ export interface WallpaperSpec {
   accent: string;            // lanterns, windows, torii
   fuji: boolean;
   structures: Array<'pagoda' | 'torii' | 'city' | 'grid' | 'aurora' | 'planet' | 'petals' | 'bamboo'>;
+  focus?: string;            // object-position for a painted version (keeps the subject clear of the reading area)
 }
 
 export interface ThemeDefinition {

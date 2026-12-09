@@ -82,11 +82,11 @@ function CourseNav({ current, open, setOpen }: { current: string; open: boolean;
           const steps = topicSteps(t); const d = steps.filter(x => initialDone.has(x.key)).length; const isOpen = expanded === t.id;
           return (
             <div key={t.id}>
-              <button onClick={() => setExpanded(isOpen ? '' : t.id)} aria-expanded={isOpen} className={'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[0.82rem] hover:bg-ink/6 ' + (t.id === at.topic.id ? 'text-ink' : 'text-muted')}>
+              <button onClick={() => setExpanded(isOpen ? '' : t.id)} aria-expanded={isOpen} className={'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-small hover:bg-ink/6 ' + (t.id === at.topic.id ? 'text-ink' : 'text-muted')}>
                 <ChevronDown size={13} className={'shrink-0 transition-transform ' + (isOpen ? '' : '-rotate-90')} />
                 <span className="min-w-0 flex-1 truncate">{t.title}</span>
                 {t.isNew && <span className="rounded bg-gold/15 px-1 font-mono text-[0.6rem] text-gold">yangi</span>}
-                <span className={'font-mono text-[0.68rem] tabular ' + (d === steps.length ? 'text-ok' : 'text-faint')}>{d}/{steps.length}</span>
+                <span className={'font-mono text-meta tabular ' + (d === steps.length ? 'text-ok' : 'text-faint')}>{d}/{steps.length}</span>
               </button>
               <AnimatePresence initial={false}>
                 {isOpen && (
@@ -96,7 +96,7 @@ function CourseNav({ current, open, setOpen }: { current: string; open: boolean;
                       return (
                         <li key={s.key}>
                           <button onClick={() => go(s.kind === 'quiz' ? 'quiz' : 'workspace', s.key)} aria-current={isCur ? 'step' : undefined}
-                            className={'relative flex w-full items-center gap-2 rounded-md py-1 pr-2 pl-7 text-left text-[0.78rem] ' + (isCur ? 'bg-accent/14 text-ink' : 'text-muted hover:bg-ink/5 hover:text-ink')}>
+                            className={'relative flex w-full items-center gap-2 rounded-md py-1 pr-2 pl-7 text-left text-meta ' + (isCur ? 'bg-accent/14 text-ink' : 'text-muted hover:bg-ink/5 hover:text-ink')}>
                             {isCur && <span className="absolute top-1 bottom-1 left-[13px] w-[2px] rounded bg-accent" />}
                             {s.kind === 'quiz' ? <Diamond size={11} className={isDone ? 'fill-ok text-ok' : 'text-accent2'} /> : isDone ? <CircleCheck size={12} className="text-ok" /> : <Circle size={12} className={isCur ? 'text-accent' : 'text-faint'} />}
                             <span className="truncate">{s.title}</span>
@@ -199,20 +199,20 @@ function Bench({ stepKey }: { stepKey: string }) {
             <Window calm title={`${at.topic.title} · ${idx + 1}/${steps.length}`} kanji="課" icon={<Lightbulb />} style={narrow ? undefined : { width: instrW + '%' }} className={narrow ? paneCls('task') : 'min-w-[15rem] shrink-0'} bodyClassName="flex min-h-0 flex-col">
               <div className="min-h-0 flex-1 overflow-auto px-5 py-4">
                 <div className="flex items-start gap-3">
-                  <h1 className="flex-1 text-[1.3rem] leading-tight font-semibold">{at.step.title}</h1>
-                  {solved && <motion.span initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex shrink-0 items-center gap-1 rounded-full bg-ok/15 px-2 py-0.5 text-[0.72rem] font-medium text-ok"><Check size={12} />Bajarildi</motion.span>}
+                  <h1 className="flex-1 text-h3 leading-tight font-semibold">{at.step.title}</h1>
+                  {solved && <motion.span initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex shrink-0 items-center gap-1 rounded-full bg-ok/15 px-2 py-0.5 text-meta font-medium text-ok"><Check size={12} />Bajarildi</motion.span>}
                 </div>
                 {sample ? <>
-                  <div className={'mt-2 text-[0.92rem] leading-relaxed text-muted ' + prose} dangerouslySetInnerHTML={{ __html: md(sample.learn) }} />
-                  {sample.example && <pre className="mt-3 overflow-auto rounded-lg border hair p-3 font-mono text-[0.8rem]" style={{ background: 'var(--ed-bg)', color: 'var(--ed-fg)' }}>{sample.example}</pre>}
+                  <div className={'mt-2 text-body leading-relaxed text-muted ' + prose} dangerouslySetInnerHTML={{ __html: md(sample.learn) }} />
+                  {sample.example && <pre className="mt-3 overflow-auto rounded-lg border hair p-3 font-mono text-small" style={{ background: 'var(--ed-bg)', color: 'var(--ed-fg)' }}>{sample.example}</pre>}
                   <div className="mt-4 rounded-lg border border-accent/35 bg-accent/8 p-3.5">
-                    <p className="font-mono text-[0.68rem] tracking-widest text-accent uppercase">Vazifa</p>
-                    <div className={'mt-1 text-[0.92rem] leading-relaxed ' + prose} dangerouslySetInnerHTML={{ __html: md(sample.task) }} />
+                    <p className="font-mono text-meta tracking-widest text-accent uppercase">Vazifa</p>
+                    <div className={'mt-1 text-body leading-relaxed ' + prose} dangerouslySetInnerHTML={{ __html: md(sample.task) }} />
                   </div>
-                  <button className="mt-3 flex items-center gap-1.5 text-[0.82rem] text-muted hover:text-ink" onClick={() => setHint(h => !h)} aria-expanded={hint}><ChevronRight size={14} className={'transition-transform ' + (hint ? 'rotate-90' : '')} />Maslahat</button>
-                  <AnimatePresence>{hint && <motion.p className="mt-1.5 overflow-hidden pl-5 text-[0.85rem] text-muted italic" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>{sample.hint}</motion.p>}</AnimatePresence>
+                  <button className="mt-3 flex items-center gap-1.5 text-small text-muted hover:text-ink" onClick={() => setHint(h => !h)} aria-expanded={hint}><ChevronRight size={14} className={'transition-transform ' + (hint ? 'rotate-90' : '')} />Maslahat</button>
+                  <AnimatePresence>{hint && <motion.p className="mt-1.5 overflow-hidden pl-5 text-small text-muted italic" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>{sample.hint}</motion.p>}</AnimatePresence>
                 </> : (
-                  <div className="mt-3 rounded-lg border border-dashed border-line-strong p-4 text-[0.88rem] text-muted">
+                  <div className="mt-3 rounded-lg border border-dashed border-line-strong p-4 text-body text-muted">
                     Prototipda faqat namunaviy mashqlar matni bilan ochiladi. Integratsiyadan keyin bu yerda haqiqiy mashq matni va tekshiruvlari bo‘ladi.
                     <button className="btn mt-3" data-size="sm" onClick={() => go('workspace', RESUME_KEY)}>Namunaviy mashqni ochish</button>
                   </div>
@@ -253,19 +253,19 @@ function Bench({ stepKey }: { stepKey: string }) {
               {max !== 'preview' && <>
                 {!narrow && <Splitter axis="y" label="Ko‘rinish balandligi" value={previewH} onMove={drag(setPreviewH, right, 'y', () => 0, 25, 85, previewH)} />}
                 <Window calm title="tekshiruv" icon={<Check />} className={narrow ? paneCls('checks') : "min-h-0 flex-1"} bodyClassName="flex min-h-0 flex-col"
-                  actions={<button className="btn" data-size="sm" data-variant="primary" onClick={() => check(true)}><Play size={13} />Tekshirish <span className="hidden font-mono text-[0.68rem] opacity-70 xl:inline">Ctrl+↵</span></button>}>
+                  actions={<button className="btn" data-size="sm" data-variant="primary" onClick={() => check(true)}><Play size={13} />Tekshirish <span className="hidden font-mono text-meta opacity-70 xl:inline">Ctrl+↵</span></button>}>
                   <ul className="min-h-0 flex-1 space-y-1 overflow-auto p-2.5" aria-live="polite">
                     {(sample?.checks.length ? sample.tests : sample?.tests ?? []).map((label, i) => {
                       const state = !sample?.checks.length ? 'na' : !checked ? 'wait' : results[i] ? 'ok' : 'bad';
                       return (
-                        <motion.li key={i} layout className={'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[0.82rem] ' + (state === 'ok' ? 'bg-ok/10' : state === 'bad' ? 'bg-bad/10' : 'bg-ink/4')}>
+                        <motion.li key={i} layout className={'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-small ' + (state === 'ok' ? 'bg-ok/10' : state === 'bad' ? 'bg-bad/10' : 'bg-ink/4')}>
                           <span className={'grid size-5 shrink-0 place-items-center rounded-full ' + (state === 'ok' ? 'bg-ok text-surface' : state === 'bad' ? 'bg-bad/20 text-bad' : 'bg-line text-faint')}>{state === 'ok' ? <Check size={12} strokeWidth={3} /> : state === 'bad' ? <X size={12} strokeWidth={3} /> : <Circle size={8} />}</span>
                           <span className={'min-w-0 flex-1 font-mono ' + (state === 'ok' ? 'text-ink' : 'text-muted')}>{label}</span>
-                          {state === 'na' && <span className="text-[0.7rem] text-faint">integratsiyada</span>}
+                          {state === 'na' && <span className="text-meta text-faint">integratsiyada</span>}
                         </motion.li>
                       );
                     })}
-                    {!sample && <li className="px-2 text-[0.82rem] text-faint">Tekshiruvlar integratsiyadan keyin ulanadi.</li>}
+                    {!sample && <li className="px-2 text-small text-faint">Tekshiruvlar integratsiyadan keyin ulanadi.</li>}
                   </ul>
                 </Window>
               </>}
@@ -274,7 +274,7 @@ function Bench({ stepKey }: { stepKey: string }) {
         </div>
       </div>
       {/* tmux/vim-style status line: always visible, including in focus mode */}
-      <footer className="flex h-7 shrink-0 items-center overflow-hidden rounded-md font-mono text-[0.72rem]" style={{ background: 'color-mix(in oklab, var(--c-surface) 96%, transparent)', boxShadow: 'inset 0 0 0 1px var(--c-line)' }}>
+      <footer className="flex h-7 shrink-0 items-center overflow-hidden rounded-md font-mono text-meta" style={{ background: 'color-mix(in oklab, var(--c-surface) 96%, transparent)', boxShadow: 'inset 0 0 0 1px var(--c-line)' }}>
         <span className="flex h-full items-center bg-accent px-3 font-semibold text-accent-ink">{focus ? 'DIQQAT' : 'KOD'}</span>
         <span className="truncate px-3 text-muted">{at.course.title} › {at.topic.title} › <span className="text-ink">{at.step.title}</span></span>
         <span className="ml-auto hidden px-3 text-faint md:inline">Ln {cursor[0]}, Col {cursor[1]}</span>
@@ -286,12 +286,12 @@ function Bench({ stepKey }: { stepKey: string }) {
 
       <Dialog open={dialog === 'reset'} onClose={() => setDialog(null)} title="Boshlang‘ich kodga qaytarilsinmi?" kanji="戻"
         footer={<><button className="btn" onClick={() => setDialog(null)}>Bekor qilish</button><button className="btn" data-variant="primary" onClick={() => { editor.current?.setValue(starter); setDialog(null); push({ kind: 'info', title: 'Kod qaytarildi', body: 'Oldingi kod nusxasi qurilmadagi tiklash ro‘yxatida saqlandi.' }); }}>Qaytarish</button></>}>
-        <p className="text-sm text-muted">Muharrirdagi kod mashqning boshlang‘ich holatiga qaytadi. Hozirgi kodingiz o‘chib ketmaydi: u shu mashqning tiklash ro‘yxatida saqlanadi va uni istalgan payt qaytarish mumkin.</p>
+        <p className="text-ui text-muted">Muharrirdagi kod mashqning boshlang‘ich holatiga qaytadi. Hozirgi kodingiz o‘chib ketmaydi: u shu mashqning tiklash ro‘yxatida saqlanadi va uni istalgan payt qaytarish mumkin.</p>
       </Dialog>
       <Dialog open={dialog === 'solution'} onClose={() => setDialog(null)} title="Namuna yechim" kanji="解"
         footer={<><button className="btn" onClick={() => setDialog(null)}>Yopish</button><button className="btn" data-variant="primary" onClick={() => { editor.current?.setValue((lang === 'css' ? sample!.css + '\n' : '') + solutionOf(sample!) + '\n'); setDialog(null); }}>Muharrirga qo‘shish</button></>}>
-        <p className="mb-3 text-sm text-muted">Avval o‘zingiz urinib ko‘ring: o‘zingiz yozgan kod yaxshiroq eslab qolinadi.</p>
-        <pre className="overflow-auto rounded-lg border hair p-3 font-mono text-[0.82rem]" style={{ background: 'var(--ed-bg)', color: 'var(--ed-fg)' }}>{sample ? solutionOf(sample) : ''}</pre>
+        <p className="mb-3 text-ui text-muted">Avval o‘zingiz urinib ko‘ring: o‘zingiz yozgan kod yaxshiroq eslab qolinadi.</p>
+        <pre className="overflow-auto rounded-lg border hair p-3 font-mono text-small" style={{ background: 'var(--ed-bg)', color: 'var(--ed-fg)' }}>{sample ? solutionOf(sample) : ''}</pre>
       </Dialog>
     </div>
   );

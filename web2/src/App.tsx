@@ -15,17 +15,17 @@ type Loader = () => Promise<{ default: ComponentType }>;
 const SCREENS = {} as Record<Screen, ComponentType>;
 const LOADERS: Partial<Record<Screen, Loader>> = {
   login: () => import('./screens/Login'), workspace: () => import('./screens/Workspace'), explorer: () => import('./screens/Explorer'),
-  studio: () => import('./screens/Studio'), leaderboard: () => import('./screens/Leaderboard'), teacher: () => import('./screens/Teacher'), quiz: () => import('./screens/Quiz'),
+  studio: () => import('./screens/Studio'), leaderboard: () => import('./screens/Leaderboard'), teacher: () => import('./screens/Teacher'), quiz: () => import('./screens/Quiz'), stats: () => import('./screens/Stats'),
 };
 SCREENS.desktop = Desktop;
 for (const [k, load] of Object.entries(LOADERS) as Array<[Screen, Loader]>) SCREENS[k] = lazy(load);
 const preload = (k: Screen) => LOADERS[k]?.().then(m => { SCREENS[k] = m.default; });
 // The editor is the heaviest chunk; fetch it (then the rest) while the student is still on the desktop.
 const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 2500));
-idle(() => { void preload('workspace')?.then(() => idle(() => (['explorer', 'quiz', 'leaderboard', 'studio'] as Screen[]).forEach(preload))); });
+idle(() => { void preload('workspace')?.then(() => idle(() => (['explorer', 'quiz', 'stats', 'leaderboard', 'studio'] as Screen[]).forEach(preload))); });
 
 // How strongly each screen calms the wallpaper: reading and coding screens stay quiet.
-const CALM: Record<Screen, number> = { login: 0, desktop: 0, studio: 0, explorer: 0.35, leaderboard: 0.3, quiz: 0.55, workspace: 0.86, teacher: 0.9 };
+const CALM: Record<Screen, number> = { login: 0, desktop: 0, studio: 0, explorer: 0.35, leaderboard: 0.3, quiz: 0.55, workspace: 0.86, teacher: 0.9, stats: 0.3 };
 
 function Loading() {
   return <div className="grid flex-1 grid-cols-3 gap-[var(--win-gap)] p-[var(--win-gap)]" aria-busy="true" aria-label="Yuklanmoqda">{[0, 1, 2].map(i => <div key={i} className="win p-4"><div className="skeleton h-4 w-1/3" /><div className="skeleton mt-4 h-24" /></div>)}</div>;
@@ -55,7 +55,7 @@ export function App() {
         </motion.main>
       </div>
       {preview && screen !== 'teacher' && (
-        <motion.div className="win fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 py-1.5 pr-1.5 pl-4 text-[0.82rem]" data-active="true" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+        <motion.div className="win fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 py-1.5 pr-1.5 pl-4 text-small" data-active="true" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
           <Eye size={15} className="text-accent" /><span>Sinov: <b>{theme.name}</b></span>
           {screen !== 'studio' && <button className="btn" data-size="sm" onClick={() => go('studio')}>Rice Studio</button>}
           <button className="btn" data-size="sm" data-variant="primary" onClick={() => setAppearance({ preview: null })}>Tugatish</button>

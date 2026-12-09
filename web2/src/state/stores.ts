@@ -22,8 +22,8 @@ export const useAppearance = create<Appearance>()(persist((set) => ({
 }), { name: 'wb2-prototype-appearance', partialize: ({ preview: _p, set: _s, setFx: _f, ...rest }) => rest }));
 
 // ---------------------------------------------------------------- navigation (hash based, deep-linkable)
-export type Screen = 'login' | 'desktop' | 'workspace' | 'explorer' | 'studio' | 'leaderboard' | 'teacher' | 'quiz';
-const SCREENS: Screen[] = ['login', 'desktop', 'workspace', 'explorer', 'studio', 'leaderboard', 'teacher', 'quiz'];
+export type Screen = 'login' | 'desktop' | 'workspace' | 'explorer' | 'studio' | 'leaderboard' | 'teacher' | 'quiz' | 'stats';
+const SCREENS: Screen[] = ['login', 'desktop', 'workspace', 'explorer', 'studio', 'leaderboard', 'teacher', 'quiz', 'stats'];
 function parse(): { screen: Screen; arg: string } {
   const [s, ...rest] = location.hash.replace(/^#\/?/, '').split('/');
   return { screen: (SCREENS as string[]).includes(s) ? (s as Screen) : 'login', arg: decodeURIComponent(rest.join('/')) };

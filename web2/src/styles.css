@@ -25,10 +25,23 @@
   --radius-win: var(--win-radius);
 }
 
+/* Type scale (rem follow the student's text-size setting). Interface text never goes below 13px. */
+@theme {
+  --text-meta: 0.8125rem;  --text-meta--line-height: 1.4;    /* 13px secondary metadata */
+  --text-small: 0.875rem;  --text-small--line-height: 1.45;  /* 14px labels, table meta */
+  --text-ui: 0.9375rem;    --text-ui--line-height: 1.45;     /* 15px nav, buttons, dense UI */
+  --text-body: 1rem;       --text-body--line-height: 1.6;    /* 16px body, names */
+  --text-lead: 1.125rem;   --text-lead--line-height: 1.6;    /* 18px exercise instructions */
+  --text-h3: 1.375rem;     --text-h3--line-height: 1.3;      /* 22px section heading */
+  --text-h2: 1.875rem;     --text-h2--line-height: 1.2;      /* 30px page heading */
+  --text-h1: 2.75rem;      --text-h1--line-height: 1.08;     /* 44px greeting */
+}
+
 @layer base {
-html { font-size: calc(15px * var(--font-scale, 1)); }
+html { font-size: calc(16px * var(--font-scale, 1)); }
 html, body, #root { height: 100%; }
 body {
+  font-size: 1rem; line-height: 1.55; font-feature-settings: "cv11", "ss01";
   margin: 0; background: var(--c-bg); color: var(--c-ink); font-family: var(--f-ui);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow: hidden;
 }
@@ -69,6 +82,8 @@ button:disabled { cursor: not-allowed; }
 /* Reading/coding windows are near-opaque, so they skip the blur: no per-frame backdrop work behind the editor. */
 .win[data-calm="true"] { background: color-mix(in oklab, var(--c-surface) 97%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
+.scrim { position: relative; isolation: isolate; }
+.scrim::before { content: ""; position: absolute; inset: -28% -12%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in oklab, var(--c-bg) 72%, transparent), transparent); }
 .chip { border: 1px solid var(--c-line); background: color-mix(in oklab, var(--c-surface-alt) 70%, transparent); }
 .hair { border-color: var(--c-line); }
 .kanji { font-family: var(--f-display); font-weight: 600; }
@@ -76,8 +91,8 @@ button:disabled { cursor: not-allowed; }
 
 /* Buttons respond on press, before any network result arrives. */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 2.25rem; padding: 0 .9rem; border-radius: 8px;
-  border: 1px solid var(--c-line-strong); background: color-mix(in oklab, var(--c-surface-alt) 80%, transparent); font-size: .875rem; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 2.75rem; padding: 0 1.1rem; border-radius: 10px;
+  border: 1px solid var(--c-line-strong); background: color-mix(in oklab, var(--c-surface-alt) 80%, transparent); font-size: .9375rem; font-weight: 550;
   transition: transform .12s var(--ease), background-color .15s, border-color .15s, box-shadow .2s; user-select: none; white-space: nowrap;
 }
 .btn:hover { border-color: color-mix(in oklab, var(--c-accent) 55%, transparent); background: color-mix(in oklab, var(--c-accent) 12%, var(--c-surface-alt)); }
@@ -87,19 +102,20 @@ button:disabled { cursor: not-allowed; }
 .btn[data-variant="ghost"] { background: transparent; border-color: transparent; }
 .btn[data-variant="ghost"]:hover { background: color-mix(in oklab, var(--c-ink) 8%, transparent); }
 .btn[data-variant="danger"] { color: var(--c-danger); border-color: color-mix(in oklab, var(--c-danger) 45%, transparent); }
-.btn[data-size="sm"] { height: 1.875rem; padding: 0 .65rem; font-size: .8rem; }
-.btn[data-size="icon"] { width: 2.25rem; padding: 0; }
+.btn[data-size="sm"] { height: 2.25rem; padding: 0 .85rem; font-size: .9375rem; }
+.btn[data-size="lg"] { height: 3.25rem; padding: 0 1.5rem; font-size: 1rem; border-radius: 12px; }
+.btn[data-size="icon"] { width: 2.75rem; padding: 0; }
 .btn[aria-busy="true"] { pointer-events: none; opacity: .85; }
 
 .field {
-  height: 2.5rem; width: 100%; padding: 0 .8rem; border-radius: 8px; border: 1px solid var(--c-line-strong);
+  height: 2.75rem; width: 100%; padding: 0 .9rem; border-radius: 10px; font-size: 1rem; border: 1px solid var(--c-line-strong);
   background: color-mix(in oklab, var(--c-bg) 55%, transparent); outline: none; transition: border-color .15s, box-shadow .15s;
 }
 .field:focus { border-color: var(--c-accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--c-accent) 25%, transparent); }
 .field::placeholder { color: var(--c-ink-faint); }
 
 .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; border: 1px solid var(--c-line); background: color-mix(in oklab, var(--c-bg) 45%, transparent); }
-.seg > button { height: 1.75rem; padding: 0 .7rem; border-radius: 6px; font-size: .8rem; color: var(--c-ink-muted); transition: background-color .15s, color .15s; }
+.seg > button { height: 2.25rem; padding: 0 .9rem; border-radius: 7px; font-size: .9375rem; color: var(--c-ink-muted); transition: background-color .15s, color .15s; }
 .seg > button:hover { color: var(--c-ink); }
 .seg > button[aria-pressed="true"] { background: var(--c-surface-alt); color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-line-strong); }
 
@@ -128,7 +144,7 @@ button:disabled { cursor: not-allowed; }
 @media (forced-colors: active) { .win { border: 1px solid CanvasText; } .win::before, .win::after { display: none; } }
 
 /* CodeMirror themed from editor tokens */
-.cm-editor { height: 100%; background: var(--ed-bg); color: var(--ed-fg); font-family: var(--f-mono); font-size: .9rem; }
+.cm-editor { height: 100%; background: var(--ed-bg); color: var(--ed-fg); font-family: var(--f-mono); font-size: 1rem; }
 .cm-editor.cm-focused { outline: none; }
 .cm-scroller { font-family: var(--f-mono) !important; line-height: 1.65; }
 .cm-gutters { background: var(--ed-gutter) !important; color: var(--ed-gutter-ink) !important; border: none !important; }
@@ -138,18 +154,3 @@ button:disabled { cursor: not-allowed; }
 .cm-cursor { border-left: 2px solid var(--ed-cursor) !important; }
 .cm-content { padding: 12px 0; caret-color: var(--ed-cursor); }
 .cm-tooltip { background: var(--c-overlay) !important; border: 1px solid var(--c-line-strong) !important; border-radius: 8px; }
-
-/* ---------------------------------------------------------------- desktop tiling */
-@layer components {
-.desk-grid { display: grid; gap: var(--win-gap); padding: var(--win-gap); grid-template-columns: minmax(0, 1fr); grid-template-areas: "conky" "resume" "prog" "week" "fetch" "rank" "tests" "ach" "rice"; }
-@media (min-width: 768px) {
-  .desk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "conky conky" "resume resume" "prog fetch" "week week" "rank tests" "ach rice"; }
-}
-@media (min-width: 1100px) {
-  .desk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "conky conky rank rank" "resume resume resume fetch" "prog week week fetch" "ach ach tests rice"; }
-}
-@media (min-width: 1440px) {
-  .desk-grid { height: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: minmax(150px, 1fr) auto auto auto;
-    grid-template-areas: "conky conky . . rank rank" "resume resume resume fetch week week" "prog ach ach fetch week week" "prog ach ach rice tests tests"; }
-}
-}

@@ -22,7 +22,7 @@ ok('login → desktop', true, (Date.now() - t) + ' ms incl. 650 ms simulated sig
 // 2. desktop -> workspace (editor chunk prefetched while idle) and solve the exercise
 await page.waitForTimeout(1500);
 t = Date.now();
-await page.getByRole('button', { name: 'Davom etish' }).click();
+await page.getByRole('button', { name: 'Davom etish' }).first().click();
 await page.locator('.cm-content').waitFor();
 ok('workspace opens (lazy editor chunk)', true, (Date.now() - t) + ' ms');
 await page.waitForTimeout(400);

@@ -10,14 +10,15 @@ const only = new Set(args);
 const OUT = '../docs/frontend-2/screenshots';
 mkdirSync(OUT, { recursive: true });
 const SHOTS = [
-  ['01-login', 'login', 1920, 1080], ['02-desktop', 'desktop', 1920, 1080], ['03-workspace', 'workspace/text-shadow/glow', 1920, 1080],
-  ['04-explorer', 'explorer/css/text-shadow', 1920, 1080], ['05-studio', 'studio', 1920, 1080], ['06-achievements', 'studio/achievements', 1920, 1080],
-  ['07-leaderboard', 'leaderboard', 1920, 1080], ['08-teacher', 'teacher', 1920, 1080], ['09-quiz', 'quiz/borders/quiz-basics', 1920, 1080],
-  ['10-weekly-test', 'quiz/weekly', 1920, 1080], ['11-desktop-laptop', 'desktop', 1366, 768], ['12-workspace-laptop', 'workspace/text-shadow/glow', 1366, 768],
-  ['13-desktop-mobile', 'desktop', 390, 844], ['14-workspace-mobile', 'workspace/text-shadow/glow', 390, 844],
-  ['15-desktop-solid-panels', 'desktop', 1920, 1080, { effects: { glass: false } }], ['16-desktop-theme-sakura', 'desktop', 1920, 1080, { themeId: 'sakura' }],
-  ['17-desktop-theme-tokyo', 'desktop', 1920, 1080, { themeId: 'tokyo' }], ['18-workspace-theme-ronin', 'workspace/text-shadow/glow', 1920, 1080, { themeId: 'ronin' }],
-  ['19-studio-wallpapers', 'studio', 1920, 1080, { tab: 'wallpapers' }],
+  ['01-home-a-ufq', 'desktop/a', 1920, 1080], ['02-home-b-kakemono', 'desktop/b', 1920, 1080], ['03-home-c-ma', 'desktop/c', 1920, 1080],
+  ['04-home-a-ufq-laptop', 'desktop/a', 1366, 768], ['05-home-b-kakemono-laptop', 'desktop/b', 1366, 768], ['06-home-c-ma-laptop', 'desktop/c', 1366, 768],
+  ['07-teacher', 'teacher', 1920, 1080], ['08-teacher-laptop', 'teacher', 1366, 768], ['09-stats', 'stats', 1920, 1080],
+  ['10-workspace', 'workspace/text-shadow/glow', 1920, 1080], ['11-workspace-laptop', 'workspace/text-shadow/glow', 1366, 768],
+  ['12-explorer', 'explorer/css/text-shadow', 1920, 1080], ['13-leaderboard', 'leaderboard', 1920, 1080], ['14-studio', 'studio', 1920, 1080],
+  ['15-achievements', 'studio/achievements', 1920, 1080], ['16-weekly-test', 'quiz/weekly', 1920, 1080], ['17-login', 'login', 1920, 1080],
+  ['18-home-b-mobile', 'desktop/b', 390, 844], ['19-home-b-solid-panels', 'desktop/b', 1920, 1080, { effects: { glass: false } }],
+  ['20-home-a-sakura', 'desktop/a', 1920, 1080, { themeId: 'sakura' }], ['21-home-a-text-125', 'desktop/a', 1920, 1080, { effects: { fontScale: 1.25 } }],
+  ['22-teacher-text-125-laptop', 'teacher', 1366, 768, { effects: { fontScale: 1.25 } }],
 ];
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 for (const [name, hash, w, h, look] of SHOTS) {
@@ -31,6 +32,7 @@ for (const [name, hash, w, h, look] of SHOTS) {
   await page.addInitScript(a => { const d = { themeId: 'serenity', wallpaperId: null, editorId: null, frameId: 'none', effects: { glass: true, motion: 'system', decor: true, particles: true, wallpaperDim: 0, fontScale: 1, contrast: 'normal' } }; localStorage.setItem('wb2-prototype-appearance', JSON.stringify({ state: { ...d, ...a, effects: { ...d.effects, ...(a.effects ?? {}) } }, version: 0 })); }, appearance);
   await page.goto(base + '#/' + hash);
   if (tab) await page.getByRole('button', { name: 'Fon rasmlari' }).click();
+  await page.addStyleTag({ content: '[data-proto]{display:none!important}' }); // prototype-only variant switcher
   await page.waitForTimeout(2200);
   await page.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 88 });
   console.log(name, errors.length ? 'ERRORS: ' + errors.join(' | ') : 'ok');

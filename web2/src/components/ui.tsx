@@ -12,10 +12,10 @@ export function Window({ title, kanji, icon, actions, children, className = '', 
       initial={{ opacity: 0, scale: 0.965, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: 0.42, delay: 0.04 * index, ease: [0.22, 1, 0.36, 1] }}
     >
-      <header className="flex h-9 shrink-0 items-center gap-2 border-b hair px-3.5 text-[0.78rem]">
-        {icon && <span className="text-accent [&>svg]:size-3.5">{icon}</span>}
-        <h2 className="min-w-0 truncate font-mono text-[0.76rem] font-medium tracking-tight text-muted">{title}</h2>
-        <div className="ml-auto flex items-center gap-1.5">{actions}{kanji && <span aria-hidden="true" className="kanji text-[0.95rem] leading-none text-gold/70">{kanji}</span>}</div>
+      <header className="flex h-11 shrink-0 items-center gap-2.5 border-b hair px-4">
+        {icon && <span className="text-accent [&>svg]:size-4">{icon}</span>}
+        <h2 className="min-w-0 truncate font-mono text-small font-medium tracking-tight text-muted">{title}</h2>
+        <div className="ml-auto flex items-center gap-1.5">{actions}{kanji && <span aria-hidden="true" className="kanji text-lead leading-none text-gold/70">{kanji}</span>}</div>
       </header>
       <div className={'relative min-h-0 flex-1 ' + bodyClassName}>{children}</div>
     </motion.section>
@@ -56,7 +56,7 @@ export function Bar({ value, color = 'var(--c-accent)', className = 'h-1.5', lab
   );
 }
 
-export const Kbd = ({ children }: { children: ReactNode }) => <kbd className="rounded border hair bg-surface-alt px-1.5 py-px font-mono text-[0.7rem] text-muted">{children}</kbd>;
+export const Kbd = ({ children }: { children: ReactNode }) => <kbd className="rounded border hair bg-surface-alt px-1.5 py-px font-mono text-meta text-muted">{children}</kbd>;
 
 export function Dialog({ open, onClose, title, kanji, children, footer, wide }: { open: boolean; onClose: () => void; title: string; kanji?: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -76,7 +76,7 @@ export function Dialog({ open, onClose, title, kanji, children, footer, wide }: 
             initial={{ opacity: 0, scale: 0.94, y: 14 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: 6 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
             <header className="flex items-center gap-3 border-b hair px-5 py-3.5">
               {kanji && <span aria-hidden="true" className="kanji text-xl text-gold">{kanji}</span>}
-              <h2 className="text-[0.95rem] font-semibold">{title}</h2>
+              <h2 className="text-body font-semibold">{title}</h2>
               <button data-close className="btn ml-auto" data-variant="ghost" data-size="icon" onClick={onClose} aria-label="Yopish"><X size={16} /></button>
             </header>
             <div className="max-h-[70vh] overflow-auto px-5 py-4">{children}</div>
@@ -100,9 +100,9 @@ export function Toasts() {
               {t.kanji ? <motion.span aria-hidden="true" className="kanji grid size-11 shrink-0 place-items-center rounded-lg bg-gold/15 text-2xl text-gold" initial={{ rotate: -20, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.1 }}>{t.kanji}</motion.span>
                 : <span className={'mt-1.5 size-2 shrink-0 rounded-full ' + (t.kind === 'error' ? 'bg-bad' : t.kind === 'success' ? 'bg-ok' : 'bg-accent')} />}
               <div className="min-w-0 flex-1">
-                {t.kind === 'achievement' && <p className="font-mono text-[0.68rem] tracking-widest text-gold uppercase">Yutuq ochildi</p>}
-                <p className="text-sm font-semibold">{t.title}</p>
-                {t.body && <p className="mt-0.5 text-[0.8rem] text-muted">{t.body}</p>}
+                {t.kind === 'achievement' && <p className="font-mono text-meta tracking-widest text-gold uppercase">Yutuq ochildi</p>}
+                <p className="text-ui font-semibold">{t.title}</p>
+                {t.body && <p className="mt-0.5 text-small text-muted">{t.body}</p>}
               </div>
               <button className="btn" data-variant="ghost" data-size="sm" onClick={() => dismiss(t.id)} aria-label="Yopish"><X size={14} /></button>
             </div>

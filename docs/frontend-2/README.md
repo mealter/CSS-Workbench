@@ -5,7 +5,33 @@ data. It does not call production services, read student data, change the databa
 The live platform (`public/`, `netlify/`, `server/`) is untouched.
 
 - Branch: `frontend-modernization` (local only, not pushed, so it cannot trigger a Netlify build).
-- Code: [`web2/`](../../web2) · Screenshots: [`screenshots/`](screenshots)
+- Code: [`web2/`](../../web2) · Screenshots: [`screenshots/`](screenshots) · Artwork: [ARTWORK-BRIEF.md](ARTWORK-BRIEF.md)
+
+## Design iteration 2 (current)
+
+What changed after the first review:
+
+- **Homepage rebuilt.** There are three compositions of the same six pieces. Switch between them with the *Prototip · bosh sahifa* control (bottom right) or the address.
+  - **a · Ufq** (horizon): the greeting sits over open artwork, then one calm row of work.
+  - **b · Kakemono** (hanging scroll): one reading column on the left, artwork on the right.
+  - **c · Ma** (negative space): a single centred column with artwork all around.
+- **Each homepage shows only six pieces:** greeting, resume learning, two course cards, today's three numbers, the weekly-test reminder, and the latest unlock (only while it is new).
+- **Detailed widgets moved:**
+  - the fetch panel, weekly chart, ranking preview, achievement list and test history are on a new **Statistika** page (`#/stats`, top-bar workspace 五);
+  - the full ranking stays in Reyting, and all achievements in Rice Studio.
+- **Typography:**
+  - **Inter** replaces IBM Plex Sans for interface text; monospace is kept for code and terminal-style details.
+  - Every ad-hoc size became a semantic token. The smallest interface text is now 13 px, where it used to be about 9–11 px.
+  - Buttons are 44 px tall (52 px for primary actions, 36 px compact), and the navigation is 15 px with 32 px targets.
+- **Teacher dashboard:**
+  - same roster plus contextual profile structure;
+  - larger text throughout: 16 px names and table text, 22 px student name in the profile, 30 px page heading;
+  - 59 px rows, with the roster and profile each scrolling inside their own panel;
+  - visible page actions;
+  - the sidebar collapses to an icon rail below 1536 px, so the table keeps its width at 1366×768.
+- **Artwork:** not solved yet. The procedural scenes remain as clearly temporary placeholders.
+  - Painted files dropped into `web2/src/assets/art/` replace them automatically, everywhere they appear.
+  - [ARTWORK-BRIEF.md](ARTWORK-BRIEF.md) lists exactly what is needed and the licensing routes that cost nothing.
 
 ## Run it
 
@@ -22,7 +48,8 @@ Open <http://localhost:5174/>. The production-like build is `npm run build`, the
 | Address | Screen |
 |---|---|
 | `#/login` | Sign-in (any login opens the student desktop; the login `ustoz` opens the teacher dashboard) |
-| `#/desktop` | Student desktop |
+| `#/desktop/a` · `#/desktop/b` · `#/desktop/c` | Student homepage: Ufq · Kakemono · Ma |
+| `#/stats` | Statistika (detailed numbers moved off the homepage) |
 | `#/workspace/text-shadow/glow` | Coding workspace (sample exercise with live checks) |
 | `#/explorer/css` | Course explorer |
 | `#/quiz/borders/quiz-basics` · `#/quiz/weekly` | Topic quiz · weekly test |
@@ -39,18 +66,25 @@ Things to try:
 
 ## Screenshots
 
+All are at browser zoom 100 %.
+
 | | |
 |---|---|
-| ![](screenshots/02-desktop.jpg) Student desktop | ![](screenshots/03-workspace.jpg) Coding workspace |
-| ![](screenshots/04-explorer.jpg) Course explorer | ![](screenshots/05-studio.jpg) Rice Studio |
-| ![](screenshots/06-achievements.jpg) Achievements | ![](screenshots/07-leaderboard.jpg) Leaderboard |
-| ![](screenshots/08-teacher.jpg) Teacher dashboard | ![](screenshots/01-login.jpg) Sign-in |
-| ![](screenshots/09-quiz.jpg) Topic quiz | ![](screenshots/10-weekly-test.jpg) Weekly test (unfinished) |
-| ![](screenshots/16-desktop-theme-sakura.jpg) Sakura theme (same components) | ![](screenshots/17-desktop-theme-tokyo.jpg) Tungi Tokio theme |
-| ![](screenshots/18-workspace-theme-ronin.jpg) Workspace in Ronin | ![](screenshots/15-desktop-solid-panels.jpg) Transparency off (solid panels) |
+| ![](screenshots/01-home-a-ufq.jpg) a · Ufq, 1920×1080 | ![](screenshots/04-home-a-ufq-laptop.jpg) a · Ufq, 1366×768 |
+| ![](screenshots/02-home-b-kakemono.jpg) b · Kakemono, 1920×1080 | ![](screenshots/05-home-b-kakemono-laptop.jpg) b · Kakemono, 1366×768 |
+| ![](screenshots/03-home-c-ma.jpg) c · Ma, 1920×1080 | ![](screenshots/06-home-c-ma-laptop.jpg) c · Ma, 1366×768 |
+| ![](screenshots/07-teacher.jpg) Teacher dashboard, 1920×1080 | ![](screenshots/08-teacher-laptop.jpg) Teacher dashboard, 1366×768 |
+| ![](screenshots/09-stats.jpg) Statistika | ![](screenshots/10-workspace.jpg) Coding workspace |
+| ![](screenshots/21-home-a-text-125.jpg) Text size "Juda katta" (125 %) | ![](screenshots/22-teacher-text-125-laptop.jpg) Teacher at 125 % text, 1366×768 |
 
-There are also laptop (1366×768) and phone (390×844) captures in `screenshots/11–14`. Regenerate everything with
-`npm run shots` (needs `playwright-core` on `NODE_PATH` and `CHROME_PATH` pointing at Chrome).
+Also in `screenshots/`:
+- workspace at 1366 (11);
+- explorer (12), leaderboard (13), Rice Studio (14), achievements (15), weekly test (16), sign-in (17);
+- Kakemono on a phone (18);
+- Kakemono with solid panels (19);
+- Ufq in the Sakura theme (20).
+
+The prototype-only variant switcher is hidden in the captures. Regenerate them with `npm run shots`; it needs `playwright-core` on `NODE_PATH` and `CHROME_PATH` pointing at Chrome.
 
 ## Design system: “Japanese Serenity”
 
@@ -63,11 +97,26 @@ There are also laptop (1366×768) and phone (390×844) captures in `screenshots/
 `npm run contrast` checks every theme against WCAG: at least 7:1 for body text, 4.5:1 for secondary text and status colours, and 3:1 for tertiary text. The editor schemes get the same check. All themes currently pass.
 
 **Typography.**
-- **IBM Plex Sans** for the interface.
-- **JetBrains Mono** for code, window titles, the status line and numbers (tabular figures).
-- **Shippori Mincho** for the display greeting and the sparing decorative kanji: workspace numerals 一…六, one per window title, achievement seals.
+- **Inter** (variable) for all interface text.
+- **JetBrains Mono** only for code, terminal-style window titles, the status line and the fetch panel.
 
-The Japanese font is cut to the 52 characters actually used. That is 42 KB instead of ~120 unicode-range files that could add up to over 1 MB. Run `npm run kanji` after adding a decorative character.
+Sizes are semantic tokens in `styles.css` (`text-meta` … `text-h1`). They are set in rem, so the student's text-size setting (94 %, 100 %, 112.5 % or 125 %) scales everything:
+
+| Token | Size | Used for |
+|---|---|---|
+| `meta` | 13 px | secondary metadata |
+| `small` | 14 px | labels, table headers |
+| `ui` | 15 px | navigation, buttons |
+| `body` | 16 px | body text, student names, table text |
+| `lead` | 18 px | exercise instructions |
+| `h3` | 22 px | section headings |
+| `h2` | 30 px | page headings |
+| greeting | 36–48 px | homepage greeting (fluid) |
+
+The editor uses 16 px.
+- **Shippori Mincho** for the display greeting and the sparing decorative kanji: workspace numerals 一…七, one per window title, achievement seals.
+
+The Japanese font is cut to the 53 characters actually used. That is 42 KB instead of ~120 unicode-range files that could add up to over 1 MB. Run `npm run kanji` after adding a decorative character.
 
 **Windows.**
 - `.win` gives the translucent panel, blur, thin border and the Hyprland active border. The active border appears on hover, on focus, or when the window is marked active.
@@ -137,8 +186,8 @@ Measured on this machine with Chrome against the production build (`vite preview
 | … after the fixes below | **78 ms** | **391 ms** |
 | Leaderboard category switch, click → second frame (first version) | ~20 ms | up to 293 ms |
 | … after the fixes below | **8–16 ms** | **25–73 ms** |
-| Slowest keystroke in the editor, input → next paint (Event Timing API) | 32 ms | — |
-| Long tasks during the full smoke run | max 88 ms, none over 200 ms | — |
+| Slowest keystroke in the editor, input → next paint (Event Timing API) | 24 ms (iteration 2) | — |
+| Long tasks during the full smoke run | max 98 ms, none over 200 ms (iteration 2) | — |
 
 Fixes made after measuring:
 - **Lazy screens.** A `lazy()` screen always suspends on its first render, and React then holds the fallback for about 300 ms, even if the chunk is already cached. Now every chunk is prefetched while the browser is idle, starting with the editor. Once it arrives, the real component replaces the lazy one, so later navigation never suspends.
@@ -159,7 +208,7 @@ Bundle sizes (gzip):
 | App shell | 152 KB JS + 43 KB CSS | Always. It includes React, Motion and the curriculum outline. |
 | Each secondary screen | 2–6 KB | Lazily, when the screen is needed or while idle. |
 | Workspace (CodeMirror with HTML/CSS) | 204 KB | Prefetched while idle. |
-| Fonts | Plex 3×23 KB, JetBrains Mono 40 KB, kanji 42 KB split by glyph | Only the files the page uses. |
+| Fonts | Inter variable 47 KB (Latin), JetBrains Mono 40 KB, kanji 42 KB split by glyph | Only the files the page uses. |
 
 `npm run build` then `node scripts/smoke.mjs` runs 17 interaction checks. They cover sign-in, solving an exercise live, sync states, focus mode, quiz keyboard flow, leaderboard pagination, Studio's lock and preview rules, and the teacher busy state. The current result is 17/17 PASS with no console errors.
 
@@ -196,7 +245,7 @@ Old and new clients can run side by side. Rollback stays exactly as today. Addin
   - The HTML samples show their check labels as "integratsiyada" (to be checked after integration).
   - The other 199 practice steps open with a placeholder, although the course tree, explorer and progress show all 260 real steps.
 - **Sync.** All sync states are simulated. Conflict recovery is only represented by its status and wording.
-- **Art.** The wallpapers are procedural vector art in an ukiyo-e / lo-fi style, not hand-painted anime illustrations. Commissioned or licensed artwork can replace any scene later without code changes: a wallpaper is a spec plus a renderer.
+- **Art.** The wallpapers are still procedural placeholders, not the painted art you asked for. The image slot is built and tested, but the paintings themselves must be supplied: see [ARTWORK-BRIEF.md](ARTWORK-BRIEF.md).
 - **Rewards.** Avatar frames, badges and titles are visual placeholders. Achievement progress is mock data.
 - **Teacher dashboard.**
   - Only the O‘quvchilar (students) section is built.

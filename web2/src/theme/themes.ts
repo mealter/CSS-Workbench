@@ -1,7 +1,7 @@
 import type { EditorScheme, ThemeDefinition, WallpaperSpec } from './types';
 
 const FONTS = {
-  ui: "'IBM Plex Sans', system-ui, sans-serif",
+  ui: "'Inter Variable', system-ui, sans-serif",
   mono: "'JetBrains Mono Variable', ui-monospace, monospace",
   display: "'Shippori Mincho', 'Yu Mincho', serif",
 };
@@ -150,7 +150,7 @@ export const THEMES: ThemeDefinition[] = [
   {
     ...base, id: 'overclock', name: 'Overclock', kanji: '電', tagline: 'Fosfor terminal va tezlik. CSS kursi yakuni.',
     unlock: { kind: 'achievement', achievementId: 'css-done' }, wallpaperId: 'overclock', editorSchemeId: 'phosphor',
-    fonts: { ...FONTS, ui: FONTS.mono }, window: { radius: 2, border: 1.5, gap: 10, titlebar: 'minimal' },
+    window: { radius: 2, border: 1.5, gap: 10, titlebar: 'minimal' },
     decor: { kanji: false, particles: 'none', grain: false },
     colors: { bg: '#030506', surface: '#071012', surfaceAlt: '#0d1b1e', overlay: '#0a1517', ink: '#d6fff0', inkMuted: '#8ec9b5', inkFaint: '#679c8a',
       line: '#00ffa326', lineStrong: '#00ffa355', accent: '#00ffa3', accentInk: '#00140c', accent2: '#ff4fd8',
