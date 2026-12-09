@@ -35,7 +35,7 @@ async function request(action,fields={}){
     headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields}),signal:AbortSignal.timeout(30000)});
   const data=await response.json().catch(()=>({}));
   if(response.status===401)endSession();
-  if(!response.ok)throw Error(data.message||'Xizmat javob bermadi. Birozdan so‘ng qayta urining.');
+  if(!response.ok)throw Object.assign(Error(data.message||'Xizmat javob bermadi. Birozdan so‘ng qayta urining.'),{status:response.status});
   return data;
 }
 // Serialize controls so a late search or reset cannot show another student's receipt.
@@ -143,7 +143,13 @@ async function openStudent(id){
   }
 }
 async function modify(action,fields={}){
-  const id=active,version=sessionVersion;await request(action,{username:id,revision:detail.revision,...fields});
+  const id=active,version=sessionVersion;
+  try{await request(action,{username:id,revision:detail.revision,...fields});}
+  catch(e){
+    // The student saved meanwhile (common during a lesson): load the current record so the next press applies.
+    if(e.status===409&&version===sessionVersion){await openStudent(id);throw Error('O‘quvchi shu payt ishlayapti, ma’lumotlar yangilandi. Amalni yana bir marta bosing.');}
+    throw e;
+  }
   if(version===sessionVersion)await openStudent(id);
 }
 byId('rename').onclick=()=>run(()=>modify('teacherRename',{name:byId('alias').value}));

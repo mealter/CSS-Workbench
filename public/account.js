@@ -8,7 +8,7 @@ function createAccount({legacyKey,topics,read,restore,activity}) {
   const htmlCount=steps.size-cssCount;
   let user='',revision=0,dirty=false,busy=false,registering=false,timer=0,delay=0,conflict=null,serial=0,closing=false;
   let lastSnapshot='',localOK=true,inFlight=null;
-  let draftKey='',base='',otherKey='',invalid=false;
+  let draftKey='',base='',otherKey='',invalid=false,pendingSent='';
   const identityKey=legacyKey+'.session-change';
   window.addEventListener('storage',event=>{
     if(event.key===identityKey) location.reload();
@@ -27,8 +27,11 @@ function createAccount({legacyKey,topics,read,restore,activity}) {
     el('lastSync').textContent='Oxirgi sinxronlash: '+date.toLocaleString('uz-UZ');
   }
   const prefix=()=>legacyKey+'.'+user+'.draft.';
+  // Key-order-independent form (the database does not keep object key order).
+  const sorted=v=>Array.isArray(v)?v.map(sorted):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):v;
+  const canonical=text=>{try{return JSON.stringify(sorted(JSON.parse(text)));}catch{return '';}};
   function persist() {
-    try {localStorage.setItem(draftKey,JSON.stringify({state:read(),revision,base}));localOK=true;return true;}
+    try {localStorage.setItem(draftKey,JSON.stringify({state:read(),revision,base,...(pendingSent?{inflight:pendingSent}:{})}));localOK=true;return true;}
     catch {localOK=false;status('Qurilmada joy yetarli emas. Sahifani yopmang.');return false;}
   }
   async function api(action,data={},keepalive=false) {
@@ -74,7 +77,7 @@ function createAccount({legacyKey,topics,read,restore,activity}) {
   }
   // Merge individual lesson keys against the common saved version. Changes
   // on different devices can then coexist even when they belong to different courses.
-  function mergeSnapshot(cloud,preference) {
+  function mergeSnapshot(cloud,preference,clashes) {
     let original;
     try {original=JSON.parse(base);} catch {original=null;}
     // Older drafts did not store a common ancestor. Preserve non-overlapping
@@ -90,7 +93,7 @@ function createAccount({legacyKey,topics,read,restore,activity}) {
         const prior=original[field][key],left=local[field][key],right=cloud.state[field][key];
         const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
         const changedLocal=!equal(left,prior),changedCloud=!equal(right,prior);
-        if(changedLocal && changedCloud && !equal(left,right) && !preference)return null;
+        if(changedLocal && changedCloud && !equal(left,right)){if(!preference)return null;clashes?.add(key);}
         const choice=typeof preference==='object' ? preference[key.startsWith('html-')?'html':'css'] : preference;
         const value=changedLocal && changedCloud && !equal(left,right) ? (choice==='local'?left:right) : (changedLocal?left:right);
         if(value!==undefined)merged[field][key]=value;
@@ -98,6 +101,64 @@ function createAccount({legacyKey,topics,read,restore,activity}) {
     }
     return protect(merged);
   }
+  // Two copies changed the same lesson differently (for example home and school). Saving never stops for this:
+  // the server-confirmed copy stays active for those lessons, every other change from both copies is merged, and
+  // the differing versions are kept in this browser (per account, up to 5 per lesson) so nothing is discarded.
+  // Restoring swaps one lesson only; the version it replaces is kept in its place, and a confirmed completion is
+  // never removed by a restore.
+  const backupKey=()=>legacyKey+'.'+user+'.device-copy';
+  const KEEP=5,same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  function pick(state,keys){const out={};for(const k of keys)out[k]={done:state.done[k],code:state.code[k],answers:state.answers[k]};return out;}
+  function put(state,versions){for(const [k,v] of Object.entries(versions))for(const f of ['done','code','answers']){if(v[f]===undefined)delete state[f][k];else state[f][k]=v[f];}return state;}
+  const content=v=>({done:v.done,code:v.code,answers:v.answers});
+  function readCopy(){
+    try{const c=JSON.parse(localStorage.getItem(backupKey())||'null');if(!c?.other||typeof c.other!=='object')return {other:{}};
+      for(const k of Object.keys(c.other))if(!Array.isArray(c.other[k]))c.other[k]=[{from:'device',at:c.at||0,...c.other[k]}];
+      return c;}catch{return {other:{}};}
+  }
+  function writeCopy(copy){try{localStorage.setItem(backupKey(),JSON.stringify({v:2,other:copy.other}));return true;}catch{return false;}}
+  // Adds a version to a lesson's list unless an identical one is already kept (newest first, at most KEEP).
+  function keep(copy,key,version){
+    const list=(copy.other[key]||[]).filter(v=>!same(content(v),content(version)));
+    copy.other[key]=[version,...list].slice(0,KEEP);
+  }
+  function showRecovered(){
+    const copy=readCopy(),current=user?protect(read()):null,items=[];
+    if(current)for(const [k,list] of Object.entries(copy.other)){
+      if(!steps.has(k))continue;
+      list.forEach((v,i)=>{if(!same(content(v),pick(current,[k])[k]))items.push([k,i,v]);});
+    }
+    el('recovered').hidden=!items.length;if(!items.length)return;
+    el('recoveredText').textContent='Ba’zi mashqlar ikki joyda turlicha o‘zgartirilgan. Hozir ochiq turgani — serverda saqlangan nusxa. Quyidagi tugmalardagi nusxalar faqat shu brauzerda saqlangan; tanlasangizgina serverga yuboriladi:';
+    el('recoveredList').replaceChildren(...items.slice(0,15).map(([k,i,v])=>{
+      const b=document.createElement('button');b.type='button';b.className='btn small';b.dataset.key=k;b.dataset.index=String(i);
+      const when=v.at?' ('+new Date(v.at).toLocaleString('uz-UZ',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+')':'';
+      b.textContent='↺ '+(steps.get(k).title||k)+' — '+(v.from==='server'?'avvalgi server nusxasi':'shu qurilmadagi nusxa')+when;
+      b.onclick=()=>swapCopy(k,i);return b;}));
+  }
+  function swapCopy(key,index=0){
+    const copy=readCopy(),chosen=copy.other[key]?.[index];if(!chosen||conflict)return;
+    const current=protect(read()),now=pick(current,[key])[key],next=content(chosen);
+    // A completion the server already confirmed stays completed whichever code version is open.
+    if(now.done&&!next.done){next.done=true;if(steps.get(key)?.questions)next.answers=now.answers;}
+    copy.other[key].splice(index,1);
+    if(!same(content(now),next))copy.other[key].unshift({from:'server',at:Date.now(),...now});
+    copy.other[key]=copy.other[key].slice(0,KEEP);
+    if(!writeCopy(copy))return;   // never swap if the replaced version could not be kept
+    restore(protect(put(current,{[key]:next})));
+    changed(true);showRecovered();
+  }
+  function autoResolve(cloud){
+    const clashes=new Set(),local=protect(read());
+    if(!mergeSnapshot(cloud,'cloud',clashes))return false;
+    const copy=readCopy(),at=Date.now();
+    for(const [k,v] of Object.entries(pick(local,clashes)))keep(copy,k,{from:'device',at,...v});
+    // If the device versions cannot be stored, stop and ask (the old prompt) rather than drop them.
+    if(!writeCopy(copy))return false;
+    adoptSnapshot(cloud,'cloud');showRecovered();
+    return true;
+  }
+  el('recoveredClose').onclick=()=>{el('recovered').hidden=true;};
   function adoptSnapshot(cloud,preference) {
     const merged=mergeSnapshot(cloud,preference);
     if(!merged)return false;
@@ -117,25 +178,26 @@ function createAccount({legacyKey,topics,read,restore,activity}) {
   async function send(keepalive) {
     if(!navigator.onLine){status(offline);return;}
     const version=serial, sent=JSON.stringify(read());
-    clearTimeout(timer);busy=true;status(saving);
+    clearTimeout(timer);busy=true;status(saving);pendingSent=sent;
     try {
       const payload={expectedUser:user,state:JSON.parse(sent),revision};
       const small=keepalive && new Blob([JSON.stringify(payload)]).size<60000;
       const result=await api('saveProgress',payload,small);
       revision=result.revision;base=sent;delay=0;stamp(result);
+      pendingSent='';
       if(version===serial){dirty=false;localStorage.removeItem(draftKey);updatePercent(result.percentage);status(saved);}
       else {persist();status('Sinxronlash kutilmoqda');queue(0);}
     } catch(e) {
       if(e.status===401){location.reload();return;}
       if(e.status===409) {
-        try {const cloud=await api('getProgress',{expectedUser:user});if(!adoptSnapshot(cloud))showConflict(cloud);return;} catch(err){if(err.status===401){location.reload();return;}}
+        try {const cloud=await api('getProgress',{expectedUser:user});if(!adoptSnapshot(cloud)&&!autoResolve(cloud))showConflict(cloud);return;} catch(err){if(err.status===401){location.reload();return;}}
       }
       invalid=e.status===413||e.status===422;
       if(invalid){status(e.message);return;}
       delay=Math.min(120000,Math.max(2000,delay*2));
       status(!navigator.onLine?offline:failed);
       queue(delay+Math.floor(Math.random()*delay/2));
-    } finally {busy=false;status(el('sync').textContent);}
+    } finally {busy=false;pendingSent='';status(el('sync').textContent);}
   }
   function listDrafts() {
     return Object.keys(localStorage).filter(k=>k.startsWith(prefix()) && k!==draftKey);
@@ -194,11 +256,13 @@ function createAccount({legacyKey,topics,read,restore,activity}) {
     if(dirty){
       revision=cached?cached.revision:snapshot.revision;
       if(cached && revision!==snapshot.revision)base=typeof cached.base==='string'?cached.base:'';
+      // The tab was closed while a save was in flight and that save reached the server: it is the common ancestor.
+      if(cached && typeof cached.inflight==='string' && canonical(cached.inflight)===canonical(cloudBase)){revision=snapshot.revision;base=cloudBase;}
       persist();status('Sinxronlash kutilmoqda');
-      if(revision!==snapshot.revision && lastSnapshot!==cloudBase){if(!adoptSnapshot(snapshot))showConflict(snapshot);}
+      if(revision!==snapshot.revision && lastSnapshot!==cloudBase){if(!adoptSnapshot(snapshot)&&!autoResolve(snapshot))showConflict(snapshot);}
       else {revision=snapshot.revision;base=cloudBase;queue(0);}
     }else{localStorage.removeItem(draftKey);status(saved);}
-    showImport();
+    showImport();showRecovered();
     el('password').value=el('confirmation').value='';
     // Activity analytics run beside coursework and can never fail it.
     try{activity?.start(user);}catch{}
@@ -345,7 +409,7 @@ function createAccount({legacyKey,topics,read,restore,activity}) {
       corrections=cloud.overrides||{};
       // The editor remains live during this explicit refresh.
       if(dirty){
-        if(cloud.revision!==revision && !adoptSnapshot(cloud))showConflict(cloud);
+        if(cloud.revision!==revision && !adoptSnapshot(cloud) && !autoResolve(cloud))showConflict(cloud);
         return;
       }
       revision=cloud.revision;base=JSON.stringify(cloud.state);
@@ -360,7 +424,7 @@ function createAccount({legacyKey,topics,read,restore,activity}) {
     finally{busy=false;status(el('sync').textContent);if(dirty&&!conflict)queue(0);}
   }
   function flushOnLeave(){
-    if(dirty){persist();if(navigator.onLine && !delay)sync(true);}
+    if(dirty){persist();if(navigator.onLine && !conflict)sync(true);}
   }
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushOnLeave();});
   window.addEventListener('pagehide',flushOnLeave);

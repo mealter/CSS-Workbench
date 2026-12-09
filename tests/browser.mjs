@@ -35,7 +35,8 @@ try{
   const b=await browser.newContext(),q=await open(b);await sign(q,'student01');await route(q,'borders-1');await q.waitForSelector('#ta');
   assert.equal(await q.inputValue('#ta'),'/* draft */');
   await a.setOffline(true);await p.fill('#ta','/* offline */');await q.fill('#ta','/* newer */');await synced(q);
-  await a.setOffline(false);await p.waitForSelector('#resolve');await p.click('#keepLocal');await synced(p);
+  await a.setOffline(false);await p.waitForSelector('#recovered:not([hidden])');assert.equal(await p.inputValue('#ta'),'/* newer */','saved copy opens; saving never stops');
+  await p.click('#recoveredList button');await synced(p);assert.equal(await p.inputValue('#ta'),'/* offline */','one click restores the device version');
   f.control.quota=true;await p.fill('#ta','/* quota */');await p.waitForFunction(()=>document.querySelector('#sync').textContent.includes('xatolik'));
   f.control.quota=false;await synced(p);await q.reload();await q.waitForSelector('#ta');assert.equal(await q.inputValue('#ta'),'/* quota */');
   const curriculum=await p.evaluate(()=>TOPICS.flatMap(t=>t.steps.map((s,i)=>({path:t.id+'-'+(i+1),id:t.id+'/'+s.id,quiz:s.questions?.map(q=>q.answer)}))));

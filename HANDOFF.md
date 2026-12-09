@@ -217,3 +217,20 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
     - New `tests/postgres-curriculum-expansion.mjs`.
     - Hardcoded old totals updated in `curriculum-migration`, `teacher-completion`, `postgres-completion` and `html-browser`.
     - All suites pass; `activity-browser` failed once with a sync-conflict message and passed on rerun.
+  - **Status:** committed `2eccfef`, not released (waiting for owner approval).
+- 2026-12-09 — Claude: **asset versioning + update notice** (owner approved), committed `bb43bfa`, not released.
+  - See `docs/CACHING-AND-UPDATES.md`.
+  - After changing `public/`, `server/` or `netlify/functions/`, run `node ops/stamp-assets.mjs`; the release script refuses stale stamps.
+- 2026-12-09 — Claude: **reliability investigation** (missing coursework / missing activity). See `docs/RELIABILITY-INVESTIGATION.md`.
+  - **Production (read-only, anonymous counts):**
+    - 11/12 active students reported analytics; the two without reports match pages opened before the analytics release.
+    - 3–4 students' whole lesson never reached the server while their analytics kept arriving.
+  - **Root cause (reproduced):** a leftover device draft meeting a newer saved copy made the page show the "Nusxani tanlang" prompt, which stopped all saving until the student chose. A close during an in-flight save created such drafts.
+  - **Fixes:**
+    - Non-blocking automatic merge that keeps the device's differing versions, with a one-click swap per lesson.
+    - In-flight state kept in the draft.
+    - A final save always attempted on close.
+    - Teacher page refreshes on 409.
+    - Anonymous `workbench_activity_rejected` log.
+  - **Tests:** `tests/recovery-safety.mjs` (owner's 9 safety conditions), `tests/cross-device-sync.mjs`, `tests/teacher-during-class.mjs`.
+  - **Student recovery instructions** are in the doc.

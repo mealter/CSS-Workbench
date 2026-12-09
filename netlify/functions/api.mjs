@@ -111,6 +111,8 @@ export default async function handler(req,context) {
     return reply(await sheets('save',{user,fingerprint,state:b.state,summary,revision:b.revision}));
   } catch(e) {
     // Never log a request, username, token, upstream body, error stack or credential.
+    // Refused analytics reports were invisible before: count them by status and reason only (no identity).
+    if(action==='activityReport'&&e.status)console.warn(JSON.stringify({event:'workbench_activity_rejected',status:e.status,reason:e.reason||'request_rejected'}));
     if(['register','login','changePassword','teacherLogin','teacherReset'].includes(action) || !e.status)
       console.warn(JSON.stringify({event:'workbench_auth',action:['register','login','changePassword','teacherLogin','teacherReset'].includes(action)?action:'service',
         status:e.status||503,reason:e.reason||(e.status?'request_rejected':'service_unavailable'),ref:logRef(account)}));

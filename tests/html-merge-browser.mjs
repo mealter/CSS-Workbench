@@ -23,7 +23,8 @@ try{
   await q.reload();await q.waitForSelector('#ta');await at(q,...css);
   await a.setOffline(true);await p.fill('#ta','/* CSS local */');await at(p,...html);await p.fill('#ta','<p>HTML local</p>');
   await q.fill('#ta','/* CSS cloud */');await saved(q);await a.setOffline(false);
-  await p.waitForSelector('#resolve:not([hidden])');p.once('dialog',d=>d.accept());await p.click('#useCloud');await saved(p);
+  // Clash on the CSS lesson: the saved copy stays active, the HTML change from this device merges, saving continues.
+  await p.waitForSelector('#recovered:not([hidden])');assert.equal(await p.locator('#resolve').isHidden(),true);await saved(p);
   state=JSON.parse(preview.f.tabs.Progress.rows[1][5]);
   assert.equal(state.code['borders/border-style'],'/* CSS cloud */');assert.equal(state.code['html-intro/greeting'],'<p>HTML local</p>');
   await q.reload();await q.waitForSelector('#ta');await a.setOffline(true);await p.fill('#ta','<p>Yopilgan qoralama</p>');await p.close();
@@ -32,7 +33,9 @@ try{
     const draft=JSON.parse(localStorage.getItem(key));delete draft.base;localStorage.setItem(key,JSON.stringify(draft));
   }}catch{}});
   p=await a.newPage();await p.route('https://fonts.**',r=>r.abort());await p.goto(preview.origin);await p.waitForSelector('#home');
-  await p.waitForSelector('#resolve:not([hidden])');await p.click('#htmlLocalCssCloud');await saved(p);
+  // A draft without a common ancestor clashes on both lessons; the student restores only the HTML one.
+  await p.waitForSelector('#recovered:not([hidden])');await saved(p);
+  await p.click('#recoveredList button[data-key="html-intro/greeting"]');await saved(p);
   state=JSON.parse(preview.f.tabs.Progress.rows[1][5]);
   assert.equal(state.code['borders/border-style'],'/* CSS later */');assert.equal(state.code['html-intro/greeting'],'<p>Yopilgan qoralama</p>');
   console.log('Cross-course offline, conflict selection and closed-tab drafts merged without overwriting unrelated work.');
