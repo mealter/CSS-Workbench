@@ -34,3 +34,14 @@
     Cache-Control = "no-store"
     Content-Security-Policy = "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
 
+# Integrated interface (web2 → public/v2): the page revalidates like the classic pages; its bundles have hashed names.
+[[headers]]
+  for = "/v2/"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/v2/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex"

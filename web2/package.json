@@ -10,7 +10,10 @@
     "curriculum": "node scripts/extract-curriculum.mjs",
     "shots": "node scripts/screenshots.mjs",
     "kanji": "node scripts/subset-kanji.mjs",
-    "contrast": "node scripts/contrast.mjs"
+    "contrast": "node scripts/contrast.mjs",
+    "build:v2": "node scripts/build-v2.mjs",
+    "verify:v2": "node scripts/build-v2.mjs --verify",
+    "dev:v2": "vite -c vite.v2.config.ts"
   },
   "dependencies": {
     "@codemirror/lang-css": "^6.3.1",

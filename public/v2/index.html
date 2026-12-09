@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="wb-version" content="ed19086f957eeaf0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231f1f28%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 text-anchor=%22middle%22 fill=%22%23e6c384%22%3E%E5%AD%A6%3C/text%3E%3C/svg%3E">
+<title>Web Workbench 2.0</title>
+<!--
+  DOM ownership (docs/frontend-2/INTEGRATION-PLAN.md, "DOM ownership"):
+  * Every element with an id below belongs to the existing engines (public/account.js and the activity notice).
+    React never renders, re-renders, removes or changes these elements or their attributes. It only reads them.
+  * React renders only inside the elements marked data-react-slot. Those elements carry no engine ids.
+  * The engines are the unchanged public/*.js files, loaded with `defer` in the same order as the classic page.
+-->
+<script defer src="/expanded-topics.js?v=773ddc3829"></script>
+<script defer src="/course-checks.js?v=206e11e789"></script>
+<script defer src="/curriculum.js?v=7aa0da6c89"></script>
+<script defer src="/html-engine.js?v=feb3a026c0"></script>
+<script defer src="/html-topics.js?v=6c4826096c"></script>
+<script defer src="/progress-summary.js?v=96694cc95a"></script>
+<script defer src="/activity.js?v=b3d247fab8"></script>
+<script defer src="/account.js?v=a22de3d726"></script>
+<script defer src="/app-update.js?v=ed4b444b80"></script>
+  <script type="module" crossorigin src="/v2/assets/index-DTlNtDHc.js"></script>
+  <link rel="stylesheet" crossorigin href="/v2/assets/index-CTzhP3d6.css">
+</head>
+<body>
+<div class="v2-backdrop" data-react-slot="backdrop"></div>
+
+<main id="auth" class="v2-auth">
+  <div class="v2-auth-clock" data-react-slot="clock"></div>
+  <form id="credentials" class="win v2-auth-card" novalidate>
+    <div class="v2-auth-head"><span class="kanji v2-auth-mark" aria-hidden="true">学</span><div><strong>Web Workbench</strong><h1 id="authTitle">Tizimga kirish</h1></div></div>
+    <label for="username">Foydalanuvchi nomi</label><input id="username" class="field" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="password">Parol</label><input id="password" class="field" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
+    <div id="repeat" hidden><label for="confirmation">Parolni tasdiqlash</label><input id="confirmation" class="field" type="password" autocomplete="new-password"></div>
+    <label class="v2-check"><input type="checkbox" id="visible"> Parolni ko‘rsatish</label>
+    <p id="authMsg" role="status"></p>
+    <button class="btn" data-variant="primary" data-size="lg" id="submitAuth">Tizimga kirish</button>
+    <button class="btn" type="button" id="switchAuth">Ro‘yxatdan o‘tish</button>
+    <p class="v2-auth-note">Parolni unutdingizmi? O‘qituvchingiz uni tiklab beradi.</p>
+  </form>
+</main>
+
+<dialog id="passwordDialog" aria-labelledby="changeTitle" class="win v2-dialog"><form id="changeForm" novalidate>
+  <h2 id="changeTitle">Parolni almashtirish</h2><p id="changeHint"></p>
+  <label for="currentPassword">Joriy parol</label><input id="currentPassword" class="field" type="password" autocomplete="current-password" maxlength="128" required>
+  <label for="newPassword">Yangi parol (8–128 belgi)</label><input id="newPassword" class="field" type="password" autocomplete="new-password" maxlength="128" required>
+  <label for="changeConfirm">Yangi parolni tasdiqlang</label><input id="changeConfirm" class="field" type="password" autocomplete="new-password" maxlength="128" required>
+  <p role="status" id="changeMsg"></p>
+  <div class="v2-row"><button class="btn" data-variant="primary" type="submit">Parolni saqlash</button><button class="btn" type="button" id="closeChange">Bekor qilish</button></div>
+</form></dialog>
+
+<div hidden class="v2-app" id="app" lang="uz">
+  <header class="v2-bar">
+    <nav class="v2-module v2-nav" data-react-slot="nav" aria-label="Bo‘limlar"></nav>
+    <div id="account" class="v2-module v2-account">
+      <span class="v2-sync-icon" data-react-slot="sync-icon"></span>
+      <span id="sync" role="status"></span><span id="pending" hidden></span>
+      <strong id="who"></strong><span id="percent"></span><time id="lastSync"></time>
+      <button id="manualSync" class="btn" data-size="sm" type="button">Hozir sinxronlash</button>
+      <button hidden id="importOld" class="btn" data-size="sm">Eski natijalarni import qilish</button>
+      <button class="btn" data-size="sm" id="activityInfo" type="button" aria-expanded="false" aria-controls="activityNotice">Faollik</button>
+      <button id="openChange" class="btn" data-size="sm" type="button">Parol</button>
+      <button id="logout" class="btn" data-size="sm" type="button">Chiqish</button>
+    </div>
+  </header>
+  <div class="v2-notices">
+    <span id="passwordNotice" role="status"></span>
+    <div id="activityNotice" class="win v2-notice" hidden><p><strong>Faollik qayd etiladi.</strong> Sayt ochiq bo‘lganda o‘quv vaqtingiz va o‘zingiz bajargan topshiriqlar faqat o‘qituvchingiz uchun qayd etiladi.</p><details><summary>Batafsil</summary>Faol, kod yozish, harakatsiz va boshqa oynada o‘tgan vaqt hisoblanadi. Bosilgan tugmalar, kodingiz nusxasi, sichqoncha harakati, boshqa saytlar va ilovalar kuzatilmaydi.</details><button type="button" class="btn" data-size="sm" id="activityOk">Tushunarli</button></div>
+    <div hidden id="resolve" class="win v2-notice" data-tone="conflict"><span id="conflictText"></span>
+      <div class="v2-row"><button id="keepLocal" class="btn" data-size="sm">Shu qurilmadagi nusxani saqlash</button><button id="useCloud" class="btn" data-size="sm">Bulutdagi nusxani olish</button><button id="htmlLocalCssCloud" class="btn" data-size="sm">HTML qurilmadan, CSS bulutdan</button><button id="cssLocalHtmlCloud" class="btn" data-size="sm">CSS qurilmadan, HTML bulutdan</button></div></div>
+    <div hidden id="recovered" class="win v2-notice" role="status"><span id="recoveredText"></span> <span id="recoveredList" class="v2-row"></span> <button id="recoveredClose" class="btn" data-size="sm" type="button">Yopish</button></div>
+  </div>
+  <div class="v2-screen" data-react-slot="screen"></div>
+  <!-- Stable editor host for the activity tracker (phase 3 mounts the editor inside it; it is never re-created). -->
+  <div id="v2EditorHost" class="v2-editor-host" hidden></div>
+</div>
+</body>
+</html>

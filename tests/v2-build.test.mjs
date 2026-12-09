@@ -1,0 +1,37 @@
+// The committed integrated build (public/v2) must match its sources, and its page must keep the engine contract.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {sourceHash} from '../web2/scripts/v2-source.mjs';
+
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const page=read('public/v2/index.html');
+
+test('public/v2 is built from the current web2 sources (run: cd web2; npm run build:v2)',()=>{
+  assert.equal(JSON.parse(read('public/v2/build-info.json')).source,sourceHash());
+});
+
+test('every element account.js manages exists exactly once, outside the React slots',()=>{
+  const ids=[...new Set([...read('public/account.js').matchAll(/el\('([A-Za-z]+)'\)/g)].map(m=>m[1]))];
+  assert.ok(ids.length>=35,'found '+ids.length+' managed ids');
+  const doc=page.replace(/<!--[\s\S]*?-->/g,'');
+  for(const id of [...ids,'activityInfo','activityNotice','activityOk','v2EditorHost'])
+    assert.equal(doc.split('id="'+id+'"').length-1,1,'#'+id);
+  // React slots are empty in the page and carry no ids.
+  for(const m of doc.matchAll(/<([a-z]+)([^>]*data-react-slot="[^"]+"[^>]*)>(.*?)<\/\1>/g)){
+    assert.doesNotMatch(m[2],/\bid=/,'slot has no id');assert.equal(m[3],'','slot is empty');
+  }
+});
+
+test('the integrated page loads the same engine files, in the classic order, before the React bundle',()=>{
+  const scripts=html=>[...html.matchAll(/<script\b[^>]*\bsrc="\/?([a-z0-9-]+\.js)\?v=([0-9a-f]+)"/g)].map(m=>m[1]+'?v='+m[2]);
+  const classic=scripts(read('public/index.html')).filter(s=>!s.startsWith('weekly.js'));   // weekly tests move in phase 4
+  assert.deepEqual(scripts(page),classic);
+  assert.ok(page.indexOf('app-update.js')<page.indexOf('/v2/assets/'),'engines are deferred before the module');
+  assert.match(page,/<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(page,/weekly\.js|fonts\.googleapis/);
+});
+
+test('the classic page does not link to /v2/ (teacher-only access while it is tested)',()=>{
+  for(const p of ['public/index.html','public/leaderboard.html','public/admin.html'])assert.doesNotMatch(read(p),/\/v2\//,p);
+});

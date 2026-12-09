@@ -87,8 +87,19 @@ Several browser suites open the site root (`page.goto(origin)`). To run them aga
 - An achievement backend.
 - Moving the curriculum out of `public/*.js`. The React build reads it from the same globals, so step IDs can never drift.
 
-## Decisions I need from you before phase 0
+## Decisions (owner, 9 December 2026)
 
-1. Committed build output under `public/v2/` (recommended), or a Netlify build step?
-2. Opt-in link for students during phases 1–5, or teacher-only access first?
-3. Keep the classic UI for one term after the switch, or longer?
+1. Commit the compiled output under `public/v2/`, with reproducible builds and automated stale-build checks. Done in phase 0: `npm run build:v2`, `npm run verify:v2`, and `tests/v2-build.test.mjs`.
+2. Keep Netlify's existing publishing configuration. No build step was added; `netlify.toml` only gained `no-cache` and `noindex` headers for `/v2/`.
+3. Develop under `/v2/`.
+4. Teacher-only access first, with selected students later. See PHASE-0.md, blocker 1, for what this can and cannot mean without a backend change.
+5. Keep the classic interface for at least 30 days after the default switch (phase 6).
+
+Phase 0 results, the DOM ownership rules, measurements and open blockers: [PHASE-0.md](PHASE-0.md).
+
+### Corrections to the plan above after phase 0
+
+- **Headers.** `/v2/assets/*` keeps the default revalidating cache. The existing policy test forbids `immutable`; this is PHASE-0.md blocker 4.
+- **Engine-owned markup.** It is static HTML in `web2/integrated/index.html` rather than a React `AccountHost` component. That is stricter: React has no code path to those elements.
+- **`WORKBENCH_UI_PATH`.** It moves to phase 3, when `/v2/` has the classic screens the suites drive.
+- **Phase 3 prerequisite.** Move the inline lesson engine (`runTests`, `renderInto`, router, step flattening) from `public/index.html` into `public/lesson-engine.js`, unchanged (PHASE-0.md blocker 2).
