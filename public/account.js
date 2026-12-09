@@ -32,7 +32,8 @@ function createAccount({legacyKey,topics,read,restore,activity}) {
     catch {localOK=false;status('Qurilmada joy yetarli emas. Sahifani yopmang.');return false;}
   }
   async function api(action,data={},keepalive=false) {
-    const res=await fetch('/api/workbench',{method:'POST',credentials:'same-origin',keepalive,headers:{'Content-Type':'application/json'},
+    const version=(document.querySelector('meta[name="wb-version"]')||{}).content||'';
+    const res=await fetch('/api/workbench',{method:'POST',credentials:'same-origin',keepalive,headers:{'Content-Type':'application/json',...(version?{'X-WB-Version':version}:{})},
       body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(30000)});
     const b=await res.json().catch(()=>null);
     if(!res.ok || !b)throw Object.assign(Error(b?.message||'Server javob bermadi. Ulanishni tekshirib, qayta urining.'),{status:res.status});
@@ -366,7 +367,14 @@ function createAccount({legacyKey,topics,read,restore,activity}) {
   window.addEventListener('online',()=>{delay=0;queue(0);if(user&&!dirty)status(saved);});
   window.addEventListener('offline',()=>{if(user)status(offline);});
   setInterval(()=>{if(dirty&&!busy&&!delay)sync();},60000);
-  return {changed,awarded:key=>corrections[key]===true,async start(){
+  // Used by the update notice: a reload is offered only once the server has confirmed every change.
+  const unsaved=()=>!!user&&(dirty||busy||!!conflict||invalid);
+  async function flush(){
+    if(!user)return true;
+    try{if(busy)await inFlight;if(dirty&&navigator.onLine&&!conflict)await sync();if(busy)await inFlight;}catch{}
+    return !unsaved();
+  }
+  return {changed,unsaved,flush,awarded:key=>corrections[key]===true,async start(){
     loading(true);
     try{const s=await api('getSession',{withProgress:true});await acceptSession(s);}
     catch(e){if(e.status!==401)el('authMsg').textContent=e.status?e.message:'Hisobni yuklab bo‘lmadi. Ulanish va brauzer xotirasini tekshiring.';}

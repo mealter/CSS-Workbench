@@ -2,6 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
+<meta name="wb-version" content="41765920dc432fe5">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Web Workbench</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -295,7 +296,7 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
 
 <style>[hidden]{display:none!important}#boxExplorer{margin:16px 0;padding:10px;border:1px solid currentColor;border-radius:6px}#boxExplorer summary{cursor:pointer}#boxExplorer label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}#boxExplorer input{max-width:100px}.box-scroll{overflow:auto}.box-margin{display:flow-root;width:max-content;background:#ffddb2}.box-border{border:solid #845218;background:#bbd99a}.box-border>div{background:#c6e4ff;color:#17243b;text-align:center}.box-result{display:block;margin-top:6px}
 </style>
-<link rel="stylesheet" href="account.css">
+<link rel="stylesheet" href="account.css?v=d63d1c4d42">
 </head>
 <body>
 <main id="auth"><form id="credentials" class="auth-card" novalidate>
@@ -414,16 +415,17 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
   </section>
 </div>
 
-<link rel="stylesheet" href="weekly.css">
-<script src="expanded-topics.js"></script>
-<script src="course-checks.js"></script>
-<script src="curriculum.js"></script>
-<script src="html-engine.js"></script>
-<script src="html-topics.js"></script>
-<script src="progress-summary.js"></script>
-<script src="activity.js"></script>
-<script src="account.js"></script>
-<script src="weekly.js"></script>
+<link rel="stylesheet" href="weekly.css?v=ccaf9b6c42">
+<script src="expanded-topics.js?v=773ddc3829"></script>
+<script src="course-checks.js?v=206e11e789"></script>
+<script src="curriculum.js?v=7aa0da6c89"></script>
+<script src="html-engine.js?v=feb3a026c0"></script>
+<script src="html-topics.js?v=6c4826096c"></script>
+<script src="progress-summary.js?v=96694cc95a"></script>
+<script src="activity.js?v=b3d247fab8"></script>
+<script src="account.js?v=07be8770c2"></script>
+<script src="weekly.js?v=9389097617"></script>
+<script src="app-update.js?v=ed4b444b80" defer></script>
 <script>
 (function () {
 'use strict';
@@ -1147,6 +1149,13 @@ const account = createAccount({
     route();
   }
 });
+// Update notice guard: coursework must be confirmed by the server, and an unfinished weekly test blocks the reload.
+window.wbUpdateGuard = {
+  weeklyOpen: () => state.view === 'weekly' && Object.keys(localStorage).some(k => k.startsWith('cssworkbench.weekly.')),
+  unsaved: () => account.unsaved() || window.wbUpdateGuard.weeklyOpen(),
+  async flush() { if (window.wbUpdateGuard.weeklyOpen()) return false; return account.flush(); },
+  blockedText: () => window.wbUpdateGuard.weeklyOpen() ? 'Avval haftalik testni yakunlang, keyin yangilang. Javoblaringiz qurilmada saqlanib turibdi.' : ''
+};
 account.start();
 })();
 

@@ -103,6 +103,12 @@ function drawPager(total,pages,start){
   select.onchange=()=>{cardPage.size=+select.value;localStorage.setItem('wb.admin.pageSize',cardPage.size);cardPage.page=1;drawList();};
   label.append(select);nav.append(label);
 }
+// Update notice guard: typed passwords or an unsaved rename are not reloaded away.
+window.wbUpdateGuard={
+  unsaved:()=>[...document.querySelectorAll('input[type=password]')].some(i=>i.value)||(!!detail&&!byId('detail').hidden&&byId('alias').value!==detail.name),
+  flush:async()=>!window.wbUpdateGuard.unsaved(),
+  blockedText:()=>'Kiritilgan ma’lumot hali saqlanmagan. Uni saqlang yoki tozalang, keyin yangilang.'
+};
 byId('query').oninput=byId('sort').onchange=()=>{cardPage.page=1;drawList();};
 function routeStudent(){
   const match=/^#oquvchi\/([a-z0-9_]{1,32})(\/faollik)?$/.exec(location.hash);

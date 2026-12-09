@@ -10,6 +10,19 @@
     Referrer-Policy = "same-origin"
     X-Frame-Options = "DENY"
     Content-Security-Policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
+# Pages always revalidate; their script and stylesheet URLs carry content hashes (ops/stamp-assets.mjs).
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/version.json"
+  [headers.values]
+    Cache-Control = "no-store"
 [[headers]]
   for = "/leaderboard.html"
   [headers.values]

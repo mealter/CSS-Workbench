@@ -54,6 +54,10 @@ export default async function handler(req,context) {
       return reply(await sheets(action,{user,fingerprint:tag,period:b.period,hidden:b.hidden}));
     }
     if(action==='changePassword')return await changePassword(b,user,tag,context);
+    // Which page versions are in use (no identity): page loads report their version; saves from pages older than
+    // the update notice carry no version and are logged as legacy, so outdated open tabs can be counted.
+    const client=/^[0-9a-f]{16}$/.test(req.headers.get('x-wb-version')||'')?req.headers.get('x-wb-version'):'legacy';
+    if(action==='getSession'||(action==='saveProgress'&&client==='legacy'))console.info(JSON.stringify({event:'workbench_client',action,version:client}));
     if(action==='getSession')return reply({user,...await sheets(b.withProgress?'sessionRead':'sessionInfo',{user,fingerprint:tag})});
     if(['weeklyGet','weeklyLatest','weeklySubmit','getWeeklyLeaderboard'].includes(b.action)){
       if(b.expectedUser!==user)fail(401,'Hisob o‘zgardi. Qayta tizimga kiring.');
