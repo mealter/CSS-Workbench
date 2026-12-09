@@ -22,7 +22,7 @@
 <section><h2>O‘quvchilar</h2>
 <div class="line"><label>Qidirish <input id="query" type="search"></label><label>Saralash <select id="sort">
 <option value="name">Ism bo‘yicha</option><option value="registered">Yangi hisoblar</option><option value="css">CSS natijasi</option><option value="html">HTML natijasi</option></select></label></div>
-<div id="cards" class="cards"></div></section></div>
+<div id="cards" class="cards"></div><nav id="cardsPager" class="cards-pager" aria-label="O‘quvchilar sahifalari" hidden></nav></section></div>
 <div id="detail" hidden><button id="back">← O‘quvchilarga qaytish</button>
 <div class="tabs" role="tablist" aria-label="O‘quvchi bo‘limlari"><button type="button" role="tab" id="tabManage" aria-selected="true" aria-controls="managePanel">Hisob va natijalar</button><button type="button" role="tab" id="tabActivity" aria-selected="false" aria-controls="activityPanel">Faollik</button></div>
 <div id="activityPanel" role="tabpanel" aria-labelledby="tabActivity" hidden><section><div id="actPresets" class="chips" role="group" aria-label="Davr"><button type="button" data-preset="bugun" aria-pressed="false">Bugun</button><button type="button" data-preset="kecha" aria-pressed="false">Kecha</button><button type="button" data-preset="hafta" aria-pressed="true">Bu hafta</button><button type="button" data-preset="otgan" aria-pressed="false">O‘tgan hafta</button><button type="button" data-preset="oy" aria-pressed="false">Bu oy</button><button type="button" data-preset="yil" aria-pressed="false">Bu yil</button><button type="button" data-preset="jami" aria-pressed="false">Jami</button><button type="button" data-preset="oraliq" aria-pressed="false">Sana oralig‘i</button></div>

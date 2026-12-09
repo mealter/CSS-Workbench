@@ -15,7 +15,8 @@ const CATS=[
 ];
 const PERIODS=[['today','Bugun'],['week','Bu hafta'],['month','Bu oy'],['year','Bu yil'],['all','Jami']];
 const COOLDOWN=60000;
-const state={cat:'overall',period:'week',role:null,data:new Map(),query:'',loadedAt:0,profile:null,profileAt:0,busy:false};
+const SIZES=[10,20,50],SIZE_KEY='wb.leaderboard.pageSize';
+const state={cat:'overall',period:'week',role:null,data:new Map(),query:'',loadedAt:0,profile:null,profileAt:0,busy:false,page:1,size:SIZES.includes(+localStorage.getItem(SIZE_KEY))?+localStorage.getItem(SIZE_KEY):10};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
 const MONTHS_SHORT=['Yan','Fev','Mar','Apr','May','Iyn','Iyl','Avg','Sen','Okt','Noy','Dek'];
@@ -78,8 +79,8 @@ function controls(){
 }
 $('#cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.cat=b.dataset.cat;sync();};
 $('#periods').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;state.period=b.dataset.period;sync();};
-$('#search').oninput=e=>{state.query=e.target.value.trim().toLowerCase();render();};
-function sync(){history.replaceState(null,'','#'+state.cat+'/'+state.period);controls();load();}
+$('#search').oninput=e=>{state.query=e.target.value.trim().toLowerCase();state.page=1;render();};
+function sync(){state.page=1;history.replaceState(null,'','#'+state.cat+'/'+state.period);controls();load();}
 {
   const [c,p]=location.hash.slice(1).split('/');
   if(CATS.some(x=>x.id===c))state.cat=c;
@@ -198,35 +199,75 @@ function render(){
   let html='';
   if(state.role==='student'&&data.self?.hidden)html+='<p class="banner">Siz umumiy reytingda ko‘rinmaysiz. Natijalaringizni faqat siz va o‘qituvchi ko‘radi. <button type="button" class="link" id="hiddenProfile">Profilda o‘zgartirish</button></p>';
   if(!data.entries.length){board.innerHTML=html+'<div class="state empty"><div class="state-icon" aria-hidden="true">☆</div><h2>Hali o‘quvchilar yo‘q</h2><p>Reyting birinchi o‘quvchi ro‘yxatdan o‘tgach paydo bo‘ladi.</p></div>';wire();return;}
-  const ranks=list.filter(e=>e.rank),rest=list.filter(e=>!e.rank);
+  const ranks=list.filter(e=>e.rank);
   if(q){
     const hits=list.filter(e=>e.name.toLowerCase().includes(q));
-    html+=hits.length?'<ol class="rows">'+hits.map((e,i)=>row(e,cat,max,i)).join('')+'</ol>':
-      '<div class="state empty small"><h2>Hech kim topilmadi</h2><p>«'+esc(state.query)+'» nomli o‘quvchi yo‘q.</p></div>';
+    if(!hits.length){board.innerHTML=html+'<div class="state empty small"><h2>Hech kim topilmadi</h2><p>«'+esc(state.query)+'» nomli o‘quvchi yo‘q.</p></div>';wire();return;}
+    state.view={items:hits,offset:0,cat,max,total:list.length,search:true};
   }else{
     if(!ranks.length)html+='<div class="state empty"><div class="state-icon" aria-hidden="true">◔</div><h2>Bu davrda hali natija yo‘q</h2><p>'+
       (cat.unit==='time'||cat.id==='exercises'?'Darslar boshlangach shu yerda paydo bo‘ladi.':'Birinchi natijalar shu yerda paydo bo‘ladi.')+'</p></div>';
     else html+=podium(ranks.slice(0,3),cat);
-    const more=ranks.slice(3);
-    if(more.length)html+='<ol class="rows">'+more.map((e,i)=>row(e,cat,max,i)).join('')+'</ol>';
-    if(rest.length)html+='<details class="rest"'+(ranks.length?'':' open')+'><summary>Hali natija yo‘q · '+rest.length+' o‘quvchi</summary><ol class="rows">'+rest.map((e,i)=>row(e,cat,max,i)).join('')+'</ol></details>';
+    // The podium stays outside the pages; ranked rows follow, then students without a result yet.
+    const podiumCount=Math.min(3,ranks.length);
+    state.view={items:list.slice(podiumCount),offset:podiumCount,cat,max,total:list.length,search:false};
   }
-  board.innerHTML=html;wire();
+  board.innerHTML=html+'<div id="list"></div>';paint(board);
+  $('#hiddenProfile')?.addEventListener('click',openProfile);
+  renderList();
 }
+// Client-side pages over the already loaded period: changing pages never calls the server.
+function renderList(){
+  const v=state.view,host=$('#list');if(!v||!host)return;
+  const pages=Math.max(1,Math.ceil(v.items.length/state.size));state.page=Math.min(Math.max(1,state.page),pages);
+  const start=(state.page-1)*state.size,slice=v.items.slice(start,start+state.size);
+  const from=v.offset+start+1,to=v.offset+start+slice.length;
+  const summary=v.search?v.items.length+' ta topildi ('+v.total+' o‘quvchidan) · '+(slice.length?(start+1)+'–'+(start+slice.length):'0')+' ko‘rsatilmoqda'
+    :'Jami '+v.total+' o‘quvchi · '+(slice.length?from+'–'+to:'1–'+v.offset)+' ko‘rsatilmoqda';
+  host.innerHTML=(slice.length?'<ol class="rows">'+slice.map((e,i)=>row(e,v.cat,v.max,i)).join('')+'</ol>':'')+pager(pages,summary);
+  wire();
+}
+function pageList(n,cur){
+  if(n<=7)return Array.from({length:n},(_,i)=>i+1);
+  const set=new Set([1,n,cur-1,cur,cur+1].filter(x=>x>=1&&x<=n)),out=[];
+  [...set].sort((a,b)=>a-b).forEach((x,i,a)=>{if(i&&x-a[i-1]>1)out.push(0);out.push(x);});return out;
+}
+function pager(pages,summary){
+  const cur=state.page,arrow=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(d<0?'m15 18-6-6 6-6':'m9 18 6-6-6-6')+'"/></svg>';
+  return '<nav class="pager" aria-label="Sahifalar"><p class="pager-info" id="pagerInfo">'+summary+'</p>'+
+    (pages>1?'<div class="pager-nav"><button type="button" class="pg pg-step" data-page="'+(cur-1)+'"'+(cur===1?' disabled':'')+' aria-label="Oldingi sahifa">'+arrow(-1)+'<span>Oldingi</span></button>'+
+      pageList(pages,cur).map(n=>n?'<button type="button" class="pg" data-page="'+n+'"'+(n===cur?' aria-current="page"':'')+' aria-label="'+n+'-sahifa">'+n+'</button>':'<span class="pg-gap" aria-hidden="true">…</span>').join('')+
+      '<button type="button" class="pg pg-step" data-page="'+(cur+1)+'"'+(cur===pages?' disabled':'')+' aria-label="Keyingi sahifa"><span>Keyingi</span>'+arrow(1)+'</button></div>':'')+
+    '<label class="pager-size">Sahifada <select id="pageSize">'+SIZES.map(n=>'<option'+(n===state.size?' selected':'')+'>'+n+'</option>').join('')+'</select></label></nav>';
+}
+function goPage(n,focus){
+  state.page=n;renderList();
+  const top=$('#list');if(top&&top.getBoundingClientRect().top<0)top.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  if(focus)$('#list .pg[aria-current]')?.focus({preventScroll:true});
+}
+$('#board').addEventListener('click',e=>{const b=e.target.closest('.pg');if(b&&!b.disabled)goPage(+b.dataset.page,true);});
+$('#board').addEventListener('change',e=>{if(e.target.id!=='pageSize')return;state.size=+e.target.value;localStorage.setItem(SIZE_KEY,state.size);state.page=1;renderList();});
 function wire(){
   const board=$('#board');paint(board);
   board.querySelectorAll('.row').forEach(r=>r.style.setProperty('--i',Math.min(+r.dataset.i,14)));
   requestAnimationFrame(()=>board.querySelectorAll('.fill').forEach(f=>f.style.setProperty('--w',f.dataset.w+'%')));
-  $('#hiddenProfile')?.addEventListener('click',openProfile);
   meBar();
 }
 let observer;
 function meBar(){
-  observer?.disconnect();const bar=$('#meBar'),mine=$('#board .me');
-  if(!mine||state.query){bar.hidden=true;return;}
-  const data=state.data.get(state.period),cat=CATS.find(c=>c.id===state.cat),me=ranked(data.entries,cat).find(e=>e.me);
+  observer?.disconnect();const bar=$('#meBar'),data=state.data.get(state.period),v=state.view;
+  const at=v&&!state.query?v.items.findIndex(e=>e.me):-1,onPodium=!!$('#board .place.me');
+  if(state.query||!data||(at<0&&!onPodium)){bar.hidden=true;return;}
+  const cat=CATS.find(c=>c.id===state.cat),me=ranked(data.entries,cat).find(e=>e.me);
   $('#meJump').innerHTML=avatar(me.name,'sm')+'<span>Sizning o‘rningiz</span><b>'+(me.rank?'#'+me.rank:'–')+'</b><span class="mval">'+show(cat,me.v)+'</span>';paint(bar);
-  $('#meJump').onclick=()=>{mine.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});mine.classList.add('flash');setTimeout(()=>mine.classList.remove('flash'),1200);};
+  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+  $('#meJump').onclick=()=>{
+    if(at>=0){const page=Math.floor(at/state.size)+1;if(page!==state.page){state.page=page;renderList();}}
+    const mine=$('#board .me');if(!mine)return;
+    mine.scrollIntoView({behavior:reduce(),block:'center'});mine.classList.add('flash');setTimeout(()=>mine.classList.remove('flash'),1200);
+  };
+  const mine=$('#board .me');
+  if(!mine){bar.hidden=false;return;}
   observer=new IntersectionObserver(([x])=>{bar.hidden=x.isIntersecting;},{threshold:.6});observer.observe(mine);
 }
 

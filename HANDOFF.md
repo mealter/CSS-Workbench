@@ -192,3 +192,12 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
     - The page has no activity tracker, and these calls do not use the 20,000 analytics cap.
     - About 3k Netlify calls a month for the current class.
   - **Tests:** new `tests/class-leaderboard.mjs` ALL PASS (52 synthetic students). Screenshots: `docs/leaderboard-screenshots/`. `tests/preview.mjs` now ignores query strings; the selector in `leaderboard-browser` was updated for the new home-page link.
+- 2026-12-09 — Claude: leaderboard released as deploy `6b18d69f4ad87325b2c8a19f` (commit `0d24d96`, locked, previous `6b18d13714ec8394831a01cf`; backup `production-20261209-091719`). Canary/confirm pending at the time of the next change.
+- 2026-12-09 — Claude: **client-side pagination** (owner request).
+  - **Leaderboard:**
+    - 10 per page by default; 10, 20 or 50; the podium on every page.
+    - Global and tied ranks kept across pages; search covers all students.
+    - Category, period and search reset to page 1; the own-position button opens the right page.
+    - No API calls when paging.
+  - **Teacher dashboard cards:** 20 per page by default; 10, 20 or 50.
+  - **Tests:** new `tests/leaderboard-pagination.mjs` at 23, 52 and 100 students. `class-leaderboard` was updated for the paged own row.

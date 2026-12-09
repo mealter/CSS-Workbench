@@ -151,7 +151,8 @@ try{
   await student.locator('#cats button',{hasText:'Faollik'}).click();
   const topActive=[...week.entries].sort((a,b)=>b.active-a.active||a.name.localeCompare(b.name))[0];
   assert.equal(await student.locator('.place.p1').getAttribute('data-name'),topActive.name);
-  assert.equal(await student.locator('.row.me, .place.me').count(),1,'own row highlighted once');
+  if(!await student.locator('.row.me, .place.me').count())await student.click('#meJump');
+  assert.equal(await student.locator('.row.me, .place.me').count(),1,'own row highlighted once (after jumping to its page)');
   await student.locator('#periods button',{hasText:'Bugun'}).click();await student.waitForFunction(()=>document.querySelector('#subtitle').textContent.includes('Faollik'));
   await student.locator('#periods button',{hasText:'Bu hafta'}).click();
   assert.deepEqual(student.calls,['leaderboard:today'],'each period is fetched once, then reused');

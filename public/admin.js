@@ -73,14 +73,37 @@ function drawList(){
   const cards=byId('cards');cards.replaceChildren();const sort=byId('sort').value;
   const filtered=accounts.filter(a=>a.name.includes(byId('query').value.trim().toLowerCase())).sort((a,b)=>
     sort==='name'?a.name.localeCompare(b.name):sort==='registered'?(Date.parse(b.registered)||0)-(Date.parse(a.registered)||0):b[sort]-a[sort]);
-  for(const a of filtered){
+  const pages=Math.max(1,Math.ceil(filtered.length/cardPage.size));cardPage.page=Math.min(Math.max(1,cardPage.page),pages);
+  const start=(cardPage.page-1)*cardPage.size;
+  for(const a of filtered.slice(start,start+cardPage.size)){
     const card=button('',()=>{location.hash='oquvchi/'+encodeURIComponent(a.id);}),initial=create('span',a.name.slice(0,2).toUpperCase());initial.className='avatar';
     card.append(initial,create('strong',a.name),create('small',a.status==='expired'?'Parol muddati tugagan':a.status==='temporary'?'Vaqtinchalik parol':a.status==='issue'?'Tekshiruv kerak':'Faol hisob'),
       bar('HTML',a.html),bar('CSS',a.css),create('small','Oxirgi sinxronlash · '+date(a.updated)));cards.append(card);
   }
   if(!filtered.length)cards.textContent='O‘quvchi topilmadi.';
+  drawPager(filtered.length,pages,start);
 }
-byId('query').oninput=byId('sort').onchange=drawList;
+// Client-side pages over the list already loaded by teacherList; no extra requests.
+const cardPage={page:1,size:[10,20,50].includes(+localStorage.getItem('wb.admin.pageSize'))?+localStorage.getItem('wb.admin.pageSize'):20};
+function drawPager(total,pages,start){
+  const nav=byId('cardsPager');nav.replaceChildren();nav.hidden=!total;if(!total)return;
+  const cur=cardPage.page,go=n=>{cardPage.page=n;drawList();byId('cards').scrollIntoView({block:'start'});byId('cardsPager').querySelector('[aria-current]')?.focus({preventScroll:true});};
+  nav.append(create('span',total+' o‘quvchidan '+(start+1)+'–'+Math.min(total,start+cardPage.size)+' ko‘rsatilmoqda'));
+  const button=(label,fn)=>{const b=create('button',label);b.type='button';b.onclick=fn;return b;};
+  if(pages>1){
+    const group=create('span');group.className='pages';
+    const step=(label,n,off)=>{const b=button(label,()=>go(n));b.disabled=off;return b;};
+    group.append(step('‹ Oldingi',cur-1,cur===1));
+    const shown=pages<=7?Array.from({length:pages},(_,i)=>i+1):[...new Set([1,pages,cur-1,cur,cur+1].filter(n=>n>=1&&n<=pages))].sort((a,b)=>a-b);
+    shown.forEach((n,i)=>{if(i&&n-shown[i-1]>1)group.append(create('span','…'));const b=button(String(n),()=>go(n));if(n===cur)b.setAttribute('aria-current','page');b.setAttribute('aria-label',n+'-sahifa');group.append(b);});
+    group.append(step('Keyingi ›',cur+1,cur===pages));nav.append(group);
+  }
+  const label=create('label','Sahifada '),select=create('select');
+  for(const n of [10,20,50]){const o=create('option',String(n));o.selected=n===cardPage.size;select.append(o);}
+  select.onchange=()=>{cardPage.size=+select.value;localStorage.setItem('wb.admin.pageSize',cardPage.size);cardPage.page=1;drawList();};
+  label.append(select);nav.append(label);
+}
+byId('query').oninput=byId('sort').onchange=()=>{cardPage.page=1;drawList();};
 function routeStudent(){
   const match=/^#oquvchi\/([a-z0-9_]{1,32})(\/faollik)?$/.exec(location.hash);
   if(match&&match[1]===active&&detail){ActivityUI.student(active,match[2]?'activity':'manage');return;}

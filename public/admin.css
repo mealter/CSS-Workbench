@@ -123,3 +123,5 @@ label.inline{display:inline-flex;flex-direction:column;gap:.2rem;margin:0;font-s
 @media (prefers-reduced-motion:reduce){#resetSubmit .spin{animation-duration:2s}}
 
 .head-actions{display:flex;gap:.6rem;align-items:center}.lb-link{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border-radius:.45rem;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(135deg,#4f46e5,#8b5cf6)}
+
+.cards-pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0 0 1rem}.cards-pager .pages{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}.cards-pager button{min-width:44px;min-height:44px;padding:0 .7rem}.cards-pager button[aria-current=page]{background:#1d6f63;color:#fff;border-color:#1d6f63}.cards-pager button:disabled{opacity:.45;cursor:not-allowed}.cards-pager select{min-height:44px;margin-left:.4rem;width:auto}

@@ -18,6 +18,17 @@ Signed-in students and the signed-in teacher can open the class leaderboard. Stu
 - Teacher-awarded steps count towards completion, as everywhere else, and are shown separately as "+N o‘qituvchi".
 - Activity before analytics started is never invented. The page says from which date activity has been recorded.
 
+## Pagination (client-side)
+- **Page size:** the leaderboard shows the podium (top three) on every page, then 10 rows per page. Students can choose 10, 20 or 50, and the choice is remembered in this browser.
+- **Controls:** previous, next and page numbers (with … for long ranges), plus "Jami N o‘quvchi · A–B ko‘rsatilmoqda".
+- **Ranks:** each row keeps its global rank, and tied ranks continue across page boundaries. Students without a result yet come after the ranked rows.
+- **Search** covers every student and shows the matching students' global ranks.
+- **Resets:** changing the category, period or search returns to page 1.
+- **Own position:** "Sizning o‘rningiz" stays visible while the student's row is on another page; clicking it opens that page and highlights the row.
+- **No server calls:** changing pages or page size never calls the server; it uses the period already loaded.
+- **Teacher dashboard:** the student cards are paginated the same way (default 20; 10, 20 or 50). Search and sort return to page 1, and the page size is kept after opening a student.
+- **Tests:** `tests/leaderboard-pagination.mjs` runs at 23, 52 and 100 synthetic students.
+
 ## Privacy (enforced on the server)
 - **Peer fields:** a student response contains only display name, HTML/CSS/overall completion, active time, coding time, genuine exercises and quizzes, the teacher-award count and the current streak. It contains no identifiers, idle or away time, sessions, live state, lessons or raw rows; `tests/class-leaderboard.mjs` asserts this.
 - **Opting out:** in *Mening profilim*, "Umumiy reytingda ko‘rinmaslik" (`students.metadata.leaderboardHidden`) removes the student from every student's view. The student still sees their own numbers and profile. The teacher view lists everyone and marks hidden students *yashirin*.
