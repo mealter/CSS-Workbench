@@ -9,13 +9,15 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH});
 const page=await browser.newPage({viewport:{width:1440,height:900}});
 const refs=JSON.parse(await fs.readFile(new URL('reference-solutions.json',import.meta.url)));
 const records=topics.flatMap(t=>t.sections.flatMap(s=>s.steps.map(e=>({topic:t.id,...e}))));
-assert.equal(records.length,129);
+assert.equal(records.length,183);
 const questions=records.flatMap(x=>x.questions||[]);
-assert.equal(questions.length,121);
+assert.equal(questions.length,151);
 const fresh=records.filter(s=>!['borders','margins'].includes(s.topic));
-assert.equal(fresh.filter(s=>s.kind==='debug').length,20);
+assert.equal(fresh.filter(s=>s.kind==='debug').length,28);
+assert.equal(records.filter(s=>['backgrounds','text-formatting','text-shadow'].includes(s.topic)&&!s.questions).length,45);
+assert.equal(records.filter(s=>['backgrounds','text-formatting','text-shadow'].includes(s.topic)).flatMap(s=>s.questions||[]).length,30);
 assert.ok(fresh.flatMap(s=>s.questions||[]).every(q=>new Set(q.options).size===4 && q.options[q.answer] && q.why));
-assert.equal(new Set(records.map(s=>s.topic+'/'+s.id)).size,129);
+assert.equal(new Set(records.map(s=>s.topic+'/'+s.id)).size,183);
 try{
   await page.route('https://fonts.**',r=>r.abort());
   await page.route(preview.origin+'/',async r=>{
@@ -41,6 +43,17 @@ try{
       ['width/fractions','.half{width:100px}.three{width:150px}',false],
       ['outline-topic/keyboard-ring','.field,.send{outline:3px solid navy;outline-offset:3px}',false],
       ['syntax/first-rule','h1 {color:rgb(0 0 255)}',true],
+      ['backgrounds/paper-texture','.letter{background-image:url(/bg/paper.svg)}',true],
+      ['backgrounds/paper-texture','.letter{background-image:url("bg/tree.svg")}',false],
+      ['backgrounds/corner-tree','.note{background:url(bg/tree.svg) no-repeat 100% 0}',true],
+      ['backgrounds/corner-tree','.note{background-image:url(bg/tree.svg);background-repeat:no-repeat;background-position:left top}',false],
+      ['backgrounds/shorthand','.tip{background-color:#fffbe6;background-image:url(bg/tree.svg);background-repeat:no-repeat;background-position:right top}',false],
+      ['text-formatting/line-height','.article{line-height:28.8px}',true],
+      ['text-formatting/line-height','.article{line-height:2}',false],
+      ['text-shadow/colored','.title{text-shadow:red 2px 2px}',true],
+      ['text-shadow/colored','.title{text-shadow:2px 3px red}',false],
+      ['text-shadow/double-glow','.party{text-shadow:0 0 5px #0000ff,0 0 3px #ff0000}',false],
+      ['text-shadow/no-shadow','.panel{text-shadow:none}.price{text-shadow:none}',false],
     ]){
       const [id,step]=key.split('/'),s=TOPICS.find(t=>t.id===id).steps.find(s=>s.id===step);
       if(!s || checkFixture(s,css).every(r=>r.ok)!==expected)failures.push(key+' control');
@@ -93,6 +106,6 @@ try{
     }
   }
   assert.deepEqual(failures,[]);
-  console.log('All reference alternatives, starters, focused keyboard navigation, 74 goal images and eight review captures verified.');
+  console.log('All reference alternatives, starters, focused keyboard navigation, 119 goal images and eight review captures verified.');
 }finally{await browser.close();preview.close();}
 

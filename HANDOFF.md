@@ -206,3 +206,14 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
   - Backup `production-20261209-094555`.
   - The owner's canary passed 13 checks; `-Stage confirm` recorded it. This confirms the shared leaderboard as well.
   - Rollback: `ops/12-cutover.ps1 -Site production -Stage publish -DeployId 6b18d69f4ad87325b2c8a19f`.
+- 2026-12-09 — Claude: **CSS curriculum expansion** (owner P2): new topics Fonlar (`backgrounds`, 15 exercises / 10 questions), Matnni formatlash (`text-formatting`, 20 / 15) and Matn soyasi (`text-shadow`, 10 / 5), added after Box model. Details in `docs/CSS-EXPANSION.md`.
+  - **Assets:** images bundled in `public/bg/*.svg`. Two new check modes in `course-checks.js`: `image` and `same`. 45 goal images.
+  - **Progress:**
+    - No existing ID changed. The CSS course grew from 129 to 183 steps, so CSS percentages drop for everyone; completed work is unchanged.
+    - `teacherList` and the progress snapshots now recompute summaries from the current curriculum instead of trusting the stored summary.
+    - "Yangi" markers appear on the home page, the course and topic pages, and the teacher controls.
+  - **Tests:**
+    - `tests/curriculum.mjs` now expects 183 records and 151 questions, plus 11 controls for the new modes.
+    - New `tests/postgres-curriculum-expansion.mjs`.
+    - Hardcoded old totals updated in `curriculum-migration`, `teacher-completion`, `postgres-completion` and `html-browser`.
+    - All suites pass; `activity-browser` failed once with a sync-conflict message and passed on rerun.

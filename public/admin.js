@@ -217,7 +217,7 @@ function drawCurriculum(){
     box.dataset.topic=quizGroup.dataset.topic=topic.id;box.open=open.has('topics/'+topic.id);quizGroup.open=open.has('quizzes/'+topic.id);
     const topicKeys=topic.sections.flatMap(section=>section.steps.map(step=>topic.id+'/'+step.id));
     const doneCount=topicKeys.filter(effective).length;
-    box.append(create('summary',topic.title+' · '+doneCount+'/'+topicKeys.length+' · '+pct(doneCount/topicKeys.length)));
+    box.append(create('summary',(topic.isNew?'Yangi · ':'')+topic.title+' · '+doneCount+'/'+topicKeys.length+' · '+pct(doneCount/topicKeys.length)));
     quizGroup.append(create('summary',topic.title));
     const actions=create('div');actions.className='line';
     actions.append(button('Mavzuni 100% yakunlash',()=>complete(topicKeys,topic.title+' mavzusidagi barcha mashq va testlar bajarilgan deb belgilansinmi?')),

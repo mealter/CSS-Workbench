@@ -70,7 +70,7 @@ try{
 
   // 1. Practical only reproduces the reported plateau (plus this student's genuine quiz pass).
   const practicalOnly=await edit(practical,true);
-  assert.equal(practicalOnly.percentage,(104+1)/129);assert.equal(practicalOnly.htmlPercentage,85.7);
+  assert.equal(practicalOnly.percentage,(149+1)/183);assert.equal(practicalOnly.htmlPercentage,85.7);
   assert.equal(Object.hasOwn(practicalOnly.overrides,p1),false,'genuine completion is not re-labelled as a teacher award');
   // 2. Quiz awards complete the course to exactly 100% without inventing answers.
   const full=await edit(quizzes,true);

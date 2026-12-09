@@ -142,7 +142,9 @@ async function operation(c,op,b,secret,marker,deferred){
     if(op.startsWith('teacherActivity')){await analytics();return teacherActivity({rows},op,b,+now);}
     if(op==='teacherLeaderboard'){await rows("SET LOCAL statement_timeout = '5s'");return leaderboard({rows},{period:b.period,teacher:true},+now);}
     if(op==='teacherSearch'||op==='teacherList'){
-      const data=await rows('SELECT s.id,s.login,s.metadata,s.verifier,p.summary,p.updated FROM students s JOIN progress p ON p.student=s.id ORDER BY s.id');
+      const data=await rows('SELECT s.id,s.login,s.metadata,s.verifier,p.summary,p.original,p.overrides,p.updated FROM students s JOIN progress p ON p.student=s.id ORDER BY s.id');
+      // Percentages come from the current curriculum, so added lessons count at once (stored summaries refresh on the next save).
+      if(op==='teacherList')for(const s of data){try{s.summary=curriculum.validate(curriculum.applyOverrides(s.original,s.overrides),s.overrides);}catch{}}
       if(op==='teacherSearch'){
         const matches=data.filter(s=>s.login.includes(b.query)||s.id.includes(b.query));
         return {total:matches.length,accounts:matches.slice(b.offset,b.offset+20).map(s=>({user:s.id,ref:ref(s.id),issues:unpack(s.verifier).until?[unpack(s.verifier).until<=+now?'temp_expired':'temp_active']:[]}))};
@@ -226,8 +228,8 @@ async function operation(c,op,b,secret,marker,deferred){
   if(!p)reject(503,'missing_progress');
   const revision=Number(p.revision),original=p.original,overrides=p.overrides;
   const state=curriculum.applyOverrides(original,overrides);
-  curriculum.validate(state,overrides);
-  const summary=p.summary, snapshot={state,revision,lastUpdated:p.updated,percentage:summary.percentage,totalSteps:summary.lessons+summary.quizzes,htmlMarks:summary.html.marks,htmlTotal:summary.html.lessons+summary.html.quizzes,htmlPercentage:Math.round(summary.html.percentage*1000)/10};
+  // Recomputed from the current curriculum: a stored summary predates any lessons added since the last save.
+  const summary=curriculum.validate(state,overrides), snapshot={state,revision,lastUpdated:p.updated,percentage:summary.percentage,totalSteps:summary.lessons+summary.quizzes,htmlMarks:summary.html.marks,htmlTotal:summary.html.lessons+summary.html.quizzes,htmlPercentage:Math.round(summary.html.percentage*1000)/10};
   if(['create','authFinish','read','sessionRead'].includes(op))return {...snapshot,...identity,...(s&&s.login!==id?{displayName:s.login}:{}),...(Object.keys(overrides).length?{overrides}:{})};
   if(op==='teacherSnapshot'||op==='teacherDetail'){
     const detail={...snapshot,original,overrides,undo:p.undo};
