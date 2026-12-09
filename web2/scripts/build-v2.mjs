@@ -19,14 +19,17 @@ run([bin('vite/bin/vite.js'),'build','-c','vite.v2.config.ts','--logLevel','warn
 fs.writeFileSync(path.join(out,'build-info.json'),JSON.stringify({source:sourceHash()})+'\n');
 if(!verify){run([path.join(root,'ops/stamp-assets.mjs')]);process.exit(0);}
 
+// Git may check text files out with CRLF on Windows: compare them with line endings normalised.
+const lf=s=>s.split('\r\n').join('\n');
 // index.html carries the content stamps written by ops/stamp-assets.mjs; compare it with the stamps removed.
-const unstamp=s=>s.replace(/(\b(?:src|href)="\/?[a-z0-9-]+\.(?:js|css))\?v=[0-9a-f]+"/g,'$1"').replace(/<meta name="wb-version" content="[0-9a-f]*">/,'<meta name="wb-version" content="">').replace(/\r\n/g,'\n');
+const unstamp=s=>lf(s).replace(/(\b(?:src|href)="\/?[a-z0-9-]+\.(?:js|css))\?v=[0-9a-f]+"/g,'$1"').replace(/<meta name="wb-version" content="[0-9a-f]*">/,'<meta name="wb-version" content="">');
 const list=dir=>fs.readdirSync(dir,{recursive:true}).map(String).filter(f=>fs.statSync(path.join(dir,f)).isFile()).map(f=>f.split(path.sep).join('/')).sort();
 const a=list(committed),b=list(out),diff=[];
 for(const f of new Set([...a,...b])){
   if(!a.includes(f)||!b.includes(f)){diff.push(f+' (only in '+(a.includes(f)?'committed':'fresh')+' build)');continue;}
   let x=fs.readFileSync(path.join(committed,f)),y=fs.readFileSync(path.join(out,f));
   if(f==='index.html'){x=unstamp(x.toString());y=unstamp(y.toString());}
+  else if(/\.(js|css|json|html|svg)$/.test(f)){x=lf(x.toString());y=lf(y.toString());}
   if(Buffer.compare(Buffer.from(x),Buffer.from(y)))diff.push(f);
 }
 fs.rmSync(out,{recursive:true,force:true});
