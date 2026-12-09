@@ -110,3 +110,14 @@ label.inline{display:inline-flex;flex-direction:column;gap:.2rem;margin:0;font-s
   html:has(body.printing),body.printing{background:#fff!important}
   @page{margin:1.6cm}
 }
+
+/* Password reset feedback */
+.form-status{margin:.6rem 0;padding:.55rem .8rem;border-left:4px solid #2563eb;border-radius:4px;background:color-mix(in srgb,#2563eb 9%,transparent);animation:fade .15s}
+.form-status[data-kind=error]{border-color:#c2410c;background:color-mix(in srgb,#c2410c 10%,transparent);font-weight:600}
+.form-status{color:var(--text)}.form-status[data-kind=error]{color:#9a3412}#receipt .ok-line{color:#15803d}
+@media(prefers-color-scheme:dark){.form-status[data-kind=error]{color:#fdba74}#receipt .ok-line{color:#4ade80}}
+#resetSubmit .spin{display:none;width:1em;height:1em;margin-right:.45em;vertical-align:-.15em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+#resetSubmit[aria-busy=true] .spin{display:inline-block}#resetSubmit:disabled{opacity:.75;cursor:progress}
+#receipt .ok-line{margin:0 0 .3rem;font-weight:700}#receipt:focus{outline:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#resetSubmit .spin{animation-duration:2s}}

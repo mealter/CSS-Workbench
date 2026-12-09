@@ -39,8 +39,9 @@
 <div id="manualFields" hidden><label for="temporary">Yangi parol (8–128 belgi)</label><input id="temporary" type="password" autocomplete="new-password" maxlength="128">
 <label for="confirmTemporary">Yangi parolni tasdiqlang</label><input id="confirmTemporary" type="password" autocomplete="new-password" maxlength="128"></div>
 <p id="resetHint">Avvalgi parol va ochiq seanslar bekor qilinadi. O‘quvchi 24 soat ichida kirib, yangi parol tanlashi kerak.</p>
-<button class="primary">Parolni yangilashni tasdiqlash</button></form>
-<div id="receipt" hidden role="status"><p id="receiptText"></p><output id="issued"></output>
+<p id="resetStatus" class="form-status" role="status" aria-live="polite" hidden></p>
+<button class="primary" id="resetSubmit"><span class="spin" aria-hidden="true"></span><span class="label">Parolni yangilashni tasdiqlash</span></button></form>
+<div id="receipt" hidden role="status" tabindex="-1"><p class="ok-line">O‘quvchi paroli muvaffaqiyatli yangilandi.</p><p id="receiptText"></p><output id="issued"></output>
 <button id="dismiss" type="button">Yopish</button></div></section>
 <section><details><summary>Kabinet parolini yangilash</summary><form id="changeAdmin"><label>Joriy parol<input id="current" type="password" autocomplete="current-password" required></label><label>Yangi parol<input id="replacement" type="password" autocomplete="new-password" minlength="14" required></label><button>Parolni saqlash</button></form></details></section><section><h2>Kirish jurnali</h2><button type="button" id="eventsButton">So‘nggi yozuvlarni ko‘rish</button>
 <ul id="events" aria-live="polite"></ul></section></div></main><div id="printReport" class="print-report"></div></body></html>

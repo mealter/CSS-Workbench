@@ -12,7 +12,7 @@ let accounts=[],active='',detail=null,expiryTimer,sessionVersion=0;
 function clearRecovery(){
   byId('resetForm').reset();byId('resetForm').hidden=false;byId('manualFields').hidden=true;
   byId('resetHint').textContent='Vaqtinchalik parol 24 soat amal qiladi. O‘quvchi parolini almashtirishi kerak.';
-  byId('receipt').hidden=true;byId('issued').textContent=byId('receiptText').textContent='';
+  byId('receipt').hidden=true;byId('issued').textContent=byId('receiptText').textContent='';resetState('');
   byId('selected').textContent='';byId('recovery').hidden=true;
 }
 function endSession(){
@@ -253,16 +253,45 @@ byId('changeAdmin').onsubmit=e=>{e.preventDefault();run(async()=>{
   await request('teacherPassword',{currentPassword:byId('current').value,password:byId('replacement').value});endSession();byId('notice').textContent='Yangi parolingiz bilan kiring.';
 });};
 byId('method').onchange=()=>{byId('resetHint').textContent=byId('method').value==='permanent'?'Doimiy parol tayinlanadi. Avvalgi seanslar bekor qilinadi.':'Vaqtinchalik parol 24 soat amal qiladi. O‘quvchi parolini almashtirishi kerak.';byId('manualFields').hidden=byId('method').value==='auto';byId('temporary').value=byId('confirmTemporary').value='';};
-byId('resetForm').onsubmit=e=>{e.preventDefault();run(async()=>{
+// Password reset: feedback stays inside the form (the page notice is far above it), invalid input
+// never reaches the API, and the button is disabled while one request is in flight.
+function resetState(kind,text){
+  const status=byId('resetStatus'),button=byId('resetSubmit'),busy=kind==='busy';
+  status.hidden=!text;status.textContent=text||'';status.dataset.kind=kind||'';
+  button.disabled=busy;button.setAttribute('aria-busy',String(busy));
+  for(const id of ['method','temporary','confirmTemporary'])byId(id).disabled=busy;
+}
+function resetProblem(){
+  if(byId('method').value==='auto')return null;
+  const password=byId('temporary').value,confirmation=byId('confirmTemporary').value;
+  if(password.length<8||!password.trim())return ['temporary','Parol kamida 8 ta belgidan iborat bo‘lishi kerak.'];
+  if(password.length>128)return ['temporary','Parol 128 ta belgidan oshmasligi kerak.'];
+  if(password!==confirmation)return ['confirmTemporary','Kiritilgan parollar bir-biriga mos emas.'];
+  return null;
+}
+byId('resetForm').oninput=()=>{if(byId('resetStatus').dataset.kind==='error')resetState('');};
+byId('resetForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(byId('resetSubmit').disabled)return;
+  const problem=resetProblem();
+  if(problem){resetState('error',problem[1]);byId(problem[0]).focus();return;}
   const username=byId('selected').textContent,mode=byId('method').value,version=sessionVersion;
   const fields=mode!=='auto'?{password:byId('temporary').value,confirmation:byId('confirmTemporary').value}:{};
-  const result=await request('teacherReset',{username,mode,...fields});
+  resetState('busy','Parol yangilanmoqda...');
+  let result;
+  try{result=await request('teacherReset',{username,mode,...fields});}
+  catch(err){
+    if(version!==sessionVersion||byId('dashboard').hidden){byId('notice').textContent='Seansingiz tugagan. Qayta tizimga kiring.';return;}
+    const offline=err instanceof TypeError||err.name==='TimeoutError';
+    resetState('error','Parolni yangilashda xatolik yuz berdi. Qayta urinib ko‘ring. '+(offline?'Ulanish uzildi: avval o‘quvchi hisobini qayta oching, parol o‘zgargan bo‘lishi mumkin.':err.message));
+    byId('resetSubmit').focus();return;
+  }
   if(version!==sessionVersion)return;
-  byId('resetForm').reset();byId('resetForm').hidden=true;
+  resetState('');byId('resetForm').reset();byId('resetForm').hidden=true;
   byId('issued').textContent=result.temporaryPassword||'';
-  byId('receiptText').textContent=mode==='permanent'?'Doimiy parol tayinlandi.':'Parolni '+username+' ga shaxsan bering. Amal qilish muddati: '+new Date(result.until).toLocaleString('uz-UZ')+'.';
-  byId('receipt').hidden=false;
-});};
+  byId('receiptText').textContent=mode==='permanent'?'Doimiy parol tayinlandi. O‘quvchining avvalgi seanslari bekor qilindi.':'Parolni '+username+' ga shaxsan bering. Amal qilish muddati: '+new Date(result.until).toLocaleString('uz-UZ')+'.';
+  byId('receipt').hidden=false;byId('receipt').focus();
+};
 byId('dismiss').onclick=()=>{clearRecovery();return run(()=>openStudent(active));};
 byId('eventsButton').onclick=()=>run(async()=>{
   const version=sessionVersion,{events}=await request('teacherEvents');if(version!==sessionVersion)return;

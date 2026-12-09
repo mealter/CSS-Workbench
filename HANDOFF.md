@@ -149,4 +149,23 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
     - Analytics transactions use a 2 s lock timeout and a 5 s statement timeout. They do not piggyback on coursework saves.
     - Tests: `postgres-activity` ALL PASS (11 groups); `activity-browser` ALL PASS (12 scenarios, including a 1-hour run with 13–14 uploads and the switch); regressions rerun and PASS.
     - Estimate: the current class is ≈45k of 125k calls per month. See `docs/ACTIVITY-ANALYTICS.md`.
-  - **Owner decision pending:** approval to commit, apply 002 and release with `-Stage release`, then canary and `-Stage confirm`.
+  - **Deployed 2026-12-09 (owner approval):**
+    - Backup `production-20261209-000903.dump.dpapi` (restore row-identical).
+    - 002 rehearsed on the restored copy, then applied to production in 0.45 s with a 3 s lock timeout: version 2, enabled, cap 20 000, runtime-only grants.
+    - Commit `ff5353d` released as deploy `6b18cd40b55d17beb8c18767` (locked; previous `6b1729943b506f510722a7eb`).
+    - Owner canary pending, so not confirmed. `activity-browser` ALL PASS (12) on the released code.
+- 2026-12-09 — Claude: **teacher password-reset hotfix** (owner report: "nothing visibly happens").
+  - **Cause:** every dashboard error went to `#notice` at the top of the page, far above the reset form at the bottom. The page also went inert with no indicator. A short password (server rule 8–128) was rejected by the server with a message the teacher never saw. The server and both reset modes were correct.
+  - **Fix** (`public/admin.html`, `admin.js`, `admin.css`):
+    - Inline status in the form, with Uzbek messages for too short, blank and mismatched passwords. Invalid input sends no request.
+    - "Parol yangilanmoqda..." with a spinner; the button is disabled, so only one request is sent.
+    - Success line "O‘quvchi paroli muvaffaqiyatli yangilandi."
+    - Errors show "Parolni yangilashda xatolik yuz berdi. Qayta urinib ko‘ring." plus the server reason, and the button is restored.
+    - An expired teacher session ends the dashboard with "Seansingiz tugagan. Qayta tizimga kiring."
+    - Server rules unchanged.
+  - **Test:** new `tests/password-reset-browser.mjs` (PostgreSQL, Chrome, 360 px) covers permanent, manual temporary and generated resets:
+    - The new password works; the old one is rejected (401); old sessions end.
+    - Progress, weekly attempts and activity rows are byte-identical; the offline draft survives.
+    - Also covers the error, network-failure and expired-session paths.
+    - Screenshots: `docs/password-reset-screenshots/`.
+  - **Regressions:** units 43/43, `auth-browser`, and `postgres-migration` with the dashboard all PASS.
