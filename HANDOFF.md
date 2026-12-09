@@ -234,3 +234,9 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
     - Anonymous `workbench_activity_rejected` log.
   - **Tests:** `tests/recovery-safety.mjs` (owner's 9 safety conditions), `tests/cross-device-sync.mjs`, `tests/teacher-during-class.mjs`.
   - **Student recovery instructions** are in the doc.
+- 2026-12-09 ~11:50 — Claude: **reliability fixes + asset versioning released** (owner approved). Canary and confirm pending.
+  - Live and locked: deploy `6b18f98dec54162b31da7b9c` (commit `98aa6ba`). Recovery deploy `6b18f975f8fc420f45a15856`; previous deploy `6b18dd41d8ec23f46b8e750a`. Backup `production-20261209-114152` (verified).
+  - The CSS curriculum expansion was **held back** by `23608d6` (a revert of `2eccfef`), because `2eccfef` was already on master. Re-apply it after confirmation by reverting `23608d6`.
+  - First attempts: one network blip during polling, then `98aa6ba` fixed the stamp check's output leaking into the deploy id. Nothing was published by the failed attempts.
+  - Live check: version.json `0296f1cf90ca084a`; `/` no-cache, `/version.json` no-store; stamped script URLs.
+  - Rollback: `ops/12-cutover.ps1 -Site production -Stage publish -DeployId 6b18dd41d8ec23f46b8e750a`.
