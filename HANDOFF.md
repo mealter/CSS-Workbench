@@ -250,3 +250,4 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
     - Weekly attempts unchanged (17, same hash). No database migration in this release.
   - CSS steps 129 → 183; class average CSS 39.4%.
   - Rollback: `ops/12-cutover.ps1 -Site production -Stage publish -DeployId 6b18f98dec54162b31da7b9c`.
+- 2026-12-09 08:49:50Z — Owner canary PASS (13 checks) against `6b18fea887780135a48c98ad`. **CSS curriculum expansion CONFIRMED** (`-Stage confirm` recorded). Development stopped. Next: UI modernization and responsiveness, to be planned separately.
