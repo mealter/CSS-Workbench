@@ -22,6 +22,7 @@ function endSession(){
   accounts=[];active='';detail=null;
   for(const id of ['cards','topics','quizzes','weekly','history','events','profile','student','stats','percentages','bulk'])byId(id).replaceChildren();
   byId('alias').value='';byId('detail').hidden=true;byId('overview').hidden=false;clearRecovery();
+  if(window.ActivityUI)ActivityUI.reset();
 }
 function startSession(until){
   byId('dashboard').hidden=byId('signOut').hidden=false;byId('teacherLogin').hidden=true;
@@ -60,6 +61,8 @@ function bar(label,value){const wrap=create('label',label+' · '+pct(value)),met
 async function list(){
   const version=sessionVersion,result=await request('teacherList');if(version!==sessionVersion)return;
   accounts=result.accounts;active='';detail=null;clearRecovery();byId('overview').hidden=false;byId('detail').hidden=true;drawList();
+  // Activity analytics load separately and never block the dashboard.
+  ActivityUI.overview();
 }
 function drawList(){
   const count=accounts.length,average=k=>pct(accounts.reduce((sum,a)=>sum+a[k],0)/(count||1));
@@ -79,8 +82,9 @@ function drawList(){
 }
 byId('query').oninput=byId('sort').onchange=drawList;
 function routeStudent(){
-  const match=/^#oquvchi\/([a-z0-9_]{1,32})$/.exec(location.hash);
-  return match?openStudent(match[1]):list();
+  const match=/^#oquvchi\/([a-z0-9_]{1,32})(\/faollik)?$/.exec(location.hash);
+  if(match&&match[1]===active&&detail){ActivityUI.student(active,match[2]?'activity':'manage');return;}
+  return match?openStudent(match[1]).then(()=>{if(active===match[1])ActivityUI.student(active,match[2]?'activity':'manage');}):list();
 }
 byId('back').onclick=()=>{location.hash='';};
 window.addEventListener('hashchange',()=>{if(!byId('dashboard').hidden)run(routeStudent);});

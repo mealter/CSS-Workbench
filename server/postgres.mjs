@@ -2,6 +2,7 @@ import pg from 'pg';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {isDeepStrictEqual as same} from 'node:util';
 import curriculum from './progress.cjs';
+import {activityReport,teacherActivity,budget,countCall} from './activity.mjs';
 
 let pool;
 export function connectionOptions(uri){
@@ -47,6 +48,8 @@ export async function postgresOperation(op,b,secret){
     await c.query('ROLLBACK').catch(()=>{});
     if(e.storageError)return {protocol:2,...e.storageError};
     if(e.code==='23505')return {protocol:2,error:409,reason:'record_changed'};
+    // Activity analytics before db/002-activity.sql is applied: the feature is simply unavailable.
+    if(e.code==='42P01'&&/ctivity/.test(op))return {protocol:2,error:404,reason:'activity_unavailable'};
     throw Error('Database unavailable');
   }finally{c.release();}
 }
@@ -80,6 +83,25 @@ async function operation(c,op,b,secret,marker,deferred){
   }
   const namespace=()=>rows('SELECT pg_advisory_xact_lock(184795,1)');
   if(op==='stagingInfo')return {staging:marker};
+  // Analytics: short timeouts (they wait for nothing coursework holds) and one count per call, after COMMIT.
+  const analytics=async()=>{
+    await rows("SET LOCAL lock_timeout = '2s'");await rows("SET LOCAL statement_timeout = '5s'");
+    const state=await budget({rows},+now);
+    deferred.push(async()=>{await countCall((sql,args)=>c.query(sql,args),+now);return null;});
+    return state;
+  };
+  if(op==='activityReport'){
+    // Analytics never lock the student or progress row, so they cannot delay a coursework save.
+    const gate=await analytics();
+    if(!gate.enabled)reject(404,'activity_disabled');
+    if(gate.over)reject(404,'activity_budget');
+    const s=await one('SELECT id,verifier,metadata FROM students WHERE id=$1',b.user),cred=s&&unpack(s.verifier);
+    if(!cred||!equal(mac(secret,cred.hash+(s.metadata.nonce?':'+s.metadata.nonce:'')),b.fingerprint))reject(401,'student_session');
+    if(cred.until)reject(403,'change_required');
+    const answer=await activityReport({rows},b.report,+now,s.id);
+    if(answer.error)reject(answer.error,answer.reason);
+    return answer;
+  }
   let teacher;
   if(op.startsWith('teacher')){
     teacher=await one('SELECT * FROM teacher WHERE singleton FOR UPDATE');
@@ -102,6 +124,7 @@ async function operation(c,op,b,secret,marker,deferred){
       await audit(teacher.actor,null,'teacher_password',null,null);return {};
     }
     if(op==='teacherEvents')return {events:await rows('SELECT at,reason,ref FROM diagnostics ORDER BY seq DESC LIMIT 40')};
+    if(op.startsWith('teacherActivity')){await analytics();return teacherActivity({rows},op,b,+now);}
     if(op==='teacherSearch'||op==='teacherList'){
       const data=await rows('SELECT s.id,s.login,s.metadata,s.verifier,p.summary,p.updated FROM students s JOIN progress p ON p.student=s.id ORDER BY s.id');
       if(op==='teacherSearch'){

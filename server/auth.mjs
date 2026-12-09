@@ -1,6 +1,7 @@
 import {createHash,createHmac,randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
 import progress from './progress.cjs';
+import {SLOT,validDate} from './activity.mjs';
 
 const derive=promisify(scrypt);
 const studentCookie='__Host-workbench',teacherCookie='__Host-workbench-teacher';
@@ -70,7 +71,10 @@ const messages={
   backend_config:'Hisoblar xizmati sozlanmagan. O‘qituvchi sayt sozlamalarini tekshirishi kerak.',
   upgrading:'Hisoblar xizmati yangilanmoqda. Qoralamangizni saqlang va birozdan so‘ng qayta urining.',
   record_changed:'Jadval yozuvi o‘zgardi. Qayta urining.',
-  invalid_progress:'Hisob natijalarini o‘qib bo‘lmadi. O‘qituvchi jadvalni tekshirishi kerak.'
+  invalid_progress:'Hisob natijalarini o‘qib bo‘lmadi. O‘qituvchi jadvalni tekshirishi kerak.',
+  activity_unavailable:'Faollik statistikasi hali yoqilmagan.',
+  activity_disabled:'Faollik statistikasi o‘chirilgan.',
+  activity_budget:'Bu oy uchun faollik statistikasi limiti tugadi.'
 };
 async function googleOperation(op,data){
   const endpoint=process.env.GAS_URL;
@@ -193,7 +197,8 @@ export async function teacher(req,b,context){
   const legacyActions=['teacherSearch','teacherReset'];
   if(!process.env.ADMIN_PASSWORD_HASH && !legacyActions.includes(b.action))
     fail(503,'Kabinet uchun foydalanuvchi nomi va parolni sozlang.','teacher_configuration');
-  if(process.env.WORKBENCH_RECOVERY_ONLY==='1' && !['teacherSearch','teacherList','teacherDetail'].includes(b.action))fail(503,messages.upgrading,'upgrading');
+  const activity=['teacherActivityLive','teacherActivityStudent','teacherActivityInterval','teacherActivitySettings'];
+  if(process.env.WORKBENCH_RECOVERY_ONLY==='1' && !['teacherSearch','teacherList','teacherDetail',...activity].includes(b.action))fail(503,messages.upgrading,'upgrading');
   if(b.action==='teacherPassword'){
     if(!process.env.ADMIN_PASSWORD_HASH || !strongTeacherPassword(b.password) || b.password===b.currentPassword)
       fail(400,'Yangi parol kamida 14 belgidan iborat bo‘lsin. Harf hamda raqam yoki boshqa belgi ishlating.');
@@ -204,6 +209,26 @@ export async function teacher(req,b,context){
     return reply({},200,'',teacherCookie);
   }
   if(b.action==='teacherList')return reply(await sheets('teacherList',auth));
+  // Activity analytics: read-only, teacher session required (checked above and again in storage).
+  if(activity.includes(b.action)){
+    if(process.env.WORKBENCH_STORAGE!=='postgres')fail(404,messages.activity_unavailable,'activity_unavailable');
+    // WORKBENCH_ACTIVITY=off is the deploy-level stop: student reports are refused without a database call.
+    if(b.action==='teacherActivityLive')return reply({...await sheets(b.action,auth),serverOff:process.env.WORKBENCH_ACTIVITY==='off'});
+    if(b.action==='teacherActivitySettings'){
+      if(Object.keys(b).sort().join(',')!=='action,enabled'||typeof b.enabled!=='boolean')fail(400,'Sozlama yaroqsiz.');
+      return reply(await sheets(b.action,{...auth,enabled:b.enabled}));
+    }
+    if(b.action==='teacherActivityStudent'){
+      const user=normalized(b.username),{from,to,yearFrom}=b;
+      if(!nameOK(user)||![from,to,yearFrom].every(validDate)||from>to||yearFrom>to||Date.parse(to)-Math.min(Date.parse(from),Date.parse(yearFrom))>3700*86400000)
+        fail(400,'Sanalar oralig‘ini tekshiring.');
+      return reply(await sheets(b.action,{...auth,user,from,to,yearFrom}));
+    }
+    const from=typeof b.from==='string'?Date.parse(b.from):NaN,to=typeof b.to==='string'?Date.parse(b.to):NaN;
+    if(!Number.isFinite(from)||!Number.isFinite(to)||from%SLOT||to%SLOT||to<=from||to-from>7*86400000)
+      fail(400,'Vaqt oralig‘ini tekshiring (5 daqiqalik qadam, ko‘pi bilan 7 kun).');
+    return reply(await sheets(b.action,{...auth,from:new Date(from).toISOString(),to:new Date(to).toISOString()}));
+  }
   if(['teacherDetail','teacherRename','teacherRevoke','teacherEdit','teacherUndo','teacherWeekly'].includes(b.action)){
     const user=normalized(b.username);
     if(!nameOK(user))fail(400,'O‘quvchini tanlang.');

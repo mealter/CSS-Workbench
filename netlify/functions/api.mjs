@@ -2,6 +2,7 @@ import {randomInt} from 'node:crypto';
 import progress from '../../server/progress.cjs';
 import weekly from '../../server/weekly.cjs';
 import {equal,key,mac,session,reply,sheets,teacher,identify,changePassword,logRef} from '../../server/auth.mjs';
+import {validateReport} from '../../server/activity.mjs';
 const {validate,fail}=progress;
 export default async function handler(req,context) {
   let action,account;
@@ -34,6 +35,15 @@ export default async function handler(req,context) {
     if(action==='logout')return reply({},200,'');
     if(action==='register'||action==='login')return await identify(b,context);
     const {user,tag}=session(req);
+    if(action==='activityReport'){
+      // Analytics are independent of coursework: a failure here never affects saves, quizzes or weekly tests.
+      if(process.env.WORKBENCH_STORAGE!=='postgres')return reply({message:'Faollik statistikasi hali yoqilmagan.'},404);
+      if(process.env.WORKBENCH_ACTIVITY==='off')return reply({message:'Faollik statistikasi o‘chirilgan.'},404);
+      if(Buffer.byteLength(raw)>65536)return reply({},413);
+      // A student may only report for the identity of their own signed session.
+      if(b.expectedUser!==user)fail(401,'Hisob o‘zgardi. Qayta tizimga kiring.');
+      return reply(await sheets('activityReport',{user,fingerprint:tag,report:validateReport(b)}));
+    }
     if(action==='changePassword')return await changePassword(b,user,tag,context);
     if(action==='getSession')return reply({user,...await sheets(b.withProgress?'sessionRead':'sessionInfo',{user,fingerprint:tag})});
     if(['weeklyGet','weeklyLatest','weeklySubmit','getWeeklyLeaderboard'].includes(b.action)){

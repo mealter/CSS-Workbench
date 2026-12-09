@@ -1,5 +1,5 @@
 'use strict';
-function createAccount({legacyKey,topics,read,restore}) {
+function createAccount({legacyKey,topics,read,restore,activity}) {
   const el=id=>document.getElementById(id);
   const saved='Barcha o‘zgarishlar saqlandi', saving='Saqlanmoqda...', offline='Internet aloqasi mavjud emas', failed='Sinxronlashda xatolik yuz berdi';
   const login='Tizimga kirish', register='Ro‘yxatdan o‘tish';
@@ -199,6 +199,8 @@ function createAccount({legacyKey,topics,read,restore}) {
     }else{localStorage.removeItem(draftKey);status(saved);}
     showImport();
     el('password').value=el('confirmation').value='';
+    // Activity analytics run beside coursework and can never fail it.
+    try{activity?.start(user);}catch{}
   }
   async function importDraft(key){
     if(busy||conflict||closing) return;
@@ -261,6 +263,7 @@ function createAccount({legacyKey,topics,read,restore}) {
       if(dirty)await sync();
     }
     closing=true;clearTimeout(timer);
+    try{activity?.stop();}catch{}
     try {await api('logout');localStorage.setItem(identityKey,crypto.randomUUID());location.reload();} catch {closing=false;el('app').inert=false;status(failed);queue(2000);}
   };
   function mode() {

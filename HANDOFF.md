@@ -136,3 +136,17 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
   - Kept: sealed DB dumps in `%LOCALAPPDATA%\WorkbenchBackup\db` (latest production `production-20261208-003827`), the sealed snapshots, the env backup and the teacher/runtime credentials in `%LOCALAPPDATA%\WorkbenchProduction`, and both spreadsheet copies (frozen).
   - Closing docs commits pushed with `[skip netlify]`, so no build was triggered.
   - **Ongoing operations, not part of this project:** weekly `ops\10-backup-restore.ps1 -Env production`, resuming Supabase after a holiday pause, and watching the first class. Use `ops/12-cutover.ps1 -Stage release` plus an owner canary and `-Stage confirm` for any future change.
+- 2026-12-08 — Claude (side session, owner spec "student activity analytics"): **implemented and verified locally; NOT committed, NOT deployed, production DB and Netlify env untouched.**
+  - **Added:** `db/002-activity.sql` (additive, guarded, versioned; 7 `workbench.activity_*` tables, runtime grants only); `server/activity.mjs`; gateway actions `activityReport` (student, own session only) and `teacherActivityLive`, `teacherActivityStudent`, `teacherActivityInterval` (teacher session); client tracker `public/activity.js` (monotonic time, 5-minute slots, batch IDs, backoff, pagehide flush, crash adoption, same-browser tab heartbeat, Uzbek privacy notice); dashboard `public/admin-activity.js` and `public/activity-report.js` (Sinf faolligi, Dars hisoboti, Faollik tab with periods, charts, heatmap, PDF/CSV/XLSX parent report).
+  - **Tests:** Node **43/43**; `tests/postgres-activity.mjs` ALL PASS; `tests/activity-browser.mjs` ALL PASS (50 students); postgres-completion, postgres-migration + dashboard, auth-browser and sync-browser PASS.
+  - **Docs:** design, accuracy limits, free-tier estimate, security review and deploy/rollback steps are in `docs/ACTIVITY-ANALYTICS.md`.
+  - **Resource round (same day, owner request):**
+    - Reports every 300 s (±30 s jitter; first at 30 s); local precision unchanged.
+    - Teacher view polls every 120 s, has a manual refresh button and shows each student's status age.
+    - New admin switch *Faollik qaydini o‘chirish* (`activity_meta.enabled`): student pages stop after the next 404 and hold off for 12 h.
+    - Monthly cap `activity_meta.monthly_cap` = 20 000 analytics calls (owner decision, 2026-12-09; Netlify also bills refused, failed and retried calls that this counter does not see), counted after commit. Over the cap, reports are refused and coursework is untouched.
+    - Server-level off switch: `WORKBENCH_ACTIVITY=off`, which needs a release.
+    - Analytics transactions use a 2 s lock timeout and a 5 s statement timeout. They do not piggyback on coursework saves.
+    - Tests: `postgres-activity` ALL PASS (11 groups); `activity-browser` ALL PASS (12 scenarios, including a 1-hour run with 13–14 uploads and the switch); regressions rerun and PASS.
+    - Estimate: the current class is ≈45k of 125k calls per month. See `docs/ACTIVITY-ANALYTICS.md`.
+  - **Owner decision pending:** approval to commit, apply 002 and release with `-Stage release`, then canary and `-Stage confirm`.

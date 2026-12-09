@@ -20,3 +20,9 @@
 #pending{color:var(--fg)}
 #lastSync{font-variant-numeric:tabular-nums}
 @media(max-width:520px){#pending,#lastSync{grid-column:1 / -1}#manualSync{grid-column:1 / -1;justify-self:start}}
+
+.activity-hint{font-size:.85rem;color:var(--muted)}
+.activity-notice{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding-block:8px;border-top:1px solid var(--line);background:var(--surface2);font-size:.85rem;color:var(--fg)}
+.activity-notice p{margin:0;flex:1 1 32rem;max-width:72ch}
+.activity-notice details{display:inline}.activity-notice summary{display:inline;cursor:pointer;color:var(--accent,#2457a4);text-decoration:underline}.activity-notice details[open]{display:block;margin-top:4px}
+@media(max-width:40rem){.activity-notice{font-size:.8rem;padding-block:6px;gap:6px 10px;flex-wrap:nowrap}.activity-notice p{flex:1 1 auto}}

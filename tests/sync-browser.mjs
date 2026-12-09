@@ -17,11 +17,15 @@ try{
   const key='borders/border-style',quiz='borders/quiz-basics';
   row[5]=JSON.stringify({done:{[key]:true,[quiz]:true},answers:{[quiz]:[null]},code:{}});
   row[3]=0.45;
-  const requests=[];
-  p.on('request',r=>{if(r.url().endsWith('/api/workbench')){const action=r.postDataJSON().action;if(action!=='weeklyLatest')requests.push(action);}});
+  const requests=[],analytics=[];
+  // Activity analytics are a separate channel (like weeklyLatest); in Google mode they get 404 once and stop.
+  p.on('request',r=>{if(r.url().endsWith('/api/workbench')){const action=r.postDataJSON().action;if(action==='activityReport')analytics.push(action);else if(action!=='weeklyLatest')requests.push(action);}});
   await p.reload();await p.waitForSelector('#home');await saved(p);
   assert.deepEqual(requests,['getSession','saveProgress']);assert.equal(row[3],1/(row[2]+row[8]));
   assert.equal(JSON.parse(row[5]).done[quiz],undefined);
+  assert.ok(analytics.length<=1,'analytics stop after the Google-mode 404: '+analytics.length);
+  // The first analytics upload leaves 30 s after page start; once sent in Google mode it gets 404 and the page stops.
+  if(analytics.length)assert.equal(await p.evaluate(()=>window.workbenchActivityDebug().disabled),true,'analytics disabled in Google mode');
   assert.equal(await p.textContent('#percent'),'CSS: '+Number((100/(row[2]+row[8])).toFixed(1))+'% · HTML: 0%');
   const htmlPercent=f.tabs.Progress.rows[0].indexOf('HTML Completion (%)');
   row[htmlPercent]=88;requests.length=0;

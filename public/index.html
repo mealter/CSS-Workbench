@@ -303,6 +303,7 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
 <p id="authMsg" role="status"></p><button class="btn primary" id="submitAuth">Tizimga kirish</button>
 <button class="btn" type="button" id="switchAuth">Ro‘yxatdan o‘tish</button>
 <p>Parolingiz esdan chiqdimi? O‘qituvchidan vaqtinchalik parol oling.</p>
+<p class="activity-hint">Kirganingizdan so‘ng Web Workbench ichidagi o‘quv faolligingiz o‘qituvchingiz uchun qayd etiladi.</p>
 <a href="/admin.html">O‘qituvchi kabineti</a></form></main>
 <dialog id="passwordDialog" aria-labelledby="changeTitle" class="auth-card"><form id="changeForm" novalidate>
 <h2 id="changeTitle">Parolni almashtirish</h2><p id="changeHint"></p>
@@ -330,8 +331,9 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
         <button type="button" class="iconbtn" id="nextBtn" aria-label="Keyingi qadam">&#8250;</button>
       </div>
     </div>
-    <div id="account" class="gx"><strong id="who"></strong><span id="percent"></span><span id="sync" role="status"></span><span id="pending" hidden></span><time id="lastSync"></time><button id="manualSync" class="btn small" type="button">Hozir sinxronlash</button><button hidden id="importOld" class="btn small">Eski natijalarni import qilish</button><button class="btn small" id="openChange" type="button">Parolni almashtirish</button><button class="btn small" id="logout">Chiqish</button></div>
+    <div id="account" class="gx"><strong id="who"></strong><span id="percent"></span><span id="sync" role="status"></span><span id="pending" hidden></span><time id="lastSync"></time><button id="manualSync" class="btn small" type="button">Hozir sinxronlash</button><button hidden id="importOld" class="btn small">Eski natijalarni import qilish</button><button class="btn small" id="activityInfo" type="button" aria-controls="activityNotice" aria-expanded="false">Faollik haqida</button><button class="btn small" id="openChange" type="button">Parolni almashtirish</button><button class="btn small" id="logout">Chiqish</button></div>
     <span id="passwordNotice" role="status"></span>
+    <div id="activityNotice" class="activity-notice gx" hidden><p><strong>Faollik qayd etiladi.</strong> Sayt ochiq bo‘lganda o‘quv vaqtingiz va o‘zingiz bajargan topshiriqlar faqat o‘qituvchingiz uchun qayd etiladi. <details><summary>Batafsil</summary>Faol, kod yozish, harakatsiz va boshqa oynada o‘tgan vaqt hisoblanadi. Bosilgan tugmalar, kodingiz nusxasi, sichqoncha harakati, boshqa saytlar va ilovalar kuzatilmaydi.</details></p><button type="button" class="btn small" id="activityOk">Tushunarli</button></div>
     <div hidden id="resolve"><span id="conflictText"></span> <button id="keepLocal" class="btn small">Shu qurilmadagi nusxani saqlash</button> <button id="useCloud" class="btn small">Bulutdagi nusxani olish</button> <button id="htmlLocalCssCloud" class="btn small">HTML qurilmadan, CSS bulutdan</button> <button id="cssLocalHtmlCloud" class="btn small">CSS qurilmadan, HTML bulutdan</button></div>
   </header>
 
@@ -414,6 +416,7 @@ code{font:500 .88em var(--font-mono);background:var(--surface2);padding:.12em .4
 <script src="html-engine.js"></script>
 <script src="html-topics.js"></script>
 <script src="progress-summary.js"></script>
+<script src="activity.js"></script>
 <script src="account.js"></script>
 <script src="weekly.js"></script>
 <script>
@@ -848,6 +851,7 @@ function check() {
   if (state.result && !state.stale) return;
   state.result = L.editor==='html' ? htmlCheck(ta.value,L.checks) : runTests(L, ta.value);
   state.stale = false;
+  activity.checked(state.result.every(r => r.ok));
   if (state.result.every(r => r.ok) && !isDone(state.topic, L)) { store.done[keyOf(state.topic, L)] = true; saveStore(true); renderNav(); }
   renderChecks(); updateBar();
 }
@@ -1029,6 +1033,7 @@ function openStep(T, i) {
   document.title = 'Web Workbench';
   clearTimeout(previewTimer);
   const st = step();
+  activity.visited(keyOf(T, st));
   if (st.type === 'quiz') openQuiz(T, st); else openLesson(T, st);
 }
 function openLesson(T, L) {
@@ -1106,8 +1111,28 @@ $('#resetBtn').addEventListener('click', () => {
 });
 window.addEventListener('hashchange', () => { if (!$('#app').hidden) route(); });
 
+/* ===== O‘quv faolligi (faqat Web Workbench ichida; kursdagi saqlashdan mustaqil) ===== */
+function activityContext() {
+  const v = state.view, inStep = (v === 'lesson' || v === 'quiz') && state.topic;
+  const h = (location.hash || '').replace(/^#/, '');
+  const course = state.topic && (inStep || v === 'topic') ? (state.topic.course === 'html' ? 'html' : 'css')
+    : v === 'course' ? (h === 'course/html' ? 'html' : 'css') : null;
+  const lesson = inStep ? keyOf(state.topic, step()) : v === 'weekly' && h.startsWith('weekly/') ? h : null;
+  return { view: v, course, lesson };
+}
+const noticeEl = $('#activityNotice'), noticeKey = () => STORE_KEY + '.' + $('#who').dataset.studentId + '.activity-notice';
+function toggleNotice(open) { noticeEl.hidden = !open; $('#activityInfo').setAttribute('aria-expanded', String(open)); }
+$('#activityInfo').addEventListener('click', () => toggleNotice(noticeEl.hidden));
+$('#activityOk').addEventListener('click', () => { toggleNotice(false); try { localStorage.setItem(noticeKey(), '1'); } catch (e) { /* ignore */ } });
+const activity = createActivityTracker({
+  prefix: STORE_KEY + '.', editor: ta, context: activityContext,
+  request: (body, keepalive) => fetch('/api/workbench', { method: 'POST', credentials: 'same-origin', keepalive, priority: 'low',
+    headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(30000) }),
+  notice() { let seen = false; try { seen = localStorage.getItem(noticeKey()) === '1'; } catch (e) { /* ignore */ } if (!seen) toggleNotice(true); }
+});
+window.workbenchActivityDebug = activity.debug; // read-only state for automated tests (no personal data)
 const account = createAccount({
-  legacyKey: STORE_KEY, topics: ALL_TOPICS, read: () => store,
+  legacyKey: STORE_KEY, topics: ALL_TOPICS, read: () => store, activity,
   restore(value) {
     clearTimeout(previewTimer);
     store = value;
