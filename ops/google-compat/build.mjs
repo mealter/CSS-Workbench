@@ -37,7 +37,7 @@ if (process.env.WB_VARIANT === 'rollback') {
 // 2. Overlay (working tree -> release). Everything else stays at the production commit.
 const overlay = [
   'public/index.html', 'public/account.js', 'public/account.css', 'public/progress-summary.js', 'public/weekly.js',
-  'public/html-engine.js', 'public/html-topics.js', 'server/progress.cjs',
+  'public/html-engine.js', 'public/html-topics.js', 'public/lesson-engine.js', 'server/progress.cjs',
   'tests/html-browser.mjs', 'tests/html-isolation.mjs', 'tests/html-merge-browser.mjs',
   'tests/html-reference-solutions.json',
 ];
