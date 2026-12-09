@@ -8,6 +8,7 @@ import '../src/assets/kanji/kanji.css';
 import './integrated.css';
 import { useRestores } from '../src/legacy/coursework';
 import { bootEngines, courseOf, useEngines, type Engines } from '../src/legacy/engines';
+import { useAccountView } from '../src/legacy/accountView';
 import { AuthClock, Nav, SyncIcon } from './Chrome';
 import { Course, TopicView } from './Explorer';
 import { Home } from './Home';
@@ -69,6 +70,7 @@ function Root() {
   useTheme();
   const engines = useEngines();
   const hash = useHash();
+  const account = useAccountView();
   const route = parse(hash, engines?.topics ?? null);
   useEffect(() => { if (engines) engines.setView(activityView(route, engines)); }, [engines, hash]);   // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -77,7 +79,9 @@ function Root() {
       {createPortal(<AuthClock />, slot('clock'))}
       {createPortal(<Nav />, slot('nav'))}
       {createPortal(<SyncIcon />, slot('sync-icon'))}
-      {createPortal(engines ? <Screen route={route} engines={engines} /> : <div className="mx-auto max-w-[1320px] px-10 pt-[16vh]" aria-busy="true"><div className="skeleton h-12 w-1/2" /></div>, slot('screen'))}
+      {/* Like the classic route(), screens render only for a signed-in student (their requests need the session);
+          keyed by student so another sign-in starts from fresh screens. */}
+      {createPortal(engines && account.signedIn && account.user ? <Screen key={account.user} route={route} engines={engines} /> : <div className="mx-auto max-w-[1320px] px-10 pt-[16vh]" aria-busy="true"><div className="skeleton h-12 w-1/2" /></div>, slot('screen'))}
     </>
   );
 }

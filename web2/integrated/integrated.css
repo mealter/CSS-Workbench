@@ -175,3 +175,26 @@ body { margin: 0; overflow: auto; }
 .box-result { display: block; margin-top: .375rem; }
 /* The checker measures the student's CSS on this off-screen host (same size as the classic page's). */
 .test-host { position: fixed; left: -10000px; top: 0; width: 560px; height: 420px; contain: layout paint; pointer-events: none; }
+
+/* Weekly tests (public/weekly.js markup, unchanged): the classic page's names, in Serenity colours, inside the islands only. */
+.v2-weekly { --surface: color-mix(in oklab, var(--c-surface) 94%, transparent); --border: var(--c-line-strong); --accent: var(--c-accent);
+  --line: var(--c-line); --line-strong: var(--c-line-strong); --muted: var(--c-ink-muted); --fg: var(--c-ink); --accent-ink: var(--c-accent-ink); color: var(--c-ink); }
+.v2-weekly-page { background: color-mix(in oklab, var(--c-bg) 70%, transparent); min-height: 100%; }
+.v2-weekly-home { display: grid; gap: var(--win-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.v2-weekly-home > * { padding: 1.25rem; border-radius: var(--win-radius); background: color-mix(in oklab, var(--c-surface) calc(var(--panel-alpha) * 100%), transparent);
+  backdrop-filter: var(--panel-blur); -webkit-backdrop-filter: var(--panel-blur); box-shadow: inset 0 0 0 1px var(--c-line); }
+.v2-weekly .gx { padding-left: 16px; padding-right: 16px; }
+.v2-weekly .label { margin: 0; font: 500 12px var(--f-mono); text-transform: uppercase; letter-spacing: .09em; color: var(--c-ink-muted); }
+.v2-weekly .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: 16px; margin-top: 12px; align-items: start; }
+.v2-weekly .card { display: flex; flex-direction: column; gap: 10px; padding: 18px; background: var(--surface); border: 1px solid var(--c-line-strong); border-radius: 14px; min-width: 0; }
+.v2-weekly .card h2 { font: 700 22px/1.15 var(--f-display); margin: 0; }
+.v2-weekly .card p, .v2-weekly .leader-home p { margin: 0; color: var(--c-ink-muted); }
+.v2-weekly .btn.primary { background: var(--c-accent); color: var(--c-accent-ink); border-color: transparent; }
+.v2-weekly h1 { font: 700 clamp(1.8rem, 4vw, 2.6rem)/1.15 var(--f-display); margin: 18px 0 4px; }
+.v2-weekly .weekly-question h2 { font-weight: 600; }
+.v2-weekly .weekly-nav button.answered { background: color-mix(in oklab, var(--c-accent) 35%, transparent); color: var(--c-ink); }
+.v2-weekly .weekly-nav button.current { outline-color: var(--c-highlight); }
+.v2-weekly table { color: var(--c-ink); }
+.v2-weekly select, .v2-weekly input { color: var(--c-ink); background: var(--c-surface-alt); }
+.v2-weekly code { font-family: var(--f-mono); padding: .05em .3em; border-radius: .3em; background: var(--c-surface-alt); }
+.v2-weekly .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

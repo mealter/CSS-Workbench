@@ -111,13 +111,15 @@ export function bootEngines(): Promise<Engines> {
     coursework.attach(account);
     // Test hook: the same write path an editor uses (coursework.setCode → account.changed). Counters are read-only.
     debug.edit = (key, code) => coursework.setCode(key, code);
-    // The update notice (public/app-update.js) reloads only after this guard confirms the server has every change.
-    window.wbUpdateGuard = {
-      weeklyOpen: () => false,
-      unsaved: () => account.unsaved(),
-      flush: () => account.flush(),
-      blockedText: () => '',
+    // The update notice (public/app-update.js) reloads only after this guard confirms the server has every change;
+    // an unfinished weekly test (open, with its local draft) blocks the reload. Same rules as the classic page.
+    const guard = {
+      weeklyOpen: () => context.view === 'weekly' && Object.keys(localStorage).some(k => k.startsWith('cssworkbench.weekly.')),
+      unsaved: () => account.unsaved() || guard.weeklyOpen(),
+      async flush() { if (guard.weeklyOpen()) return false; return account.flush(); },
+      blockedText: () => (guard.weeklyOpen() ? 'Avval haftalik testni yakunlang, keyin yangilang. Javoblaringiz qurilmada saqlanib turibdi.' : ''),
     };
+    window.wbUpdateGuard = guard;
     engines = { topics, steps, account, activity, setView(v) { context = v; } };
     debug.context = () => context;
     void account.start();

@@ -2,6 +2,7 @@
 // #leaderboard), so every screen maps 1:1 to the classic URL ('/' + hash) and the engines' own links keep working.
 import { useSyncExternalStore } from 'react';
 import type { Topic } from '../src/legacy/engines';
+import { isWeeklyTest } from './Weekly';
 
 export type Route =
   | { view: 'home' }
@@ -17,7 +18,8 @@ export function parse(hash: string, topics: Topic[] | null): Route {
   if (h === 'course/css' || h === 'course/html') return { view: 'course', course: h.slice(7) as 'css' | 'html' };
   if (h === 'statistika') return { view: 'stats' };
   if (h === 'leaderboard') return { view: 'weeklyLeaderboard' };
-  if (h.startsWith('weekly/')) return { view: 'weekly', id: h.slice(7) };
+  // Classic route(): only tests in weeklyCatalog open; anything else shows the home screen.
+  if (h.startsWith('weekly/') && isWeeklyTest(h.slice(7))) return { view: 'weekly', id: h.slice(7) };
   if (topics) {
     const m = /^(.+)-(\d+)$/.exec(h);
     if (m) { const T = topics.find(t => t.id === m[1]), i = +m[2] - 1; if (T && T.steps[i]) return { view: 'step', topicId: T.id, index: i }; }

@@ -25,11 +25,12 @@ test('every element account.js manages exists exactly once, outside the React sl
 
 test('the integrated page loads the same engine files, in the classic order, before the React bundle',()=>{
   const scripts=html=>[...html.matchAll(/<script\b[^>]*\bsrc="\/?([a-z0-9-]+\.js)\?v=([0-9a-f]+)"/g)].map(m=>m[1]+'?v='+m[2]);
-  const classic=scripts(read('public/index.html')).filter(s=>!s.startsWith('weekly.js'));   // weekly tests move in phase 4
+  const classic=scripts(read('public/index.html'));
   assert.deepEqual(scripts(page),classic);
   assert.ok(page.indexOf('app-update.js')<page.indexOf('/v2/assets/'),'engines are deferred before the module');
   assert.match(page,/<meta name="robots" content="noindex">/);
-  assert.doesNotMatch(page,/weekly\.js|fonts\.googleapis/);
+  assert.doesNotMatch(page,/fonts\.googleapis/);
+  assert.match(page,/<link rel="stylesheet" href="\/weekly\.css\?v=[0-9a-f]+">/,'weekly styles');
 });
 
 test('the classic page does not link to /v2/ (teacher-only access while it is tested)',()=>{
