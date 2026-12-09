@@ -103,3 +103,13 @@ Phase 0 results, the DOM ownership rules, measurements and open blockers: [PHASE
 - **Engine-owned markup.** It is static HTML in `web2/integrated/index.html` rather than a React `AccountHost` component. That is stricter: React has no code path to those elements.
 - **`WORKBENCH_UI_PATH`.** It moves to phase 3, when `/v2/` has the classic screens the suites drive.
 - **Phase 3 prerequisite.** Move the inline lesson engine (`runTests`, `renderInto`, router, step flattening) from `public/index.html` into `public/lesson-engine.js`, unchanged (PHASE-0.md blocker 2).
+
+### Status after phases 1–5 (9 December 2026)
+
+Phases 1–5 are done and committed; results, the functionality comparison, performance and staging instructions are in
+[INTEGRATION-RESULTS.md](INTEGRATION-RESULTS.md). Changes against the corrections above:
+- **Headers.** `/v2/assets/*` is now `immutable` (owner-approved), and the cache-policy test was updated to allow it.
+- **Lesson engine.** It was extracted into `public/lesson-engine.js` as planned.
+- **Suite coverage of `/v2/`.** `WORKBENCH_UI_PATH` was not needed. Per-phase suites compare `/v2/` with the classic page action by action, and the teacher suites take `WB_ADMIN_PATH=/v2/admin.html`.
+- **Phase 6 (default switch) has not started.** It needs your personal testing and approval first.
+

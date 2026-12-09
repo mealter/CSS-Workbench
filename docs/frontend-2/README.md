@@ -4,7 +4,7 @@ An isolated, interactive React prototype of the new interface. It runs entirely 
 
 - Branch: `frontend-modernization` (local only, not pushed, so it cannot trigger a Netlify build).
 - Code: [`web2/`](../../web2) · Screenshots: [`screenshots/`](screenshots)
-- Integration: [INTEGRATION-PLAN.md](INTEGRATION-PLAN.md) · Phase 0 results (the real `/v2/` interface on the existing engines): [PHASE-0.md](PHASE-0.md) · Adding artwork: [ARTWORK-BRIEF.md](ARTWORK-BRIEF.md)
+- Integration: [INTEGRATION-PLAN.md](INTEGRATION-PLAN.md) · Phase 0 results (the real `/v2/` interface on the existing engines): [PHASE-0.md](PHASE-0.md) · **Phases 1–5 results, comparison, performance and staging: [INTEGRATION-RESULTS.md](INTEGRATION-RESULTS.md)** · Adding artwork: [ARTWORK-BRIEF.md](ARTWORK-BRIEF.md)
 
 ## Final direction
 

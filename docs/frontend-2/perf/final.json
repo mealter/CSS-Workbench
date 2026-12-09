@@ -1,0 +1,232 @@
+{
+  "latencyMs": 120,
+  "reps": 3,
+  "chrome": "158.0.8127.108",
+  "date": "2026-12-09T18:02:34.768Z",
+  "ui": {
+    "classic": {
+      "cpu1": {
+        "coldToSignInMs": 1480.3,
+        "fcpMs": 600,
+        "coldRequests": 18,
+        "coldKB": 247.5,
+        "externalRequests": 3,
+        "loginToReadyMs": 356.5,
+        "loginApiCalls": "{\"login\":1,\"weeklyLatest\":1}",
+        "warmReloadToReadyMs": 176.6,
+        "warmRequests": 20,
+        "warmKB": 10.6,
+        "warmApiCalls": "{\"getSession\":1,\"weeklyLatest\":1}",
+        "heapMB": 2.6,
+        "domNodes": 444,
+        "jsListeners": 83,
+        "errors": []
+      },
+      "cpu4": {
+        "coldToSignInMs": 1625.2,
+        "fcpMs": 616,
+        "coldRequests": 18,
+        "coldKB": 247.5,
+        "externalRequests": 3,
+        "loginToReadyMs": 519.5,
+        "loginApiCalls": "{\"login\":1,\"weeklyLatest\":1}",
+        "warmReloadToReadyMs": 288.6,
+        "warmRequests": 20,
+        "warmKB": 10.6,
+        "warmApiCalls": "{\"getSession\":1,\"weeklyLatest\":1}",
+        "heapMB": 2.6,
+        "domNodes": 444,
+        "jsListeners": 83,
+        "errors": []
+      },
+      "idle": {
+        "seconds": 65,
+        "requests": 2,
+        "api": {
+          "activityReport": 1
+        }
+      },
+      "interactions": {
+        "cpu1": {
+          "lessonNavigationMs": {
+            "median": 10.5,
+            "max": 23.09999999962747
+          },
+          "validationMs": {
+            "median": 6.3,
+            "max": 8.600000001490116
+          },
+          "editorEventMs": {
+            "count": 39,
+            "p50": 16,
+            "p95": 16,
+            "max": 16,
+            "note": "only events slower than 16 ms are reported by Event Timing"
+          },
+          "leaderboardPageMs": 239,
+          "leaderboardSearchEventMaxMs": 24,
+          "teacherLoginToCardsMs": 1082,
+          "teacherFilterMs": 9,
+          "teacherApiCalls": {
+            "teacherStatus": 1,
+            "teacherLogin": 1,
+            "teacherList": 1,
+            "teacherActivityLive": 1
+          }
+        },
+        "cpu4": {
+          "lessonNavigationMs": {
+            "median": 26,
+            "max": 93.80000000074506
+          },
+          "validationMs": {
+            "median": 9.1,
+            "max": 38.90000000037253
+          },
+          "editorEventMs": {
+            "count": 145,
+            "p50": 16,
+            "p95": 24,
+            "max": 24,
+            "note": "only events slower than 16 ms are reported by Event Timing"
+          },
+          "leaderboardPageMs": 496,
+          "leaderboardSearchEventMaxMs": 48,
+          "teacherLoginToCardsMs": 1331,
+          "teacherFilterMs": 37,
+          "teacherApiCalls": {
+            "teacherStatus": 1,
+            "teacherLogin": 1,
+            "teacherList": 1,
+            "teacherActivityLive": 1
+          }
+        }
+      }
+    },
+    "v2": {
+      "cpu1": {
+        "coldToSignInMs": 208.4,
+        "fcpMs": 76,
+        "coldRequests": 21,
+        "coldKB": 276.5,
+        "externalRequests": 0,
+        "loginToReadyMs": 362,
+        "loginApiCalls": "{\"login\":1,\"weeklyLatest\":1}",
+        "warmReloadToReadyMs": 187.9,
+        "warmRequests": 24,
+        "warmKB": 10.4,
+        "warmApiCalls": "{\"getSession\":1,\"weeklyLatest\":1}",
+        "heapMB": 3.5,
+        "domNodes": 767,
+        "jsListeners": 776,
+        "errors": []
+      },
+      "cpu4": {
+        "coldToSignInMs": 682,
+        "fcpMs": 244,
+        "coldRequests": 21,
+        "coldKB": 276.5,
+        "externalRequests": 0,
+        "loginToReadyMs": 538.8,
+        "loginApiCalls": "{\"login\":1,\"weeklyLatest\":1}",
+        "warmReloadToReadyMs": 332.4,
+        "warmRequests": 24,
+        "warmKB": 10.4,
+        "warmApiCalls": "{\"getSession\":1,\"weeklyLatest\":1}",
+        "heapMB": 3.7,
+        "domNodes": 767,
+        "jsListeners": 776,
+        "errors": []
+      },
+      "idle": {
+        "seconds": 65,
+        "requests": 4,
+        "api": {
+          "activityReport": 1
+        }
+      },
+      "interactions": {
+        "cpu1": {
+          "lessonNavigationMs": {
+            "median": 11.1,
+            "max": 29.09999999962747
+          },
+          "validationMs": {
+            "median": 3.3,
+            "max": 10.400000000372529
+          },
+          "editorEventMs": {
+            "count": 41,
+            "p50": 16,
+            "p95": 16,
+            "max": 16,
+            "note": "only events slower than 16 ms are reported by Event Timing"
+          },
+          "leaderboardPageMs": 220,
+          "leaderboardSearchEventMaxMs": 24,
+          "teacherLoginToCardsMs": 1062,
+          "teacherFilterMs": 9,
+          "teacherApiCalls": {
+            "teacherStatus": 1,
+            "teacherLogin": 1,
+            "teacherList": 1,
+            "teacherActivityLive": 1
+          }
+        },
+        "cpu4": {
+          "lessonNavigationMs": {
+            "median": 43.2,
+            "max": 123.19999999925494
+          },
+          "validationMs": {
+            "median": 17.6,
+            "max": 25.199999999254942
+          },
+          "editorEventMs": {
+            "count": 177,
+            "p50": 16,
+            "p95": 24,
+            "max": 24,
+            "note": "only events slower than 16 ms are reported by Event Timing"
+          },
+          "leaderboardPageMs": 294,
+          "leaderboardSearchEventMaxMs": 56,
+          "teacherLoginToCardsMs": 1336,
+          "teacherFilterMs": 45,
+          "teacherApiCalls": {
+            "teacherStatus": 1,
+            "teacherLogin": 1,
+            "teacherList": 1,
+            "teacherActivityLive": 1
+          }
+        }
+      }
+    }
+  },
+  "v2Bundle": {
+    "index-Bka2bAS3.css": {
+      "kb": 47,
+      "gzipKB": 9.8
+    },
+    "index-Dhs7XMGz.js": {
+      "kb": 272.6,
+      "gzipKB": 87.2
+    },
+    "pages-AZsSUQ6I.css": {
+      "kb": 1.5,
+      "gzipKB": 0.7
+    },
+    "pages-BTQzdHPG.js": {
+      "kb": 0.4,
+      "gzipKB": 0.3
+    },
+    "Step-BOkOCPD7.js": {
+      "kb": 19.2,
+      "gzipKB": 6.6
+    },
+    "wght-exUdcAHq.css": {
+      "kb": 2,
+      "gzipKB": 0.6
+    }
+  }
+}
