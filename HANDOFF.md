@@ -201,3 +201,8 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
     - No API calls when paging.
   - **Teacher dashboard cards:** 20 per page by default; 10, 20 or 50.
   - **Tests:** new `tests/leaderboard-pagination.mjs` at 23, 52 and 100 students. `class-leaderboard` was updated for the paged own row.
+- 2026-12-09 — Claude: **pagination released and CONFIRMED.**
+  - Live and locked: deploy `6b18dd41d8ec23f46b8e750a` (commit `d004f99`). Recovery deploy `6b18dd33931a5961e95f6c4d`; previous deploy `6b18d69f4ad87325b2c8a19f` (leaderboard without pagination).
+  - Backup `production-20261209-094555`.
+  - The owner's canary passed 13 checks; `-Stage confirm` recorded it. This confirms the shared leaderboard as well.
+  - Rollback: `ops/12-cutover.ps1 -Site production -Stage publish -DeployId 6b18d69f4ad87325b2c8a19f`.
