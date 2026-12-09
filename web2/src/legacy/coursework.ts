@@ -9,6 +9,8 @@ interface Notify { changed(now?: boolean): void }
 
 let state: CourseState = { done: {}, code: {}, answers: {} };
 let version = 0;
+/** Counts engine restores (sign-in, merge, recovery copy): the classic page re-opens its current view on each. */
+let restores = 0;
 let account: Notify | null = null;
 const subscribers = new Set<() => void>();
 const emit = () => { version++; subscribers.forEach(f => f()); };
@@ -17,13 +19,23 @@ export const coursework = {
   /** Passed to createAccount as `read`: it must return the live object (account.js serialises it). */
   read: () => state,
   /** Passed to createAccount as `restore`: the engine replaces the whole state (sign-in, merge, recovery copy). */
-  restore(next: CourseState) { state = next; emit(); },
+  restore(next: CourseState) { state = next; restores++; emit(); },
   attach(a: Notify) { account = a; },
   setCode(key: string, code: string) { state.code[key] = code; account?.changed(); emit(); },
-  setDone(key: string) { if (state.done[key]) return; state.done[key] = true; account?.changed(true); emit(); },
+  /** Classic check()/checkQuiz(): mark done and save at once (saveStore(true)), also when it was already done. */
+  setDone(key: string) { state.done[key] = true; account?.changed(true); emit(); },
   setAnswers(key: string, answers: Array<number | null>) { state.answers[key] = answers.slice(); account?.changed(); emit(); },
+  /** Classic quiz change handler: a new choice clears the completion (unless a teacher awarded it) and stores all
+   *  answers, in one saveStore(). */
+  choose(key: string, answers: Array<number | null>, awarded: boolean) {
+    if (!awarded) delete state.done[key];
+    state.answers[key] = answers.slice(); account?.changed(); emit();
+  },
   subscribe(f: () => void) { subscribers.add(f); return () => { subscribers.delete(f); }; },
 };
+
+/** Changes whenever the engine replaced the whole state; screens key on it to re-open like the classic route(). */
+export const useRestores = () => useSyncExternalStore(coursework.subscribe, () => restores);
 
 /** Re-renders when the engine restores state or a component writes coursework. */
 export function useCoursework() {

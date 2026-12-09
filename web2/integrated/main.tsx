@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter/wght.css';
 import '../src/assets/kanji/kanji.css';
 import './integrated.css';
+import { useRestores } from '../src/legacy/coursework';
 import { bootEngines, courseOf, useEngines, type Engines } from '../src/legacy/engines';
 import { AuthClock, Nav, SyncIcon } from './Chrome';
 import { Course, TopicView } from './Explorer';
@@ -52,11 +53,12 @@ function activityView(r: Route, engines: Engines) {
 }
 
 function Screen({ route, engines }: { route: Route; engines: Engines }) {
+  const restores = useRestores();
   switch (route.view) {
     case 'course': return <Course engines={engines} course={route.course} />;
     case 'topic': return <TopicView engines={engines} topicId={route.topicId} />;
     case 'stats': return <Stats engines={engines} />;
-    case 'step': return <Suspense fallback={<div className="p-10" aria-busy="true"><div className="skeleton h-40" /></div>}><StepScreen key={route.topicId + route.index} engines={engines} topicId={route.topicId} index={route.index} /></Suspense>;
+    case 'step': return <Suspense fallback={<div className="p-10" aria-busy="true"><div className="skeleton h-40" /></div>}><StepScreen key={route.topicId + route.index + '@' + restores} engines={engines} topicId={route.topicId} index={route.index} /></Suspense>;
     case 'weekly': return <WeeklyTest id={route.id} />;
     case 'weeklyLeaderboard': return <WeeklyLeaderboard />;
     default: return <Home engines={engines} />;

@@ -5,7 +5,9 @@ import { Artwork } from '../src/components/Artwork';
 import { themeVars, type Effects } from '../src/theme/apply';
 import { editorById, themeById, wallpaperById } from '../src/theme/themes';
 
-export const THEME = themeById('serenity');
+// The integrated build ships no monospace web font (≈90 KB saved): the system ones are close enough for code.
+const SERENITY = themeById('serenity');
+export const THEME = { ...SERENITY, fonts: { ...SERENITY.fonts, mono: "ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" } };
 export const EDITOR = editorById(THEME.editorSchemeId);
 const WALLPAPER = wallpaperById(THEME.wallpaperId);
 const EFFECTS: Effects = { glass: true, motion: 'system', decor: true, particles: false, wallpaperDim: 0, fontScale: 1, contrast: 'normal' };

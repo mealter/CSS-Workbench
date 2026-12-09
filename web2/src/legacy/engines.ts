@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { coursework, type CourseState } from './coursework';
 
-export interface Question { q: string; options: string[]; answer: number }
+export interface Question { q: string; options: string[]; answer: number; code?: string; why?: string }
 export interface Step { id: string; title?: string; editor?: string; questions?: Question[]; type?: 'lesson' | 'quiz'; no?: number; section?: number; checks?: unknown[]; tests?: unknown[] }
 export interface Topic { id: string; title: string; course?: string; blurb?: string; isNew?: boolean; sections: Array<{ title?: string; steps: Step[] }>; steps: Step[]; lessonCount: number; quizCount: number }
 interface Summary { practice: number; lessons: number; passed: number; quizzes: number; marks: number; max: number; percentage: number; byTopic: Record<string, { done: number; total: number }> }
@@ -22,6 +22,11 @@ declare global {
     TOPICS: Topic[];
     workbenchActivityDebug?: () => unknown;
     wbUpdateGuard?: { weeklyOpen(): boolean; unsaved(): boolean; flush(): Promise<boolean>; blockedText(): string };
+    wbLessonEngine: {
+      hlCSS(src: string, declsOnly?: boolean): string; hlHTML(src: string): string;
+      renderInto(host: HTMLElement, html: string, css: string): void;
+      runTests(lesson: Step, css: string): Array<{ ok: boolean; msg?: string }>;
+    };
     wbV2Debug?: { boots: number; accounts: number; trackers: number; restores: number; renders?: number; edit?: (key: string, code: string) => void; remount?: () => void; context?: () => ActivityContext };
   }
 }
