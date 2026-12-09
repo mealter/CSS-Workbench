@@ -240,3 +240,13 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
   - First attempts: one network blip during polling, then `98aa6ba` fixed the stamp check's output leaking into the deploy id. Nothing was published by the failed attempts.
   - Live check: version.json `0296f1cf90ca084a`; `/` no-cache, `/version.json` no-store; stamped script URLs.
   - Rollback: `ops/12-cutover.ps1 -Site production -Stage publish -DeployId 6b18dd41d8ec23f46b8e750a`.
+- 2026-12-09 — Owner canary PASS (13 checks) against `6b18f98dec54162b31da7b9c` at 06:50:43Z. **Reliability fixes and asset versioning CONFIRMED** (`-Stage confirm` recorded).
+- 2026-12-09 ~12:10 — Claude: **CSS curriculum expansion released** (owner approved; accepts the lower CSS percentages). Canary and confirm pending.
+  - Re-applied by `87281a9` (reverts the hold-back `23608d6`).
+  - Live and locked: deploy `6b18fea887780135a48c98ad`. Recovery deploy `6b18fe8e134cbe611ae1eae9`; previous deploy `6b18f98dec54162b31da7b9c`. Backup `production-20261209-120812` (verified, 0 mismatches).
+  - Live check: version `ad8dfd8c0777a613`; three new topics; images served.
+  - Coursework preserved (read-only, counts only): 23 students.
+    - Completions 1361 → 1365, quiz answer sets 266 → 267, code 1138 → 1141; the increases are students working during the release, and no count fell.
+    - Weekly attempts unchanged (17, same hash). No database migration in this release.
+  - CSS steps 129 → 183; class average CSS 39.4%.
+  - Rollback: `ops/12-cutover.ps1 -Site production -Stage publish -DeployId 6b18f98dec54162b31da7b9c`.
