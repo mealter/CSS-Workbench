@@ -15,7 +15,7 @@ test('asset stamps and version.json are current (run node ops/stamp-assets.mjs a
     assert.match(next,/app-update\.js\?v=/,name+' loads the update notice');
   }
 });
-test('pages and version.json revalidate; only hashed /v2/ bundles are immutable',()=>{
+test('pages and version.json revalidate; only the hashed bundles in /v2/assets are immutable',()=>{
   const toml=fs.readFileSync(new URL('../netlify.toml',import.meta.url),'utf8');
   const header=path=>toml.split('[[headers]]').find(b=>b.includes('for = "'+path+'"'))?.match(/Cache-Control = "([^"]+)"/)?.[1];
   assert.equal(header('/'),'no-cache');assert.equal(header('/index.html'),'no-cache');assert.equal(header('/leaderboard.html'),'no-cache');
@@ -23,7 +23,6 @@ test('pages and version.json revalidate; only hashed /v2/ bundles are immutable'
   // Only the content-hashed bundles under /v2/assets/ may be cached as immutable (owner decision, 9 Dec 2026).
   const blocks=toml.split('[[headers]]').filter(b=>/immutable/.test(b));
   assert.deepEqual(blocks.map(b=>b.match(/for = "([^"]+)"/)[1]),['/v2/assets/*']);
-  assert.equal(header('/v2/'),'no-cache');assert.equal(header('/v2/index.html'),'no-cache');
 });
 test('every file under public/v2/assets has a content hash in its name',()=>{
   const dir=new URL('../public/v2/assets/',import.meta.url);

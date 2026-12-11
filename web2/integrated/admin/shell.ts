@@ -18,9 +18,6 @@ const SECTIONS: Record<string, string> = {
 const NAME_KEY = 'wb.teacher.name';
 const dashboard = $('dashboard'), detail = $('detail');
 
-// Links that the classic page points at the classic pages: keep them inside /v2/ (the classic link stays classic).
-($('lbLink') as HTMLAnchorElement).href = '/v2/leaderboard.html?view=teacher';
-document.querySelector<HTMLAnchorElement>('.t-auth-foot a')!.href = '/v2/';
 
 // ── Sections ────────────────────────────────────────────────────────────────────────────────────────────────────
 let current = sessionStorage.getItem('wb.teacher.section') || 'umumiy';

@@ -1,7 +1,7 @@
 // Settings (#sozlamalar): interface preferences stored on this device, plus shortcuts to the account actions that
 // the engine owns (password change, activity disclosure). Nothing here changes the account or the server.
 import { useEffect, useState } from 'react';
-import { Info, KeyRound, MonitorUp, UserRound } from 'lucide-react';
+import { Info, KeyRound, UserRound } from 'lucide-react';
 import { readPrefs, savePrefs, type Prefs } from './ui/theme';
 import { Window } from './kit';
 
@@ -40,7 +40,6 @@ export function Settings() {
           <button className="btn justify-start" type="button" onClick={() => document.getElementById('openChange')?.click()}><KeyRound size={18} aria-hidden="true" />Parolni o‘zgartirish</button>
           <a className="btn justify-start" href="#profil"><UserRound size={18} aria-hidden="true" />Reyting maxfiyligi (profilda)</a>
           <button className="btn justify-start" type="button" onClick={() => document.getElementById('activityInfo')?.click()}><Info size={18} aria-hidden="true" />Faollik qaydi haqida</button>
-          <a className="btn justify-start" href="/"><MonitorUp size={18} aria-hidden="true" />Klassik interfeysni ochish</a>
         </Window>
       </div>
     </div>

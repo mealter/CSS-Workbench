@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import {createHash,randomBytes,scryptSync} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -13,9 +14,25 @@ import {fixture} from './local-backend.mjs';
 import {gzipSync} from 'node:zlib';
 
 const publicDir=fileURLToPath(new URL('../public/',import.meta.url));
+const legacyDir=path.join(publicDir,'..','legacy','classic');
 const TYPES={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',json:'application/json',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',webp:'image/webp',avif:'image/avif',jpg:'image/jpeg'};
 
 /** latency: added to every API response (ms), to model the distance to the hosted function and database. */
+/** The [[redirects]] and [[headers]] of netlify.toml (the small TOML subset that file uses). */
+function readNetlifyToml(){
+  const toml=fsSync.readFileSync(new URL('../netlify.toml',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+  const redirects=[],headers=[];let cur=null;
+  for(const line of toml.split('\n')){
+    const t=line.trim();if(!t||t.startsWith('#'))continue;
+    if(t==='[[redirects]]'){cur={kind:'r',v:{}};redirects.push(cur.v);continue;}
+    if(t==='[[headers]]'){cur={kind:'h',v:{values:{}}};headers.push(cur.v);continue;}
+    if(t.startsWith('[')){if(t!=='[headers.values]')cur=null;continue;}
+    const m=t.match(/^([\w-]+)\s*=\s*(.+)$/);if(!m||!cur)continue;
+    const val=m[2].startsWith('"')?JSON.parse(m[2]):m[2]==='true'?true:Number(m[2]);
+    if(cur.kind==='r')cur.v[m[1]]=val;else if(m[1]==='for')cur.v.for=val;else cur.v.values[m[1]]=val;
+  }
+  return {redirects,headers};
+}
 export async function startStack({latency=0,port=0}={}){
   const uri=new URL(process.env.WORKBENCH_LOCAL_TEST_URL);
   assert.equal(uri.hostname,'127.0.0.1','v2 stack runs only against a localhost cluster');
@@ -38,6 +55,10 @@ export async function startStack({latency=0,port=0}={}){
   process.env.ADMIN_PASSWORD_HASH=['scrypt',32768,8,3,salt,scryptSync(teacherPassword,salt,64,{N:32768,r:8,p:3,maxmem:67108864}).toString('hex')].join('$');
   const {default:handler}=await import('../netlify/functions/api.mjs');
   const stats={api:{},static:0,notModified:0,paths:{}};
+  const NETLIFY=readNetlifyToml();
+  /** Headers netlify.toml gives a path: every matching [[headers]] block, a later (more specific) block overriding the
+   *  same header, as the live site shows (/admin.html gets only its own Content-Security-Policy). */
+  const netlifyHeaders=p=>{const out={};for(const h of NETLIFY.headers){const re=new RegExp('^'+h.for.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')+'$');if(re.test(p))Object.assign(out,h.values);}return out;};
   const control={latency,offline:false,apiDelay:null};
   const server=http.createServer(async(req,res)=>{
     try{
@@ -54,11 +75,24 @@ export async function startStack({latency=0,port=0}={}){
         const wait=(control.apiDelay?.(action)??0)+control.latency;if(wait)await new Promise(s=>setTimeout(s,wait));
         res.writeHead(r.status,Object.fromEntries(r.headers));res.end(text);return;
       }
+      // As Netlify: netlify.toml redirects first (the query string is kept), then its headers on every page and file.
+      const hop=NETLIFY.redirects.find(r=>r.from===url.pathname);
+      if(hop){stats.redirects=(stats.redirects||0)+1;res.writeHead(hop.status,{Location:hop.to+url.search});res.end();return;}
+      for(const [k,v] of Object.entries(netlifyHeaders(url.pathname)))if(k.toLowerCase()!=='cache-control')res.setHeader(k,v);
       let rel=decodeURIComponent(url.pathname);
       if(rel==='/')rel='/index.html';else if(rel.endsWith('/'))rel+='index.html';
-      const file=path.join(publicDir,path.normalize(rel));
-      if(!file.startsWith(publicDir)){res.writeHead(404);res.end();return;}
-      const bytes=await fs.readFile(file);
+      let file=path.join(publicDir,path.normalize(rel));
+      // Test-only: the retired classic pages (legacy/classic/, not published) under /classic/, so the comparison suites
+      // can still open them beside the production pages with the same engines and the same session.
+      if(rel.startsWith('/classic/')||rel==='/account.css'){
+        const name=path.normalize(rel.replace(/^\/classic\//,'/'));   // the classic page loads the engines by relative URL
+        file=fsSync.existsSync(path.join(legacyDir,name))?path.join(legacyDir,name):path.join(publicDir,name);
+      }
+      else if(!file.startsWith(publicDir)){res.writeHead(404);res.end();return;}
+      if(!file.startsWith(publicDir)&&!file.startsWith(legacyDir)){res.writeHead(404);res.end();return;}
+      let bytes=await fs.readFile(file);
+      // The retired pages carry an old version stamp; serve them with the current one, so no update notice appears.
+      if(file.startsWith(legacyDir)&&file.endsWith('.html'))bytes=Buffer.from(bytes.toString('utf8').replace(/<meta name="wb-version" content="[0-9a-f]*">/,'<meta name="wb-version" content="'+JSON.parse(await fs.readFile(path.join(publicDir,'version.json'),'utf8')).version+'">'));
       // As netlify.toml: content-hashed /v2/assets/* are immutable; everything else revalidates (ETag, 304).
       const etag='"'+createHash('sha1').update(bytes).digest('hex')+'"';
       stats.static++;stats.paths[rel]=(stats.paths[rel]||0)+1;

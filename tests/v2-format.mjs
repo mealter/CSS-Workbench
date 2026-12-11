@@ -26,7 +26,7 @@ const saved=p=>p.waitForFunction(()=>document.querySelector('#sync').textContent
 const ctx=await browser.newContext({viewport:{width:1366,height:768},serviceWorkers:'block'});
 const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
 const requests=[];p.on('request',r=>requests.push(r.url()));
-await p.goto(stack.origin+'/v2/');await p.fill('#username',user);await p.fill('#password',pass);await p.click('#submitAuth');
+await p.goto(stack.origin+'/');await p.fill('#username',user);await p.fill('#password',pass);await p.click('#submitAuth');
 await p.waitForFunction(()=>!document.querySelector('#app').hidden);await saved(p);
 const open=async hash=>{await p.evaluate(h=>{location.hash=h;},hash);await p.waitForSelector('#ta');await p.waitForTimeout(250);};
 const codeTab=async()=>{if(await p.isHidden('#ta'))await p.click('[data-tab="code"]').catch(()=>{});};

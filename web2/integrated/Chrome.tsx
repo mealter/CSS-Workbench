@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle, BookOpen, ChartColumn, CircleDot, CloudCheck, CloudOff, GitMerge, House, Info, KeyRound, LoaderCircle, LogOut,
-  MonitorUp, RefreshCw, Settings, Trophy, User, type LucideIcon,
+  RefreshCw, Settings, Trophy, User, type LucideIcon,
 } from 'lucide-react';
 import { useAccountView } from '../src/legacy/accountView';
 import type { SyncStatus } from '../src/state/stores';
@@ -25,7 +25,7 @@ const ITEMS = [
   { href: '#home', label: 'Ish stoli', Icon: House, match: (h: string) => h === '' || h === 'home' },
   { href: '#course/css', label: 'Kurslar', Icon: BookOpen, match: (h: string) => h.startsWith('course/') },
   { href: '#statistika', label: 'Statistika', Icon: ChartColumn, match: (h: string) => h === 'statistika' },
-  { href: '/v2/leaderboard.html', label: 'Reyting', Icon: Trophy, match: () => false },
+  { href: '/leaderboard.html', label: 'Reyting', Icon: Trophy, match: () => false },
 ];
 
 export function Nav() {
@@ -67,25 +67,19 @@ export function AccountAvatar({ size }: { size: number }) {
 }
 
 /** Icons for static (engine-owned) markup: React renders only into the empty [data-icon] spans. */
-const ICONS: Record<string, LucideIcon> = { user: User, refresh: RefreshCw, settings: Settings, key: KeyRound, info: Info, classic: MonitorUp, logout: LogOut };
+const ICONS: Record<string, LucideIcon> = { user: User, refresh: RefreshCw, settings: Settings, key: KeyRound, info: Info, logout: LogOut };
 export function StaticIcons() {
   const [spans] = useState(() => [...document.querySelectorAll<HTMLElement>('[data-icon]')]);
   return <>{spans.map((el, i) => { const I = ICONS[el.dataset.icon!]; return I ? createPortal(<I size={18} aria-hidden="true" />, el, 'i' + i) : null; })}</>;
 }
 
-/** Account menu (static markup) and the classic-interface link for the current screen. Set up once per page, outside
- *  React's lifecycle, so remounting the interface never adds listeners. */
+/** Account menu (static markup). Set up once per page, outside React's lifecycle, so remounting the interface never
+ *  adds listeners. */
 let menuReady = false;
 export function initAccountMenu() {
   if (menuReady) return;
   menuReady = true;
-  const menu = document.getElementById('accountMenu')!, link = document.getElementById('classicLink') as HTMLAnchorElement;
+  const menu = document.getElementById('accountMenu')!;
   const { close } = popover([document.getElementById('syncChip')!, document.getElementById('profileButton')!], menu);
-  const classic = () => {
-    // Same screen in the classic interface (identical hash formats); /v2/-only screens open the classic home.
-    const hash = location.hash.replace(/^#\/?/, ''), own = hash === 'statistika' || hash === 'profil' || hash === 'sozlamalar';
-    link.href = '/' + (hash && !own ? '#' + hash : '');
-  };
-  classic();
-  window.addEventListener('hashchange', () => { close(); classic(); });
+  window.addEventListener('hashchange', () => close());
 }

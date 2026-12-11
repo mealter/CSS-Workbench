@@ -26,7 +26,7 @@ Step 'Checking prerequisites'
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Fail 'Node.js is not installed or not on PATH. Install Node.js 20, then run this again.' }
 if (-not (Test-Path (Join-Path $PgBin 'pg_ctl.exe'))) { Fail "PostgreSQL tools not found in $PgBin." }
 if (-not (Test-Path (Join-Path $PgData 'PG_VERSION'))) { Fail "The local test database folder $PgData is missing." }
-foreach ($f in 'tests\v2-stack.mjs', 'ops\local-app.mjs', 'public\v2\index.html', 'netlify\functions\api.mjs') {
+foreach ($f in 'tests\v2-stack.mjs', 'ops\local-app.mjs', 'public\index.html', 'netlify\functions\api.mjs') {
   if (-not (Test-Path (Join-Path $Root $f))) { Fail "Missing $f in $Root." }
 }
 Push-Location $Root
@@ -37,11 +37,11 @@ try {
 
 # --- App already running? ---
 if (PortOpen $Port) {
-  try { $r = Invoke-WebRequest "http://localhost:$Port/v2/" -UseBasicParsing -TimeoutSec 5 } catch { $r = $null }
+  try { $r = Invoke-WebRequest "http://localhost:$Port/" -UseBasicParsing -TimeoutSec 5 } catch { $r = $null }
   if ($r -and $r.StatusCode -eq 200) {
-    Write-Host "Web Workbench is already running: http://localhost:$Port/v2/" -ForegroundColor Green
+    Write-Host "Web Workbench is already running: http://localhost:$Port/" -ForegroundColor Green
     Write-Host 'The test accounts are in local-test-accounts.json in this folder.'
-    if (-not $NoBrowser) { Start-Process "http://localhost:$Port/v2/" }
+    if (-not $NoBrowser) { Start-Process "http://localhost:$Port/" }
     exit 0
   }
   Fail "Port $Port is used by another program. Close it, or run with -Port 4174."

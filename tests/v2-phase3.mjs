@@ -26,7 +26,7 @@ async function session(user,path,viewport={width:1366,height:768}){
   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(path+': '+e.message));
   await p.goto(stack.origin+path);await p.fill('#username',user);await p.fill('#password',pass);await p.click('#submitAuth');
   await p.waitForFunction(()=>!document.querySelector('#app').hidden);await saved(p);
-  return {ctx,p,ui:path.startsWith('/v2/')?'v2':'classic'};
+  return {ctx,p,ui:path.startsWith('/classic/')?'classic':'v2'};
 }
 async function open(s,hash){
   await s.p.evaluate(h=>{location.hash=h;},hash);
@@ -50,13 +50,13 @@ async function check(name,fn){
   catch(e){failed++;console.log(JSON.stringify({check:name,result:'FAIL',ms:Date.now()-started,error:e.message.split('\n')[0]}));}
 }
 
-const probe=await session(await newUser(),'/v2/');
+const probe=await session(await newUser(),'/');
 const lessons=await probe.p.evaluate(()=>[...window.TOPICS,...htmlTopics].flatMap(T=>T.steps.map((s,i)=>({s,i})).filter(x=>!x.s.questions)
   .map(x=>({topic:T.id,hash:T.id+'-'+(x.i+1),key:T.id+'/'+x.s.id,html:x.s.editor==='html',last:x.i===T.steps.length-1}))));
 await probe.ctx.close();
 
 await check('every practice lesson passes in /v2/ with its reference solution, and is saved as done',async()=>{
-  const user=await newUser(),v=await session(user,'/v2/');let passed=0;const missing=[];
+  const user=await newUser(),v=await session(user,'/');let passed=0;const missing=[];
   for(const l of lessons){
     if(solutions[l.key]==null){missing.push(l.key);continue;}
     await open(v,l.hash);await v.p.fill('#ta',solutions[l.key]);await v.p.click('#checkBtn');
@@ -69,7 +69,7 @@ await check('every practice lesson passes in /v2/ with its reference solution, a
 });
 
 async function sequence(lesson,ui){
-  const user=await newUser(),s=await session(user,ui==='v2'?'/v2/':'/'),obs=[];
+  const user=await newUser(),s=await session(user,ui==='v2'?'/':'/classic/'),obs=[];
   const snap=async label=>{await saved(s.p);const srv=await server(user);obs.push({label,...await observe(s),saved:{done:!!srv.done?.[lesson.key],code:srv.code?.[lesson.key]??null}});};
   await open(s,lesson.hash);await snap('open');
   await s.p.click('#checkBtn');await snap('check the starting code');
@@ -109,7 +109,7 @@ for(const html of [false,true]){
 }
 
 await check('previews, goal image, title preview and box explorer match the classic page',async()=>{
-  const user=await newUser(),c=await session(user,'/'),v=await session(user,'/v2/');
+  const user=await newUser(),c=await session(user,'/classic/'),v=await session(user,'/');
   const css=lessons.find(l=>!l.html&&solutions[l.key]!=null),doc=lessons.find(l=>l.topic==='html-document'&&solutions[l.key]!=null),box=lessons.find(l=>l.topic==='box-model');
   const read=s=>s.p.evaluate(()=>({shadow:document.querySelector('#hostYou').shadowRoot?.innerHTML??null,
     frame:document.querySelector('#htmlYou').getAttribute('srcdoc'),title:document.querySelector('#htmlTitlePreview')?.textContent??null}));
@@ -119,7 +119,7 @@ await check('previews, goal image, title preview and box explorer match the clas
     const rv=await read(v),rc=await read(c);for(const k of l.html?['frame','title']:['shadow'])if(rv[k]!==rc[k])throw new Error(l.key+' '+k+': v2='+JSON.stringify(rv[k]).slice(0,160)+' classic='+JSON.stringify(rc[k]).slice(0,160));
   }
   for(const s of [c,v]){await open(s,css.hash);await s.p.click('#tabGoal');await s.p.waitForFunction(()=>document.querySelector('#hostGoal img').complete);}
-  const goal=s=>s.p.$eval('#hostGoal img',i=>({src:new URL(i.src).pathname,w:i.naturalWidth}));
+  const goal=s=>s.p.$eval('#hostGoal img',i=>({src:new URL(i.src).pathname.replace(/^\/classic\//,'/'),w:i.naturalWidth}));
   const gc=await goal(c),gv=await goal(v);assert.equal(gv.src,gc.src);assert.ok(gv.w>0,'goal image loads');
   for(const s of [c,v]){await open(s,box.hash);await s.p.click('#boxExplorer summary');await s.p.fill('#boxExplorer input[name="padding"]','20');await s.p.selectOption('#boxExplorer select','border-box');}
   const bx=s=>s.p.$eval('#boxExplorer',d=>({result:d.querySelector('.box-result').value||d.querySelector('.box-result').textContent,outs:[...d.querySelectorAll('label output')].map(o=>o.value||o.textContent),style:d.querySelector('.box-border').getAttribute('style')}));
@@ -129,7 +129,7 @@ await check('previews, goal image, title preview and box explorer match the clas
 });
 
 await check('typing in the /v2/ editor counts as coding time and checks are recorded',async()=>{
-  const user=await newUser(),v=await session(user,'/v2/');const l=lessons.find(x=>!x.html);
+  const user=await newUser(),v=await session(user,'/');const l=lessons.find(x=>!x.html);
   await open(v,l.hash);
   for(let i=0;i<10;i++){await type(v,'/* '+i+' */');await v.p.waitForTimeout(1000);}
   await v.p.click('#checkBtn');
@@ -141,7 +141,7 @@ await check('typing in the /v2/ editor counts as coding time and checks are reco
 });
 
 await check('narrow screens use the Dars / Kod / Natija tabs like the classic page',async()=>{
-  const user=await newUser(),v=await session(user,'/v2/',{width:700,height:800});const l=lessons.find(x=>!x.html);
+  const user=await newUser(),v=await session(user,'/',{width:700,height:800});const l=lessons.find(x=>!x.html);
   await v.p.evaluate(h=>{location.hash=h;},l.hash);await v.p.waitForSelector('.v2-tabs button');
   const visible=()=>v.p.evaluate(()=>['.v2-pane-lesson','.v2-pane-code','.v2-pane-preview'].map(s=>getComputedStyle(document.querySelector(s)).display!=='none'));
   assert.deepEqual(await visible(),[true,false,false]);

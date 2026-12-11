@@ -2,7 +2,7 @@
 <html lang="uz" data-theme="serenity"><head><meta charset="utf-8">
 <meta name="wb-version" content=""><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><title>O‘qituvchi kabineti · Web Workbench</title>
-<!-- Teacher dashboard, /v2/. The engine scripts below are public/*.js, unchanged and in the classic page's order; they
+<!-- Teacher dashboard, /admin.html. The engine scripts below are public/*.js, unchanged and in the classic page's order; they
      own every element with an id that public/admin.html also has. The shell (sidebar, sections, sign-in card, profile)
      only arranges those elements and is driven by admin/shell.ts, which never writes inside engine-owned elements
      except to add marked [data-shell] decorations to the roster rows. -->
@@ -53,7 +53,6 @@
         <a id="lbLink" class="lb-link" href="/leaderboard.html?view=teacher" hidden><span data-icon="trophy"></span>Reyting</a>
         <button type="button" data-go="sozlamalar"><span data-icon="settings"></span>Sozlamalar</button>
       </nav>
-      <p class="t-side-foot"><a href="/admin.html" id="tClassic"><span data-icon="classic"></span>Klassik interfeys</a></p>
     </aside>
 
     <div class="t-main">
@@ -68,7 +67,6 @@
             <button type="button" class="t-pop-item" data-go="profil"><span data-icon="user"></span>Mening profilim</button>
             <button type="button" class="t-pop-item" data-go="profil" data-focus="current"><span data-icon="key"></span>Parolni o‘zgartirish</button>
             <button type="button" class="t-pop-item" data-go="sozlamalar"><span data-icon="settings"></span>Sozlamalar</button>
-            <a class="t-pop-item" href="/admin.html"><span data-icon="classic"></span>Klassik interfeys</a>
             <button type="button" id="signOut" class="t-pop-item" data-tone="danger" hidden><span data-icon="logout"></span>Chiqish</button>
           </div>
         </div>

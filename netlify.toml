@@ -34,17 +34,34 @@
     Cache-Control = "no-store"
     Content-Security-Policy = "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
 
-# Integrated interface (web2 → public/v2): the page revalidates like the classic pages; its bundles have hashed names.
-[[headers]]
-  for = "/v2/"
-  [headers.values]
-    Cache-Control = "no-cache"
-    X-Robots-Tag = "noindex"
-[[headers]]
-  for = "/v2/index.html"
-  [headers.values]
-    Cache-Control = "no-cache"
-    X-Robots-Tag = "noindex"
+# Web Workbench 2.0 is the only interface (owner decision 11 Dec 2026): its pages are /, /admin.html and
+# /leaderboard.html (built by web2/scripts/build-v2.mjs). Old /v2/ bookmarks go to the same page at its canonical URL;
+# the query string and the #fragment are kept by the redirect. Only the bundles stay under /v2/assets/.
+[[redirects]]
+  from = "/v2"
+  to = "/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/v2/"
+  to = "/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/v2/index.html"
+  to = "/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/v2/admin.html"
+  to = "/admin.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/v2/leaderboard.html"
+  to = "/leaderboard.html"
+  status = 301
+  force = true
 # Content-hashed bundles of the integrated interface (file name changes whenever content changes). Owner-approved
 # 9 Dec 2026. HTML, version.json and the API keep revalidating, so updates and rollbacks are picked up as before.
 [[headers]]

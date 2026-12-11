@@ -33,10 +33,10 @@ async function check(name,fn){
 const user=await newUser();
 let v,c;
 await check('home shows the weekly test card and leaderboard links, with the same latest result as classic',async()=>{
-  v=await session(user,'/v2/');c=await session(user,'/');
+  v=await session(user,'/');c=await session(user,'/classic/');
   const a=await latest(v.p),b=await latest(c.p);assert.equal(a,b);assert.equal(a,'Hali topshirilmagan');
   assert.equal(await v.p.locator('a[href="#leaderboard"]').count()>=1,true);
-  assert.equal(await v.p.locator('a[href="/v2/leaderboard.html"]').count()>=1,true);
+  assert.equal(await v.p.locator('a[href="/leaderboard.html"]').count()>=1,true);
   return {latest:a};
 });
 
@@ -61,7 +61,7 @@ await check('an attempt: answers are kept as a local draft, survive a reload and
 
 await check('the same draft opens in the classic page (same device)',async()=>{
   // Drafts live in this browser's localStorage, so the classic page opens in the same profile as the /v2/ tab.
-  const q=await v.ctx.newPage();q.on('pageerror',e=>errors.push('classic: '+e.message));await q.goto(stack.origin+'/#weekly/week-1');await q.waitForSelector('.weekly-question');
+  const q=await v.ctx.newPage();q.on('pageerror',e=>errors.push('classic: '+e.message));await q.goto(stack.origin+'/classic/#weekly/week-1');await q.waitForSelector('.weekly-question');
   const h=await header(q);await q.close();
   assert.match(h,/Javob berilgan savollar: 3 \//);
   return {header:h};

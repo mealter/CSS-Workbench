@@ -14,7 +14,7 @@ const stack=await startStack({latency:LATENCY});
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--enable-precise-memory-info']});
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?Math.round(s[Math.floor((s.length-1)/2)]*10)/10:null;};
 const pctl=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s.length?Math.round(s[Math.min(s.length-1,Math.floor(p*s.length))]*10)/10:null;};
-const UI={classic:'/',v2:'/v2/'};
+const UI={classic:'/classic/',v2:'/'};
 const pass='synthetic-'+randomBytes(6).toString('hex');
 
 // Synthetic class: 30 students with some progress, so the leaderboard and teacher dashboard have realistic content.
@@ -103,10 +103,10 @@ for(const ui of Object.keys(UI)){
 }
 
 // Interactions, measured the same way in both interfaces (the teacher dashboard in /v2/ once it exists).
-const V2_ADMIN=await fs.access(new URL('../public/v2/admin.html',import.meta.url)).then(()=>true,()=>false);
+const V2_ADMIN=await fs.access(new URL('../public/admin.html',import.meta.url)).then(()=>true,()=>false);
 for(const ui of ['classic','v2'])for(const cpu of CPUS){
   const into=results.ui[ui].interactions??={};
-  const base=ui==='v2'?'/v2/':'/';
+  const base=ui==='v2'?'/':'/classic/';
   const s=await session({cpu,cookies:loginCookies});
   const page=s.page;
   await page.goto(stack.origin+base);await ready(page);

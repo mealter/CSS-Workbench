@@ -37,7 +37,7 @@ const content=p=>p.evaluate(()=>({stats:[...document.querySelectorAll('#stats > 
 
 let v,c;
 await check('the /v2/ dashboard shows the same class overview and student cards as the classic one',async()=>{
-  v=await open('/v2/admin.html');await signIn(v);c=await open('/admin.html');await signIn(c);
+  v=await open('/admin.html');await signIn(v);c=await open('/classic/admin.html');await signIn(c);
   await v.waitForTimeout(500);await c.waitForTimeout(500);
   const a=await content(v),b=await content(c);assert.deepEqual(a,b);assert.equal(a.cards.length,users.length);
   return {cards:a.cards.length};
@@ -68,22 +68,22 @@ await check('skin: Serenity surfaces with the classic chart colours, readable co
   return {};
 });
 
-await check('links stay in /v2/: home, leaderboard, and the leaderboard’s student links back to the dashboard',async()=>{
-  await v.goto(stack.origin+'/v2/admin.html');await signIn(v);
+await check('links use the canonical pages: home, leaderboard, and the leaderboard’s student links back to the dashboard',async()=>{
+  await v.goto(stack.origin+'/admin.html');await signIn(v);
   await v.waitForSelector('#lbLink:not([hidden])');
-  await Promise.all([v.waitForURL(u=>u.pathname==='/v2/leaderboard.html'&&u.search==='?view=teacher'),v.click('#lbLink')]);
+  await Promise.all([v.waitForURL(u=>u.pathname==='/leaderboard.html'&&u.search==='?view=teacher'),v.click('#lbLink')]);
   await v.waitForSelector('#board a[href*="admin.html#oquvchi/"]',{timeout:30000});
-  await Promise.all([v.waitForURL(u=>u.pathname==='/v2/admin.html'&&/^#oquvchi\/.+\/faollik$/.test(u.hash)),v.click('#board a[href*="admin.html#oquvchi/"] >> nth=0')]);
-  await v.goto(stack.origin+'/v2/admin.html');await signIn(v);
-  assert.equal(await v.$eval('.t-auth-foot a',a=>a.href),stack.origin+'/v2/','sign-in card links to the /v2/ student page');
-  await Promise.all([v.waitForURL(u=>u.pathname==='/admin.html'),v.click('#tClassic')]);
+  await Promise.all([v.waitForURL(u=>u.pathname==='/admin.html'&&/^#oquvchi\/.+\/faollik$/.test(u.hash)),v.click('#board a[href*="admin.html#oquvchi/"] >> nth=0')]);
+  await v.goto(stack.origin+'/admin.html');await signIn(v);
+  assert.equal(await v.$eval('.t-auth-foot a',a=>a.href),stack.origin+'/','sign-in card links to the student page');
+  assert.equal(await v.locator('#tClassic, a:has-text("Klassik interfeys")').count(),0,'no classic-interface link');
   return {};
 });
 
 await check('shell: sections switch without requests; sign-in validates, shows busy state and engine errors in the card',async()=>{
   // A fresh context: no teacher session cookie, so the sign-in card shows.
   const own=await browser.newContext({viewport:{width:1366,height:900},serviceWorkers:'block'}),p=await own.newPage();
-  p.on('pageerror',e=>errors.push('shell: '+e.message));await p.goto(stack.origin+'/v2/admin.html');
+  p.on('pageerror',e=>errors.push('shell: '+e.message));await p.goto(stack.origin+'/admin.html');
   await p.click('#tSubmit');
   assert.equal(await p.isVisible('#teacherNameErr'),true);assert.equal(await p.getAttribute('#teacherName','aria-invalid'),'true');
   await p.fill('#teacherName','teacher');await p.fill('#teacherPass','wrong-password-1234');

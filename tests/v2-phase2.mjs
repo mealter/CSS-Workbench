@@ -22,7 +22,7 @@ async function session(user,path){
   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(path+': '+e.message));
   await p.goto(stack.origin+path);await p.fill('#username',user);await p.fill('#password',pass);await p.click('#submitAuth');
   await p.waitForFunction(()=>!document.querySelector('#app').hidden);await saved(p);
-  return {ctx,p,ui:path.startsWith('/v2/')?'v2':'classic'};
+  return {ctx,p,ui:path.startsWith('/classic/')?'classic':'v2'};
 }
 const saved=p=>p.waitForFunction(()=>document.querySelector('#sync').textContent==='Barcha o‘zgarishlar saqlandi'&&document.querySelector('#pending').hidden,null,{timeout:20000});
 const Q={classic:{card:'#quiz .q',fb:'.q-fb'},v2:{card:'#quiz .v2-q',fb:'.v2-qfb'}};
@@ -48,13 +48,13 @@ async function check_(name,fn){
   catch(e){failed++;console.log(JSON.stringify({check:name,result:'FAIL',ms:Date.now()-started,error:e.message.split('\n')[0]}));}
 }
 
-const probe=await session(await newUser(),'/');
+const probe=await session(await newUser(),'/classic/');
 const quizzes=await probe.p.evaluate(()=>[...window.TOPICS,...htmlTopics].flatMap(T=>T.steps.map((s,i)=>({s,i})).filter(x=>x.s.questions)
   .map(x=>({topic:T.id,hash:T.id+'-'+(x.i+1),key:T.id+'/'+x.s.id,answers:x.s.questions.map(q=>q.answer),options:x.s.questions.map(q=>q.options.length),last:x.i===T.steps.length-1}))));
 await probe.ctx.close();
 
 await check_('every quiz shows the same questions, options, explanations and highlighted code',async()=>{
-  const user=await newUser(),c=await session(user,'/'),v=await session(user,'/v2/');
+  const user=await newUser(),c=await session(user,'/classic/'),v=await session(user,'/');
   const content=async(s)=>s.p.evaluate(card=>[...document.querySelectorAll(card)].map(c=>({
     q:c.querySelector('[id^=qt]').textContent,code:c.querySelector('pre')?.innerHTML??null,
     options:[...c.querySelectorAll('label')].map(l=>l.textContent.trim())})),Q[s.ui].card);
@@ -67,7 +67,7 @@ await check_('the same answers give the same results, statuses, buttons and save
   const quiz=quizzes.find(q=>!q.last&&q.answers.length>=2&&!q.topic.startsWith('html-'));
   const wrong=i=>(quiz.answers[i]+1)%quiz.options[i];
   const runs={};
-  for(const path of ['/','/v2/']){
+  for(const path of ['/classic/','/']){
     const user=await newUser(),s=await session(user,path),obs=[];const snap=async label=>{await saved(s.p);const srv=await server(user);
       obs.push({label,...await observe(s),done:!!srv.done?.[quiz.key],answers:srv.answers?.[quiz.key]??null});};
     await open(s,quiz.hash);await snap('open');
@@ -93,7 +93,7 @@ await check_('teacher awards: same notice, and a new choice keeps the award in b
   const quiz=quizzes.find(q=>!q.topic.startsWith('html-')&&q.answers.length>=2);
   const tc=(await stack.call({action:'teacherLogin',username:'teacher',password:stack.teacherPassword},{ip:'10.12.9.9'})).cookie;
   const runs={};
-  for(const path of ['/','/v2/']){
+  for(const path of ['/classic/','/']){
     const user=await newUser();
     await stack.call({action:'saveProgress',expectedUser:user,revision:0,state:{done:{},code:{},answers:{}}},{cookie:(await stack.call({action:'login',username:user,password:pass},{ip:'10.12.8.'+(++n)})).cookie,ip:'10.12.8.'+n});
     const d=(await stack.call({action:'teacherDetail',username:user},{cookie:tc,ip:'10.12.9.9'})).body;
@@ -111,13 +111,13 @@ await check_('teacher awards: same notice, and a new choice keeps the award in b
 
 await check_('answers chosen in one interface are there in the other (same account)',async()=>{
   const quiz=quizzes.find(q=>q.topic.startsWith('html-'))??quizzes[0];
-  const user=await newUser(),v=await session(user,'/v2/');
+  const user=await newUser(),v=await session(user,'/');
   await open(v,quiz.hash);for(let i=0;i<quiz.answers.length;i++)await choose(v,i,quiz.answers[i]);await check(v);await saved(v.p);
   const fromV2=await observe(v);await v.ctx.close();
-  const c=await session(user,'/');await open(c,quiz.hash);const inClassic=await observe(c);
+  const c=await session(user,'/classic/');await open(c,quiz.hash);const inClassic=await observe(c);
   assert.deepEqual(inClassic.cards.map(x=>x.checked),quiz.answers);assert.equal(inClassic.statusS,'pass');assert.equal(inClassic.percent,fromV2.percent);
   await choose(c,0,(quiz.answers[0]+1)%quiz.options[0]);await saved(c.p);await c.ctx.close();
-  const v2=await session(user,'/v2/');await open(v2,quiz.hash);const back=await observe(v2);
+  const v2=await session(user,'/');await open(v2,quiz.hash);const back=await observe(v2);
   assert.equal(back.cards[0].checked,(quiz.answers[0]+1)%quiz.options[0]);assert.equal(back.statusS,'idle');
   assert.equal(!!(await server(user)).done?.[quiz.key],false);
   await v2.ctx.close();
@@ -125,7 +125,7 @@ await check_('answers chosen in one interface are there in the other (same accou
 });
 
 await check_('quiz screens report the classic quiz activity context',async()=>{
-  const user=await newUser(),v=await session(user,'/v2/');const quiz=quizzes[0];
+  const user=await newUser(),v=await session(user,'/');const quiz=quizzes[0];
   await open(v,quiz.hash);
   const ctx=await v.p.evaluate(()=>window.wbV2Debug.context());
   assert.deepEqual(ctx,{view:'quiz',course:quiz.topic.startsWith('html-')?'html':'css',lesson:quiz.key});

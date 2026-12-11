@@ -1,4 +1,4 @@
-// Personal local testing of the integrated interface (classic /, React /v2/, teacher dashboard, leaderboard).
+// Personal local testing of Web Workbench 2.0 (student page /, teacher dashboard /admin.html, leaderboard).
 // Starts tests/v2-stack.mjs (real API code, fresh throwaway database on the disposable 127.0.0.1 cluster) with stable,
 // synthetic credentials in local-test-accounts.json (project folder, git-ignored), seeds a few fictional students, and opens the browser.
 // Run through Start-LocalWorkbench.ps1. Ctrl+C stops the server and drops its throwaway database.
@@ -17,7 +17,7 @@ if(!cred?.teacherPassword||!cred?.studentPassword){
   cred={note:'Synthetic local-only accounts for the disposable test database. Not used anywhere else.',
     teacherPassword:'Ustoz-'+randomBytes(6).toString('hex')+'Z',studentPassword:'oquvchi-'+randomBytes(4).toString('hex')};
 }
-cred={...cred,teacher:'teacher',students:['test_oquvchi1','test_oquvchi2','test_oquvchi3'],address:'http://localhost:'+(Number(process.env.PORT)||4173)+'/v2/'};
+cred={...cred,teacher:'teacher',students:['test_oquvchi1','test_oquvchi2','test_oquvchi3'],address:'http://localhost:'+(Number(process.env.PORT)||4173)+'/'};
 fs.writeFileSync(credFile,JSON.stringify(cred,null,2));
 
 const port=Number(process.env.PORT)||4173;
@@ -44,10 +44,9 @@ const o=s.origin;
 console.log(`
 Web Workbench — local test copy is running (fresh database each launch; everything is deleted when you stop it).
 
-  New interface (student):   ${o}/v2/
-  Teacher dashboard (new):   ${o}/v2/admin.html
-  Class leaderboard (new):   ${o}/v2/leaderboard.html
-  Classic interface:         ${o}/        (teacher: ${o}/admin.html)
+  Students:            ${o}/
+  Teacher dashboard:   ${o}/admin.html
+  Class leaderboard:   ${o}/leaderboard.html
 
   Students:  ${students.map(x=>x[0]).join(', ')}   password: ${cred.studentPassword}
              (or register new ones on the sign-in screen)
@@ -55,7 +54,7 @@ Web Workbench — local test copy is running (fresh database each launch; everyt
   Saved in:  ${path.resolve(credFile)}
 
 Press Ctrl+C to stop.`);
-if(process.env.WB_NO_BROWSER!=='1')exec('start "" "'+o+'/v2/"',{shell:'cmd.exe'});
+if(process.env.WB_NO_BROWSER!=='1')exec('start "" "'+o+'/"',{shell:'cmd.exe'});
 
 let stopping=false;
 const stop=async()=>{if(stopping)return;stopping=true;console.log('Stopping...');try{await s.close();}catch{}process.exit(0);};

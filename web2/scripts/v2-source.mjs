@@ -6,7 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 export const web2=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const INPUTS=['integrated','src','index.html','package.json','package-lock.json','tsconfig.json','vite.v2.config.ts','scripts/build-v2.mjs','scripts/v2-source.mjs'];
+const INPUTS=['integrated','src','index.html','package.json','package-lock.json','tsconfig.json','vite.v2.config.ts','scripts/build-v2.mjs','scripts/v2-source.mjs','../legacy/classic/leaderboard.html'];
 const TEXT=/\.(html|ts|tsx|js|mjs|css|json|txt|svg)$/;
 const lf=s=>s.split('\r\n').join('\n');
 function walk(rel){
@@ -25,19 +25,19 @@ export function sourceHash(){
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(sourceHash());
 
-// Classic pages reused in /v2/ with their scripts unchanged (the leaderboard; the teacher dashboard has its own shell,
-// integrated/admin.html, which loads the same scripts). Generated from the
-// classic page on every build: same markup and scripts, absolute engine URLs, plus the Serenity skin and link shim.
+// Classic pages reused with their scripts unchanged (the leaderboard; the teacher dashboard has its own shell,
+// integrated/admin.html, which loads the same scripts). Generated on every build from the classic page, which is kept
+// outside the published folder in legacy/classic/: same markup and scripts, absolute engine URLs, plus the Serenity skin.
 // Their content stamps are written afterwards by ops/stamp-assets.mjs, like every other page.
 export const REUSED=['leaderboard.html'];
 const unstamp=s=>s.replace(/(\b(?:src|href)=")\/?([a-z0-9-]+\.(?:js|css))(?:\?v=[0-9a-f]+)?"/g,'$1/$2"').replace(/<meta name="wb-version" content="[0-9a-f]*">/,'<meta name="wb-version" content="">');
 /** The classic page, normalised: no stamps, absolute engine URLs, LF line endings. */
-export const classicSource=page=>unstamp(lf(fs.readFileSync(path.join(web2,'..','public',page),'utf8')));
-export const SKIN_MARK='<!-- v2: Serenity skin and link shim -->';
+export const classicSource=page=>unstamp(lf(fs.readFileSync(path.join(web2,'..','legacy','classic',page),'utf8')));
+export const SKIN_MARK='<!-- v2: Serenity skin -->';
 export function reusedPage(page,outDir){
   const assets=fs.readdirSync(path.join(outDir,'assets'));
   const js=assets.find(f=>/^pages-.*\.js$/.test(f)),css=assets.find(f=>/^pages-.*\.css$/.test(f));
   if(!js||!css)throw new Error('pages bundle missing');
-  const head=SKIN_MARK+'\n<meta name="robots" content="noindex">\n<link rel="stylesheet" href="/v2/assets/'+css+'">\n<script type="module" src="/v2/assets/'+js+'"></script>\n</head>';
+  const head=SKIN_MARK+'\n<link rel="stylesheet" href="/v2/assets/'+css+'">\n<script type="module" src="/v2/assets/'+js+'"></script>\n</head>';
   return classicSource(page).replace('</head>',head);
 }

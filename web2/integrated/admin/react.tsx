@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import {
   Activity, ArrowLeft, ArrowRight, CalendarCheck, Check, ChevronDown, Eye, EyeOff, FileBarChart, GraduationCap, Info, KeyRound, LayoutDashboard,
-  LockKeyhole, LogOut, MonitorUp, RotateCcw, Search, Settings, Trophy, User, Users, type LucideIcon,
+  LockKeyhole, LogOut, RotateCcw, Search, Settings, Trophy, User, Users, type LucideIcon,
 } from 'lucide-react';
 import { Artwork } from '../../src/components/Artwork';
 import { wallpaperById } from '../../src/theme/themes';
@@ -18,7 +18,7 @@ const WALLPAPER = wallpaperById(THEME.wallpaperId);
 
 const ICONS: Record<string, LucideIcon> = {
   teacher: GraduationCap, user: User, lock: LockKeyhole, overview: LayoutDashboard, students: Users, activity: Activity, weekly: CalendarCheck,
-  reports: FileBarChart, trophy: Trophy, settings: Settings, classic: MonitorUp, chevron: ChevronDown, key: KeyRound, logout: LogOut,
+  reports: FileBarChart, trophy: Trophy, settings: Settings, chevron: ChevronDown, key: KeyRound, logout: LogOut,
   arrow: ArrowRight, search: Search, info: Info, back: ArrowLeft,
 };
 

@@ -41,7 +41,7 @@ async function check(name,fn){
 }
 
 await check('1 React remounting cannot erase unsaved work',async()=>{
-  const user=await newUser(),pr=await profile();const p=await pr.open('/v2/');await login(p,user);await saved(p);
+  const user=await newUser(),pr=await profile();const p=await pr.open('/');await login(p,user);await saved(p);
   const [l]=await lessons(p);
   await pr.ctx.setOffline(true);
   await v2edit(p,l.key,'h1{color:teal} /* R1 offline before remount */');
@@ -65,7 +65,7 @@ await check('2+3 listeners and activity tracking are registered once, across rem
     EventTarget.prototype.addEventListener=function(type,...a){if(watched.includes(type)&&(this===window||this===document))window.__listeners[name(this,type)]=(window.__listeners[name(this,type)]||0)+1;return add.call(this,type,...a);};
     EventTarget.prototype.removeEventListener=function(type,...a){if(watched.includes(type)&&(this===window||this===document))window.__listeners[name(this,type)]=(window.__listeners[name(this,type)]||0)-1;return remove.call(this,type,...a);};
   });
-  const p=await pr.open('/v2/');const reports=[];
+  const p=await pr.open('/');const reports=[];
   p.on('request',r=>{if(r.url().endsWith('/api/workbench')&&r.postDataJSON()?.action==='activityReport')reports.push(Date.now());});
   await login(p,user);await saved(p);await p.waitForTimeout(500);
   const before=await p.evaluate(()=>({...window.__listeners}));
@@ -74,7 +74,7 @@ await check('2+3 listeners and activity tracking are registered once, across rem
   const after=await p.evaluate(()=>({...window.__listeners}));
   assert.deepEqual(after,before,'engine-level window/document listeners unchanged by remounts');
   // Classic page for reference: the same engines register the same listeners.
-  const c=await pr.open('/');await saved(c);const classic=await c.evaluate(()=>({...window.__listeners}));await c.close();
+  const c=await pr.open('/classic/');await saved(c);const classic=await c.evaluate(()=>({...window.__listeners}));await c.close();
   // The first analytics upload leaves ~30 s after start; one tracker means exactly one upload in the first 45 s.
   await p.waitForTimeout(45000);
   const dbg=await p.evaluate(()=>({tracker:window.workbenchActivityDebug(),engines:{boots:wbV2Debug.boots,accounts:wbV2Debug.accounts,trackers:wbV2Debug.trackers}}));
@@ -85,39 +85,39 @@ await check('2+3 listeners and activity tracking are registered once, across rem
 });
 
 await check('4 navigation does not interrupt a pending save',async()=>{
-  const user=await newUser(),pr=await profile();const p=await pr.open('/v2/');await login(p,user);await saved(p);
+  const user=await newUser(),pr=await profile();const p=await pr.open('/');await login(p,user);await saved(p);
   const [l]=await lessons(p);
   stack.control.apiDelay=a=>a==='saveProgress'?2500:0;
   try{
-    // Open the step inside /v2/ (a hash route), edit, then leave immediately (no debounce wait) through the nav's
-    // "Klassik interfeys" link (account menu), which opens the same step in the classic page.
+    // Open the step (a hash route), edit, then leave the page immediately (no debounce wait) through the nav's
+    // "Reyting" link, a real page navigation; then come back to the same step.
     await p.getByRole('link',{name:/Davom etish/}).click();await p.waitForURL(u=>/^#[a-z-]+-\d+$/.test(u.hash));
+    const step=new URL(p.url()).hash;
     await v2edit(p,l.key,'h1{color:navy} /* N1 typed then left at once */');
-    await Promise.all([p.waitForURL(u=>!u.pathname.startsWith('/v2/')),p.click('#profileButton').then(()=>p.click('#classicLink'))]);
-    await p.waitForFunction(()=>!document.querySelector('#app').hidden);
+    await Promise.all([p.waitForURL(u=>u.pathname==='/leaderboard.html'),p.click('a[href="/leaderboard.html"] >> nth=0')]);
     assert.ok(await until(()=>serverHas(user,'N1 typed then left')),'the save sent on leaving reached the server');
-    assert.ok(await saved(p),'classic page settles to saved');
+    await p.goto(stack.origin+'/'+step);assert.ok(await saved(p),'page settles to saved');
     await p.waitForSelector('#ta');const ta=await p.inputValue('#ta');
-    assert.ok(ta.includes('N1 typed then left'),'classic editor shows the edit');
+    assert.ok(ta.includes('N1 typed then left'),'editor shows the edit');
   }finally{stack.control.apiDelay=null;}
   assert.deepEqual(pr.errors,[]);await pr.ctx.close();
   return {};
 });
 
 await check('5 switching between classic and React keeps progress intact',async()=>{
-  const user=await newUser(),pr=await profile();let c=await pr.open('/');await login(c,user);await saved(c);
+  const user=await newUser(),pr=await profile();let c=await pr.open('/classic/');await login(c,user);await saved(c);
   const ls=await lessons(c);const solved=ls.find(l=>solutions[l.key]);
   await classicEdit(c,solved.hash,solutions[solved.key]);await c.click('#checkBtn');assert.ok(await saved(c));
   const classicPercent=(await view(c)).percent,rev1=(await server(user)).revision;
   await c.close();
   // Open React with no edits: nothing is re-saved, the revision does not move.
-  let v=await pr.open('/v2/');assert.ok(await saved(v));await v.waitForSelector('[data-course="css"]');
+  let v=await pr.open('/');assert.ok(await saved(v));await v.waitForSelector('[data-course="css"]');
   const v2Percent=(await view(v)).percent,cssCard=await v.locator('[data-course="css"]').textContent();
   assert.equal(v2Percent,classicPercent,'same percentage line');assert.match(cssCard,/1\/\d+ mashq/);
   await v.waitForTimeout(5000);assert.equal((await server(user)).revision,rev1,'no spurious save from opening React');
   const other=ls.find(l=>l!==solved);
   await v2edit(v,other.key,'p{margin:0} /* S2 from react */');assert.ok(await saved(v));await v.close();
-  c=await pr.open('/');assert.ok(await saved(c));
+  c=await pr.open('/classic/');assert.ok(await saved(c));
   await c.evaluate(h=>{location.hash=h;},other.hash);await c.waitForTimeout(300);
   assert.ok((await c.inputValue('#ta')).includes('S2 from react'),'classic editor shows the React edit');
   const s=await server(user);assert.equal(s.original.done[solved.key],true,'completion kept');assert.ok(String(s.original.code[solved.key]).length>0);
@@ -128,16 +128,16 @@ await check('5 switching between classic and React keeps progress intact',async(
 
 await check('6 recovery copies stay available in both interfaces',async()=>{
   const user=await newUser(),school=await profile(),home=await profile();
-  let a=await school.open('/v2/');await login(a,user);await saved(a);const [l]=await lessons(a);
+  let a=await school.open('/');await login(a,user);await saved(a);const [l]=await lessons(a);
   await school.ctx.setOffline(true);await v2edit(a,l.key,'h1{color:red} /* DEV-A school copy */');await a.waitForTimeout(300);await a.close();
   await school.ctx.setOffline(false);
-  const h=await home.open('/');await login(h,user);await saved(h);await classicEdit(h,l.hash,'h1{color:green} /* HOME-B */');assert.ok(await saved(h));await home.ctx.close();
-  a=await school.open('/v2/');assert.ok(await saved(a,25000),'school settles');
+  const h=await home.open('/classic/');await login(h,user);await saved(h);await classicEdit(h,l.hash,'h1{color:green} /* HOME-B */');assert.ok(await saved(h));await home.ctx.close();
+  a=await school.open('/');assert.ok(await saved(a,25000),'school settles');
   assert.ok(await serverHas(user,'HOME-B'),'server-confirmed copy stays active');
   await a.waitForSelector('#recovered:not([hidden]) #recoveredList button');
   const label=await a.locator('#recoveredList button').first().textContent();
   // The same copy is offered by the classic page in the same browser (shared device-copy key).
-  const c=await school.open('/');await saved(c);assert.ok(!(await c.locator('#recovered').isHidden()),'classic page lists the copy too');await c.close();
+  const c=await school.open('/classic/');await saved(c);assert.ok(!(await c.locator('#recovered').isHidden()),'classic page lists the copy too');await c.close();
   await a.locator('#recoveredList button').first().click();assert.ok(await saved(a));
   assert.ok(await serverHas(user,'DEV-A school copy'),'restored copy saved');
   const copy=await a.evaluate(u=>localStorage.getItem('cssworkbench.v1.'+u+'.device-copy'),user);
@@ -147,7 +147,7 @@ await check('6 recovery copies stay available in both interfaces',async()=>{
 });
 
 await check('7 session expiry and sign-in again keep the work',async()=>{
-  const user=await newUser(),pr=await profile();const p=await pr.open('/v2/');await login(p,user);await saved(p);const [l]=await lessons(p);
+  const user=await newUser(),pr=await profile();const p=await pr.open('/');await login(p,user);await saved(p);const [l]=await lessons(p);
   await pr.ctx.clearCookies();
   await v2edit(p,l.key,'h1{color:plum} /* E1 after expiry */');
   await p.waitForFunction(()=>!document.querySelector('#auth').hidden,null,{timeout:20000});   // 401 → reload → sign-in form
@@ -160,8 +160,8 @@ await check('7 session expiry and sign-in again keep the work',async()=>{
 
 await check('8 classic and React tabs open together never silently overwrite',async()=>{
   const user=await newUser(),pr=await profile();
-  const c=await pr.open('/');await login(c,user);await saved(c);
-  const v=await pr.open('/v2/');assert.ok(await saved(v));
+  const c=await pr.open('/classic/');await login(c,user);await saved(c);
+  const v=await pr.open('/');assert.ok(await saved(v));
   const [l1,l2]=await lessons(c);
   await classicEdit(c,l1.hash,'h1{color:olive} /* TAB-classic same lesson */');assert.ok(await saved(c));
   await v2edit(v,l2.key,'p{color:gray} /* TAB-react other lesson */');

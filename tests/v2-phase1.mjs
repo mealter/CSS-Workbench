@@ -42,9 +42,9 @@ async function check(name,fn){
   catch(e){failed++;console.log(JSON.stringify({check:name,result:'FAIL',ms:Date.now()-started,error:e.message.split('\n')[0]}));}
 }
 
-const classic=await open('/');
+const classic=await open('/classic/');
 await classic.fill('#username',MAIN);await classic.fill('#password',pass);await classic.click('#submitAuth');await ready(classic);
-const v2=await open('/v2/');await ready(v2);   // same browser profile: the session cookie is shared, as for a real student
+const v2=await open('/');await ready(v2);   // same browser profile: the session cookie is shared, as for a real student
 
 await check('course views match the classic page (start step, label, counts, totals)',async()=>{
   const out={};
@@ -96,7 +96,7 @@ await check('progress summary equals the engine total shown in the header',async
   return {header:r.header};
 });
 
-await check('routes: classic hash formats, activity context, back/forward, unknown → home, classic link',async()=>{
+await check('routes: classic hash formats, activity context, back/forward, unknown → home, no classic link',async()=>{
   const ctxOf=async h=>{await hash(v2,h);return v2.evaluate(()=>window.wbV2Debug.context());};
   const T=await v2.evaluate(()=>({css:window.TOPICS[0],html:htmlTopics[0]}).css.id);
   const H=await v2.evaluate(()=>htmlTopics[0].id);
@@ -114,40 +114,40 @@ await check('routes: classic hash formats, activity context, back/forward, unkno
   assert.deepEqual(await ctxOf('no-such-topic-99'),{view:'home',course:null,lesson:null});
   await hash(v2,'course/css');await hash(v2,T);await v2.goBack();await v2.waitForSelector('a[data-topic]');
   assert.equal(new URL(v2.url()).hash,'#course/css');await v2.goForward();await v2.waitForSelector('a[data-start]');
-  const klassik=await v2.locator('#classicLink').getAttribute('href');assert.equal(klassik,'/#'+T);
+  assert.equal(await v2.locator('#classicLink').count(),0,'no classic-interface link');
   return {};
 });
 
-await check('class leaderboard in /v2/: same rows as classic, skin applied, links stay in /v2/',async()=>{
+await check('class leaderboard at /leaderboard.html: same rows as the retired classic page, skin applied, links stay on the canonical pages',async()=>{
   const read=p=>p.evaluate(()=>({subtitle:document.querySelector('#subtitle').textContent,rows:document.querySelector('#board').innerText}));
   const done=p=>p.waitForFunction(()=>/o‘quvchi ·/.test(document.querySelector('#subtitle').textContent),null,{timeout:30000});
-  const cl=await open('/leaderboard.html');await done(cl);const a=await read(cl);
-  const lb=await open('/v2/leaderboard.html');await done(lb);const b=await read(lb);
+  const cl=await open('/classic/leaderboard.html');await done(cl);const a=await read(cl);
+  const lb=await open('/leaderboard.html');await done(lb);const b=await read(lb);
   assert.deepEqual(b,a,'same content');
   assert.ok(a.rows.includes(MAIN),'student listed');
   const look=await lb.evaluate(()=>({bg:getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),theme:getComputedStyle(document.querySelector('#theme')).display,
-    font:getComputedStyle(document.body).fontFamily,robots:document.querySelector('meta[name=robots]').content,version:document.querySelector('meta[name=wb-version]').content}));
-  assert.equal(look.bg,'#16161d');assert.equal(look.theme,'none');assert.match(look.font,/Inter Variable/);assert.equal(look.robots,'noindex');
+    font:getComputedStyle(document.body).fontFamily,robots:document.querySelector('meta[name=robots]')?.content??null,version:document.querySelector('meta[name=wb-version]').content}));
+  assert.equal(look.bg,'#16161d');assert.equal(look.theme,'none');assert.match(look.font,/Inter Variable/);assert.equal(look.robots,null,'indexable like the classic leaderboard');
   const version=JSON.parse(await (await fetch(stack.origin+'/version.json')).text()).version;assert.equal(look.version,version,'update detection meta');
-  await Promise.all([lb.waitForURL(u=>u.pathname==='/v2/'),lb.click('#home')]);
-  await lb.goto(stack.origin+'/v2/leaderboard.html');await done(lb);
+  await Promise.all([lb.waitForURL(u=>u.pathname==='/'),lb.click('#home')]);
+  await lb.goto(stack.origin+'/leaderboard.html');await done(lb);
   const weekly=await lb.$('#weeklyLink:not([hidden])');
-  if(weekly){await Promise.all([lb.waitForURL(u=>u.pathname==='/v2/'&&u.hash==='#leaderboard'),weekly.click()]);}
+  if(weekly){await Promise.all([lb.waitForURL(u=>u.pathname==='/'&&u.hash==='#leaderboard'),weekly.click()]);}
   await cl.close();await lb.close();
   return {subtitle:a.subtitle,weeklyLinkChecked:!!weekly};
 });
 
 await check('hashed assets are immutable and are not requested again on reload; pages revalidate',async()=>{
-  const r=await fetch(stack.origin+'/v2/');const html=await r.text();
+  const r=await fetch(stack.origin+'/');const html=await r.text();
   assert.equal(r.headers.get('cache-control'),'no-cache');
   const asset=/\/v2\/assets\/index-[\w-]{8}\.js/.exec(html)[0];
   assert.equal((await fetch(stack.origin+asset)).headers.get('cache-control'),'public, max-age=31536000, immutable');
   const vj=await fetch(stack.origin+'/version.json');assert.notEqual(vj.headers.get('cache-control'),'public, max-age=31536000, immutable');
-  const p=await open('/v2/');await ready(p);
+  const p=await open('/');await ready(p);
   const before={...stack.stats.paths};await p.reload();await ready(p);
   const again=Object.keys(stack.stats.paths).filter(k=>k.startsWith('/v2/assets/')&&stack.stats.paths[k]!==before[k]);
   assert.deepEqual(again,[],'no asset re-requested');
-  assert.ok(stack.stats.paths['/v2/index.html']>before['/v2/index.html'],'page revalidated');
+  assert.ok(stack.stats.paths['/index.html']>before['/index.html'],'page revalidated');
   await p.close();
   return {asset};
 });

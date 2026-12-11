@@ -22,7 +22,7 @@ async function check(name,fn){
 const KEY='wb.teacher.appearance';
 const open=async(ctx)=>{
   const p=await ctx.newPage(),requests=[];p.on('request',r=>requests.push(r.url()));p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(stack.origin+'/v2/admin.html');await p.waitForSelector('#teacherName');await p.waitForTimeout(300);
+  await p.goto(stack.origin+'/admin.html');await p.waitForSelector('#teacherName');await p.waitForTimeout(300);
   return {p,requests};
 };
 const signIn=async p=>{await p.fill('#teacherName','teacher');await p.fill('#teacherPass',stack.teacherPassword);await p.click('#teacherLogin button');
@@ -121,7 +121,7 @@ await check('after a browser restart the dashboard and the sign-in screen show t
 
 await check('students keep Japanese Serenity: the student page never reads or downloads the teacher’s wallpaper',async()=>{
   const s=await ctx.newPage(),r=[];s.on('request',x=>r.push(x.url()));
-  await s.goto(stack.origin+'/v2/');await s.waitForSelector('#username');await s.waitForTimeout(500);
+  await s.goto(stack.origin+'/');await s.waitForSelector('#username');await s.waitForTimeout(500);
   assert.equal(r.filter(u=>u.includes('/wallpapers/')).length,0);
   assert.equal(await s.evaluate(()=>localStorage.getItem('wb.student.appearance')),null);
   assert.equal(await s.evaluate(()=>document.documentElement.dataset.theme),'serenity');
