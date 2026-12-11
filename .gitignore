@@ -7,3 +7,6 @@ node_modules/
 
 # Local operator run logs (machine paths, IDs) - keep out of the public repo
 ops/reports/
+
+# Local test accounts for Start-LocalWorkbench.ps1 (synthetic, this machine only)
+local-test-accounts.json
