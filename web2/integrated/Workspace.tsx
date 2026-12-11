@@ -6,6 +6,7 @@
 // - reset needs a second press within 3 s, restores the starting code and removes the saved copy (saved at once).
 // The editor is the classic one (textarea over a highlighted copy): no editor library, and typing does not re-render React.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { WandSparkles } from 'lucide-react';
 import { coursework, useCoursework } from '../src/legacy/coursework';
 import { relayEditorEvents, type Engines, type Step, type Topic } from '../src/legacy/engines';
 import { BoxExplorer } from './BoxExplorer';
@@ -35,11 +36,12 @@ export function Workspace({ engines, topic: T, index }: { engines: Engines; topi
   const [mode, setMode] = useState<'you' | 'goal'>('you');
   const [hint, setHint] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [note, setNote] = useState<{ state: 'busy' | 'ok' | 'error'; text?: string } | null>(null);
   // Another lesson opens in the same DOM, like the classic openStep()/openLesson(): no remount (the costly part on slow
   // PCs), only the per-lesson state is reset: result, stale, file, preview mode, tab, hint, reset confirmation.
   const [openKey, setOpenKey] = useState(key);
   if (openKey !== key) {
-    setOpenKey(key); setResult(null); setStale(false); setTab('lesson'); setFile(isHtml ? 'html' : 'css'); setMode('you'); setHint(false); setConfirm(false);
+    setOpenKey(key); setResult(null); setStale(false); setTab('lesson'); setFile(isHtml ? 'html' : 'css'); setMode('you'); setHint(false); setConfirm(false); setNote(null);
   }
   const ta = useRef<HTMLTextAreaElement>(null), hl = useRef<HTMLElement>(null), gut = useRef<HTMLDivElement>(null);
   const hostYou = useRef<HTMLDivElement>(null), frameYou = useRef<HTMLIFrameElement>(null), titlePreview = useRef<HTMLSpanElement>(null);
@@ -114,6 +116,7 @@ export function Workspace({ engines, topic: T, index }: { engines: Engines; topi
       return;
     }
     leaveOnTab.current = false;
+    if (ev.shiftKey && ev.altKey && !ev.ctrlKey && !ev.metaKey && ev.code === 'KeyF') { ev.preventDefault(); void formatCodeNow(); return; }
     if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); check(); return; }
     if (ev.key === 'Enter' && !ev.shiftKey && !ev.altKey) {
       const v = t.value, s = t.selectionStart, e = t.selectionEnd;
@@ -133,6 +136,38 @@ export function Workspace({ engines, topic: T, index }: { engines: Engines; topi
       else if (before === '{') insertText('\n' + indent + '  ');
       else insertText('\n' + indent);
     }
+  };
+  // "Formatlash" (Shift+Alt+F): Prettier, loaded on first use from the bundle (no network service). Only on request,
+  // never while typing, opening or syncing. The change goes through insertText (native undo) as one ordinary input, so
+  // onInput stores it like any edit. Code that cannot be parsed is left exactly as it is.
+  const formatting = useRef(false);
+  const formatCodeNow = async () => {
+    const t = ta.current!;
+    if (formatting.current || file !== editable) return;
+    formatting.current = true; setNote({ state: 'busy' });
+    try {
+      const before = t.value, { formatCode } = await import('./format/format-core.mjs');
+      const r = await formatCode(before, isHtml ? 'html' : 'css');
+      if (t.value !== before) { setNote(null); return; }   // typed meanwhile: the student's newer code wins
+      if (!r.ok) { setNote({ state: 'error', text: 'Formatlab bo‘lmadi: kodda sintaksis xatosi bor. Kod o‘zgartirilmadi.' }); return; }
+      if (r.code === before) { setNote({ state: 'ok', text: 'Kod allaqachon tartibli.' }); return; }
+      replaceKeepingCaret(before, r.code);
+      setNote({ state: 'ok', text: 'Formatlandi. Bekor qilish: Ctrl+Z' });
+    } catch { setNote({ state: 'error', text: 'Formatlagich yuklanmadi. Kod o‘zgartirilmadi.' }); }
+    finally { formatting.current = false; }
+  };
+  // Replaces only the part that differs (one undo step, no jump to the top) and keeps the caret beside the same code
+  // character: the n-th non-space character before the caret stays the n-th one after.
+  const replaceKeepingCaret = (before: string, after: string) => {
+    const t = ta.current!, caret = t.selectionStart, top = t.scrollTop, left = t.scrollLeft;
+    const solid = before.slice(0, caret).replace(/\s/g, '').length;
+    let p = 0; while (p < before.length && p < after.length && before[p] === after[p]) p++;
+    let s = 0; while (s < before.length - p && s < after.length - p && before[before.length - 1 - s] === after[after.length - 1 - s]) s++;
+    t.focus(); t.setSelectionRange(p, before.length - s); insertText(after.slice(p, after.length - s));
+    let pos = 0, n = 0; while (pos < after.length && n < solid) { if (!/\s/.test(after[pos])) n++; pos++; }
+    // The caret stood directly before a code character: stay directly before it (past any inserted line break).
+    if (caret < before.length && !/\s/.test(before[caret])) while (pos < after.length && /\s/.test(after[pos])) pos++;
+    t.setSelectionRange(pos, pos); t.scrollTop = top; t.scrollLeft = left; syncScroll();
   };
   const reset = () => {
     if (confirm) {
@@ -158,6 +193,11 @@ export function Workspace({ engines, topic: T, index }: { engines: Engines; topi
   // Highlighted once per lesson, not on every status change.
   const exampleHtml = useMemo(() => (L.example ? (isHtml ? LE().hlHTML(L.example) : LE().hlCSS(L.example, true)) : ''), [L, isHtml]);
   const otherFileHtml = useMemo(() => (isHtml ? LE().hlCSS(L.css || '/* Qo‘shimcha CSS berilmagan. */') : LE().hlHTML(L.html)), [L, isHtml]);
+  useEffect(() => {   // the formatting note fades after a few seconds
+    if (!note || note.state === 'busy') return;
+    const id = window.setTimeout(() => setNote(null), note.state === 'error' ? 6000 : 3500);
+    return () => clearTimeout(id);
+  }, [note]);
   useEffect(() => { if (hint) document.getElementById('hintBox')?.scrollIntoView({ block: 'nearest' }); }, [hint]);
 
   return (
@@ -201,6 +241,9 @@ export function Workspace({ engines, topic: T, index }: { engines: Engines; topi
             <span className="flex-1" />
             <button type="button" className="btn" data-variant="primary" data-size="sm" id="toolbarCheck" aria-keyshortcuts="Control+Enter Meta+Enter" hidden={!editing} onClick={check}>Kodni tekshirish</button>
             <span className="text-small text-muted" id="roLabel" hidden={editing}>faqat oʻqish uchun</span>
+            <span className="v2-fmt-note" id="formatNote" role="status" data-state={note?.state}>{note?.text ?? ''}</span>
+            <button type="button" className="btn" data-size="sm" id="formatBtn" hidden={!editing} aria-keyshortcuts="Shift+Alt+F" title="Kodni formatlash (Shift+Alt+F)"
+              aria-label="Formatlash" aria-busy={note?.state === 'busy' || undefined} onClick={() => void formatCodeNow()}><WandSparkles size={15} aria-hidden="true" /><span className="v2-fmt-label">Formatlash</span></button>
             <button type="button" className="btn" data-size="sm" id="resetBtn" data-confirm={confirm || undefined} hidden={!editing} onClick={reset}>{confirm ? 'Tasdiqlash uchun yana bosing' : 'Tiklash'}</button>
           </div>
           <div className="v2-editor" id="editor" hidden={!editing}>

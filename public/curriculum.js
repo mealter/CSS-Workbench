@@ -176,7 +176,7 @@ topics.push({
           id: 'values',
           title: 'Ikki va toʻrt qiymat',
           learn: '<p>Koʻp xossalar bir vaqtda bir nechta qiymat qabul qiladi. <strong>Toʻrtta</strong> qiymat soat strelkasi boʻylab ketadi: yuqori, oʻng, pastki, chap. <strong>Ikkita</strong> qiymatda birinchisi — yuqori va pastki, ikkinchisi — chap va oʻng.</p>',
-          example: 'border-width: 2px 10px;          /* yuqori+pastki, chap+oʻng */\nborder-width: 2px 6px 10px 14px; /* yuqori, oʻng, pastki, chap */',
+          example: 'border-width: 2px 10px; /* yuqori+pastki, chap+oʻng */\nborder-width: 2px 6px 10px 14px; /* yuqori, oʻng, pastki, chap */',
           task: '<p><code>.frame</code> chegarasini har tomonda har xil qiling: yuqori <code>2px</code>, oʻng <code>6px</code>, pastki <code>10px</code>, chap <code>14px</code>.</p>',
           html: '<div class="frame">Soat strelkasi boʻylab: yuqori, oʻng, pastki, chap</div>',
           css: '.frame {\n  padding: 20px;\n  border-style: solid;\n  border-color: #2d56f2;\n}\n',
@@ -407,7 +407,7 @@ topics.push({
           learn: '<p>Jadvalda har bir katakning oʻz chegarasi bor, shuning uchun qoʻshni kataklar yonma-yon ikkita chiziq chizadi. Jadvalga (<code>table</code>) berilgan <code>border-collapse: collapse</code> ularni bitta toza chiziqqa birlashtiradi.</p>',
           example: 'border-collapse: collapse;',
           task: '<ol><li>Qoʻsh chiziqlarni birlashtiring: <code>.planets</code> jadvaliga <code>border-collapse: collapse;</code> qoʻshing.</li><li>Sarlavha kataklariga (<code>th</code>) <code>3px</code> qalin, yaxlit pastki chegara bering.</li></ol>',
-          html: '<table class="planets">\n  <tr><th>Sayyora</th><th>Yoʻldoshlar</th></tr>\n  <tr><td>Yer</td><td>1</td></tr>\n  <tr><td>Mars</td><td>2</td></tr>\n</table>',
+          html: '<table class="planets">\n  <tr>\n    <th>Sayyora</th>\n    <th>Yoʻldoshlar</th>\n  </tr>\n  <tr>\n    <td>Yer</td>\n    <td>1</td>\n  </tr>\n  <tr>\n    <td>Mars</td>\n    <td>2</td>\n  </tr>\n</table>',
           css: '.planets th,\n.planets td {\n  border: 1px solid #56617a;\n  padding: 8px 18px;\n}\n',
 
           hint: 'Avval qo‘shni kataklar orasidagi ikkita chiziqni birlashtiring. Keyin faqat sarlavha kataklarining pastki tomonini o‘zgartiradigan selektorni tanlang.',
@@ -435,7 +435,7 @@ topics.push({
             },
             {
               q: 'Bu kodda `th` ning pastki chegarasi qanday boʻladi?',
-              code: 'th, td {\n  border: 1px solid gray;\n}\n\nth {\n  border-bottom: 4px solid black;\n}',
+              code: 'th,\ntd {\n  border: 1px solid gray;\n}\n\nth {\n  border-bottom: 4px solid black;\n}',
               options: ['`1px gray`', '`4px black`', 'Ikkalasining oʻrtachasi', 'Chegara yoʻqoladi'],
               answer: 1,
               why: 'Ikkala qoida bir xil kuchga ega, shuning uchun keyin yozilgani gʻolib boʻladi. `th` ning qolgan uch tomoni `1px gray` boʻlib qoladi.'
@@ -539,7 +539,7 @@ topics.push({
           id: 'margin-two',
           title: 'Ikki qiymat',
           learn: '<p><code>margin</code> ga ikkita qiymat bersangiz, birinchisi <strong>yuqori va pastki</strong> tomonga, ikkinchisi <strong>chap va oʻng</strong> tomonga beriladi.</p>',
-          example: 'margin: 8px 24px;   /* yuqori+pastki, chap+oʻng */',
+          example: 'margin: 8px 24px; /* yuqori+pastki, chap+oʻng */',
           task: '<p><code>.badge</code> ga yuqoridan va pastdan <code>8px</code>, chapdan va oʻngdan <code>24px</code> margin bering. Bitta <code>margin</code> qatori yozing.</p>',
           html: '<span class="badge">Yangi</span><span class="badge">Mashhur</span>',
           css: '.badge {\n  display: inline-block;\n  padding: 4px 12px;\n  background: #2d56f2;\n  color: white;\n  border-radius: 999px;\n}\n',
@@ -555,7 +555,7 @@ topics.push({
           id: 'margin-four',
           title: 'Toʻrt va uch qiymat',
           learn: '<p><strong>Toʻrtta</strong> qiymat soat strelkasi boʻylab ketadi: yuqori, oʻng, pastki, chap.</p><p><strong>Uchta</strong> qiymatda birinchisi — yuqori, ikkinchisi — chap va oʻng, uchinchisi — pastki.</p>',
-          example: 'margin: 10px 20px 30px 40px; /* yuqori, oʻng, pastki, chap */\nmargin: 5px 15px 25px;       /* yuqori, chap+oʻng, pastki */',
+          example: 'margin: 10px 20px 30px 40px; /* yuqori, oʻng, pastki, chap */\nmargin: 5px 15px 25px; /* yuqori, chap+oʻng, pastki */',
           task: '<ol><li><code>.one</code> ga toʻrt qiymat bering: yuqori <code>10px</code>, oʻng <code>20px</code>, pastki <code>30px</code>, chap <code>40px</code>.</li><li><code>.two</code> ga uch qiymat bering: yuqori <code>5px</code>, chap va oʻng <code>15px</code>, pastki <code>25px</code>.</li></ol>',
           html: '<div class="box one">.one</div>\n<div class="box two">.two</div>',
           css: '.box {\n  padding: 12px;\n  background: #e6ecff;\n  border: 2px solid #2d56f2;\n}\n\n.one {\n}\n\n.two {\n}\n',
@@ -707,7 +707,7 @@ topics.push({
           id: 'collapse-siblings',
           title: 'Vertikal margin birlashishi',
           learn: '<p>Ikki blok element ustma-ust turganda, ularning <strong>vertikal</strong> margin lari qoʻshilmaydi, <strong>birlashadi</strong>. Oraliq masofa ikkalasidan <em>kattasiga</em> teng boʻladi.</p><p>Masalan, yuqoridagi quti <code>margin-bottom: 30px</code>, pastdagisi <code>margin-top: 20px</code> bersa, oraliq <code>50px</code> emas, <code>30px</code> boʻladi.</p>',
-          example: '.a { margin-bottom: 30px; }\n.b { margin-top: 20px; }\n/* oraliq = 30px, chunki 30 > 20 */',
+          example: '.a {\n  margin-bottom: 30px;\n}\n\n.b {\n  margin-top: 20px;\n}\n\n/* oraliq = 30px, chunki 30 > 20 */',
           task: '<p>Hozir <code>.a</code> va <code>.b</code> orasidagi masofa <code>30px</code>. Faqat <code>.b</code> ning <code>margin-top</code> qiymatini oʻzgartirib, oraliqni <code>50px</code> qiling.</p>',
           html: '<div class="box a">.a</div>\n<div class="box b">.b</div>',
           css: '.box {\n  padding: 12px;\n  background: #e6ecff;\n  border: 2px solid #2d56f2;\n}\n\n.a {\n  margin-bottom: 30px;\n}\n\n.b {\n  margin-top: 20px;\n}\n',
@@ -738,7 +738,7 @@ topics.push({
           id: 'margins-add',
           title: 'Yon tomonlarda margin lar qoʻshiladi',
           learn: '<p>Birlashish faqat <strong>vertikal</strong> margin larga xos va faqat oddiy blok joylashuvida sodir boʻladi. <strong>Gorizontal</strong> margin lar hech qachon birlashmaydi, ular qoʻshiladi.</p><p>Flex konteyner ichidagi elementlarning margin lari ham birlashmaydi.</p>',
-          example: '.a { margin-right: 10px; }\n.b { margin-left: 30px; }\n/* oraliq = 10 + 30 = 40px */',
+          example: '.a {\n  margin-right: 10px;\n}\n\n.b {\n  margin-left: 30px;\n}\n\n/* oraliq = 10 + 30 = 40px */',
           task: '<p>Qutilar yonma-yon turibdi. <code>.a</code> ning oʻng margini <code>10px</code>. Faqat <code>.b</code> ga <code>margin-left</code> berib, qutilar orasidagi masofani <code>40px</code> qiling.</p>',
           html: '<div class="row">\n  <div class="box a">.a</div>\n  <div class="box b">.b</div>\n</div>',
           css: '.row {\n  display: flex;\n}\n\n.box {\n  padding: 12px;\n  background: #e6ecff;\n  border: 2px solid #2d56f2;\n}\n\n.a {\n  margin-right: 10px;\n}\n\n.b {\n}\n',
@@ -756,7 +756,7 @@ topics.push({
           questions: [
             {
               q: 'Ustma-ust turgan `.a` va `.b` bloklari orasidagi masofa qancha?',
-              code: '.a { margin-bottom: 40px; }\n.b { margin-top: 25px; }',
+              code: '.a {\n  margin-bottom: 40px;\n}\n\n.b {\n  margin-top: 25px;\n}',
               options: ['`65px`', '`40px`', '`25px`', '`15px`'],
               answer: 1,
               why: 'Vertikal margin lar birlashadi va kattasi olinadi: `40px`. Ular qoʻshilmaydi.'

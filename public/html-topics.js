@@ -69,32 +69,32 @@ htmlTopics.push({
       example:'<head>\n  <title>Sport klubi</title>\n</head>',
       task:'<p><code>head</code> ichiga <code>title</code> qo‘shing va uning matnini <strong>Maktab kutubxonasi</strong> qiling.</p>',
       hint:'Yorliq nomini ko‘rinadigan sahifa qismiga emas, hujjatning bosh qismiga joylashtiring.',
-      html:'<!DOCTYPE html>\n<html lang="uz">\n<head>\n</head>\n<body>\n  <h1>Kutubxona</h1>\n</body>\n</html>\n',css:'',
+      html:'<!DOCTYPE html>\n<html lang="uz">\n  <head></head>\n  <body>\n    <h1>Kutubxona</h1>\n  </body>\n</html>\n',css:'',
       checks:[{kind:'title',text:'Maktab kutubxonasi',label:'Yorliq nomi `head` ichida',message:'`head` ichidagi `title` matnini tekshiring.'},{kind:'body-text',selector:'h1',text:'Kutubxona',label:'Sahifadagi sarlavha saqlangan',message:'`body` ichidagi Kutubxona sarlavhasini saqlang.'}]},
     {id:'visible-body',title:'Ko‘rinadigan mazmun',editor:'html',
       learn:'<p>Brauzer sahifaning ko‘rinadigan mazmunini <code>body</code> ichidan oladi. Hujjat haqidagi ma’lumotlar esa <code>head</code> da bo‘ladi.</p>',
       example:'<body>\n  <p>Bugun uchrashamiz.</p>\n</body>',
       task:'<p><code>body</code> ichiga <strong>Bugun fan kuni.</strong> matnli abzas qo‘shing. Yorliq nomini saqlang.</p>',
       hint:'Ko‘rinishi kerak bo‘lgan abzasni yopuvchi `body` tegidan oldin yozing.',
-      html:'<!DOCTYPE html>\n<html lang="uz">\n<head><title>Yangilik</title></head>\n<body>\n</body>\n</html>\n',css:'',
+      html:'<!DOCTYPE html>\n<html lang="uz">\n  <head>\n    <title>Yangilik</title>\n  </head>\n  <body></body>\n</html>\n',css:'',
       checks:[{kind:'body-text',selector:'p',text:'Bugun fan kuni.',label:'Xabar `body` ichida',message:'Abzas va uning matni `body` ichida bo‘lsin.'},{kind:'title',text:'Yangilik',label:'Yorliq nomi saqlangan',message:'`title` matnini saqlang.'}]},
     {id:'repair-head-body',title:'Qismlarni to‘g‘ri joylashtiring',editor:'html',
       learn:'<p><code>title</code> bosh qismga, ko‘rinadigan sarlavha esa sahifa qismiga tegishli. Brauzer xato joylashgan teglarni o‘zi ko‘chirishi mumkin.</p>',
-      example:'<head><title>To‘garak</title></head>\n<body><h1>Dars jadvali</h1></body>',
+      example:'<head>\n  <title>To‘garak</title>\n</head>\n<body>\n  <h1>Dars jadvali</h1>\n</body>',
       task:'<p>Hujjatni tuzating. <strong>Sport</strong> yorliq nomi, <strong>Musobaqa</strong> esa sahifadagi asosiy sarlavha bo‘lsin. Avval bosh qism, keyin sahifa qismi kelsin.</p>',
       hint:'Ikki matnning vazifasini aniqlang, keyin teglarni mos bo‘limlarga ko‘chiring.',
-      html:'<!DOCTYPE html>\n<html>\n<body><title>Sport</title></body>\n<head><h1>Musobaqa</h1></head>\n</html>\n',css:'',
+      html:'<!DOCTYPE html>\n<html>\n  <body>\n    <title>Sport</title>\n  </body>\n  <head>\n    <h1>Musobaqa</h1>\n  </head>\n</html>\n',css:'',
       checks:[{kind:'document',label:'Bo‘limlar to‘g‘ri tartibda',message:'`head` ni `body` dan oldin joylashtiring.'},{kind:'title',text:'Sport',label:'Yorliqda Sport',message:'Sport nomini `head` ichidagi `title` ga yozing.'},{kind:'body-text',selector:'h1',text:'Musobaqa',label:'Sahifada Musobaqa sarlavhasi',message:'Sarlavhani `body` ichiga ko‘chiring.'}]},
     {id:'language',title:'Hujjat tilini belgilang',editor:'html',
       learn:'<p><code>lang</code> atributi hujjat tilini bildiradi. O‘zbek tili uchun <code>uz</code> kodi ishlatiladi.</p>',
-      example:'<html lang="en">\n  <head></head><body></body>\n</html>',
+      example:'<html lang="en">\n  <head></head>\n  <body></body>\n</html>',
       task:'<p><code>html</code> elementining tilini o‘zbekcha qilib belgilang. Mavjud tuzilmani saqlang.</p>',
       hint:'Til kodi qaysi ochuvchi tegga tegishli ekaniga e’tibor bering.',
-      html:'<!DOCTYPE html>\n<html>\n<head><title>Maktab</title></head>\n<body><h1>Assalomu alaykum</h1></body>\n</html>\n',css:'',
+      html:'<!DOCTYPE html>\n<html>\n  <head>\n    <title>Maktab</title>\n  </head>\n  <body>\n    <h1>Assalomu alaykum</h1>\n  </body>\n</html>\n',css:'',
       checks:[{kind:'document-attribute',tag:'html',name:'lang',value:'uz',label:'Hujjat tili `uz`',message:'`html` ochuvchi tegidagi `lang` qiymatini tekshiring.'},{kind:'document',label:'Hujjat qismlari saqlangan',message:'`head` va `body` tuzilishini saqlang.'}]},
     {id:'complete-document',title:'Mustaqil hujjat',editor:'html',
       learn:'<p>To‘liq hujjat turi, til, yorliq nomi va ko‘rinadigan mazmuni bilan birga tayyorlanadi.</p>',
-      example:'<!DOCTYPE html>\n<html lang="uz">\n<head><title>Sport</title></head>\n<body><h1>Klub</h1></body>\n</html>',
+      example:'<!DOCTYPE html>\n<html lang="uz">\n  <head>\n    <title>Sport</title>\n  </head>\n  <body>\n    <h1>Klub</h1>\n  </body>\n</html>',
       task:'<p>Noldan o‘zbekcha hujjat yarating. Yorliq nomi <strong>Tabiat</strong>, sahifadagi <code>h1</code> esa <strong>Yashil maktab</strong> bo‘lsin.</p>',
       hint:'Tashqi tuzilmadan boshlang. Yorliq nomi va sarlavhani turli bo‘limlarga joylashtiring.',html:'',css:'',
       checks:[{kind:'doctype',label:'DOCTYPE hujjat boshida',message:'DOCTYPE ni `html` dan oldin yozing.'},{kind:'document',label:'Hujjat qismlari to‘g‘ri',message:'`html`, `head` va `body` teglarini tekshiring.'},{kind:'document-attribute',tag:'html',name:'lang',value:'uz',label:'Til `uz`',message:'`html` tilini `uz` qiling.'},{kind:'title',text:'Tabiat',label:'Yorliq nomi',message:'Yorliq nomini `head` ichiga yozing.'},{kind:'body-text',selector:'h1',text:'Yashil maktab',label:'Sahifa sarlavhasi',message:'`h1` ni kerakli matn bilan `body` ichiga yozing.'}]},
@@ -155,7 +155,7 @@ htmlTopics.push({id:'html-attributes',course:'html',title:'HTML atributlari',
       htmlRule('style','Matnning inline rangi',{selector:'p',name:'color',value:'blue'}),htmlText('p','Osmon','Matn')]),
     htmlLesson('repair-attribute','Atribut xatosini tuzating','Atribut nomi bilan qiymati tenglik belgisi orqali bog‘lanadi. Qo‘shtirnoq qiymat chegarasini aniq ko‘rsatadi.','Xato atributni tuzating: abzasning sinfi <code>notice</code> bo‘lsin.','Atribut nomidan keyin qiymat qanday ajratilganiga qarang.','<p class"notice">Dars boshlandi.</p>',[
       htmlText('p.notice','Dars boshlandi.','Sinf va xabar')]),
-    htmlLesson('profile-attributes','Profil atributlari','Bitta elementda bir nechta turli atribut bo‘lishi mumkin.','<code>article</code> ga yagona <code>profile</code> ID va <code>card</code> sinfini bering. Sarlavhaga <code>title="O‘quvchi"</code> qo‘shing. Matnlarni saqlang.','Tashqi karta va sarlavhaning ochuvchi teglarini alohida tahrirlang.','<article><h2>Aziza</h2><p>Shaxmat klubi</p></article>',[
+    htmlLesson('profile-attributes','Profil atributlari','Bitta elementda bir nechta turli atribut bo‘lishi mumkin.','<code>article</code> ga yagona <code>profile</code> ID va <code>card</code> sinfini bering. Sarlavhaga <code>title="O‘quvchi"</code> qo‘shing. Matnlarni saqlang.','Tashqi karta va sarlavhaning ochuvchi teglarini alohida tahrirlang.','<article>\n  <h2>Aziza</h2>\n  <p>Shaxmat klubi</p>\n</article>',[
       htmlCount('article#profile.card',1,'Profil ID va sinfi'),htmlRule('unique-id','Profil ID yagona',{selector:'#profile'}),htmlRule('attribute','Sarlavha izohi',{selector:'article h2',name:'title',value:'O‘quvchi'}),htmlText('article p','Shaxmat klubi','Klub matni')]),
     {id:'quiz-attributes',title:'Atributlar — test',questions:[
       {q:'Atribut odatda qayerda yoziladi?',options:['Yopuvchi tegdan keyin','Ochuvchi teg ichida','Faqat izoh ichida','Faqat matn o‘rnida'],answer:1,why:'Atribut elementning ochuvchi tegida beriladi.'},
@@ -205,7 +205,7 @@ htmlTopics.push({id:'html-debugging',course:'html',title:'Sintaksis xatolarini t
       htmlText('p.note','Xabar','Sinfli abzas'),htmlRule('attribute-syntax','Atribut sintaksisi')]),
     htmlLesson('broken-comment','Tugallanmagan izoh','Izohning boshlanishi va oxiri alohida belgilar bilan ko‘rsatiladi.','Izohni tuzating va keyingi <strong>E’lon</strong> sarlavhasi ko‘rinadigan bo‘lsin.','Izoh tugashidagi oxirgi belgini tekshiring.','<!-- Mavzu --\n<h1>E’lon</h1>',[
       htmlRule('comment','Mavzu izohi',{text:'Mavzu'}),htmlText('h1','E’lon','Ko‘rinadigan sarlavha'),htmlRule('nesting','Izoh va teglar tugallangan')]),
-    htmlLesson('broken-document','Bo‘limlarni tuzating','Hujjatda bosh qism va sahifa qismi to‘g‘ri tartibda bo‘lishi kerak.','Bosh va sahifa qismlarini tuzating. Yorliq <strong>Klub</strong>, sahifadagi sarlavha <strong>Uchrashuv</strong> bo‘lsin.','Qaysi matn yorliqqa, qaysi biri sahifaga tegishli?','<!DOCTYPE html><html><body><title>Klub</title></body><head><h1>Uchrashuv</h1></head></html>',[
+    htmlLesson('broken-document','Bo‘limlarni tuzating','Hujjatda bosh qism va sahifa qismi to‘g‘ri tartibda bo‘lishi kerak.','Bosh va sahifa qismlarini tuzating. Yorliq <strong>Klub</strong>, sahifadagi sarlavha <strong>Uchrashuv</strong> bo‘lsin.','Qaysi matn yorliqqa, qaysi biri sahifaga tegishli?','<!DOCTYPE html>\n<html>\n  <body>\n    <title>Klub</title>\n  </body>\n  <head>\n    <h1>Uchrashuv</h1>\n  </head>\n</html>',[
       htmlRule('doctype','DOCTYPE'),htmlRule('document','Hujjat qismlari'),htmlRule('title','Yorliq',{text:'Klub'}),htmlRule('body-text','Sahifa sarlavhasi',{selector:'h1',text:'Uchrashuv'})]),
     htmlLesson('combined-errors','Bir nechta xatoni tuzating','Bir xato tuzatilgandan so‘ng qolgan teg va atributlarni ham tekshiring.','Sarlavhani <code>h1</code>, abzas sinfini <code>note</code> qiling. Ikkala elementni ham yoping va matnlarni saqlang.','Teg nomini, atribut ajratgichini va yopuvchi teglarni navbat bilan tekshiring.','<h11>Sayohat</h11><p class"note">Yo‘lga chiqamiz.',[
       htmlText('h1','Sayohat','Sarlavha'),htmlText('p.note','Yo‘lga chiqamiz.','Sinfli abzas'),htmlRule('no-tag','Xato teg olib tashlangan',{name:'h11'}),htmlRule('attribute-syntax','Atribut sintaksisi'),htmlRule('nesting','Teglar yopilgan',{explicit:true})]),
@@ -232,7 +232,7 @@ htmlTopics.push({id:'html-headings',course:'html',title:'Sarlavhalar',
       htmlText('h1','Kitob haftaligi','Asosiy mavzu'),htmlText('h2','Uchrashuvlar','Bo‘lim'),htmlRule('order','Mavzu bo‘limdan oldin',{first:'h1',second:'h2'})]),
     htmlLesson('article-outline','Maqola rejasi','Sarlavhalar o‘quvchi va yordamchi texnologiyalarga hujjat rejasini tushunishga yordam beradi.','Maqolada tartib bilan <code>h1</code> <strong>Bog‘</strong>, <code>h2</code> <strong>Daraxtlar</strong> va <code>h3</code> <strong>Olma</strong> yozing.','Olma daraxtlar bo‘limi ichidagi kichik mavzu.','',[
       htmlText('h1','Bog‘','Maqola mavzusi'),htmlText('h2','Daraxtlar','Bo‘lim'),htmlText('h3','Olma','Kichik bo‘lim'),htmlRule('order','Mavzu bo‘limdan oldin',{first:'h1',second:'h2'}),htmlRule('order','Bo‘lim kichik bo‘limdan oldin',{first:'h2',second:'h3'})]),
-    htmlLesson('repair-levels','Rejaga mos darajalar','Tashqi ko‘rinishi o‘xshash bo‘lsa ham sarlavha darajasi hujjatdagi vazifasini bildiradi.','Berilgan rejaga moslab teglarni tuzating: <strong>Maktab</strong> — <code>h1</code>, <strong>To‘garaklar</strong> — <code>h2</code>, <strong>Shaxmat</strong> — <code>h3</code>.','Matnlarni o‘zgartirmasdan har ikkala teg nomini almashtiring.','<h3>Maktab</h3><h1>To‘garaklar</h1><h2>Shaxmat</h2>',[
+    htmlLesson('repair-levels','Rejaga mos darajalar','Tashqi ko‘rinishi o‘xshash bo‘lsa ham sarlavha darajasi hujjatdagi vazifasini bildiradi.','Berilgan rejaga moslab teglarni tuzating: <strong>Maktab</strong> — <code>h1</code>, <strong>To‘garaklar</strong> — <code>h2</code>, <strong>Shaxmat</strong> — <code>h3</code>.','Matnlarni o‘zgartirmasdan har ikkala teg nomini almashtiring.','<h3>Maktab</h3>\n<h1>To‘garaklar</h1>\n<h2>Shaxmat</h2>',[
       htmlText('h1','Maktab','Asosiy mavzu'),htmlText('h2','To‘garaklar','Bo‘lim'),htmlText('h3','Shaxmat','Kichik bo‘lim')]),
     htmlLesson('school-page','Maktab sahifasi','Bir sahifada asosiy sarlavha, bo‘lim sarlavhalari va ularning abzaslari birga ishlaydi.','<code>h1</code> da <strong>Maktab hayoti</strong> yozing. Undan keyin <code>h2</code> <strong>Kutubxona</strong> va <code>p</code> <strong>Kitoblar ochiq.</strong> joylashsin.','Avval sahifa mavzusini, keyin bo‘lim va uning matnini yozing.','',[
       htmlText('h1','Maktab hayoti','Asosiy sarlavha'),htmlText('h2','Kutubxona','Bo‘lim sarlavhasi'),htmlText('p','Kitoblar ochiq.','Bo‘lim matni'),htmlRule('order','Asosiy sarlavha oldin',{first:'h1',second:'h2'}),htmlRule('order','Bo‘lim matndan oldin',{first:'h2',second:'p'})]),
@@ -256,7 +256,7 @@ htmlTopics.push({id:'html-paragraphs',course:'html',title:'Abzaslar va yangi qat
       htmlRule('lines','Manzilning uch qatori',{selector:'p',lines:['Toshkent','Yoshlik ko‘chasi','12-uy']}),htmlCount('p br',2,'Ikkita qator uzilishi')]),
     htmlLesson('poem','She’r satrlari','She’rning satr chegaralari ma’no uchun muhim bo‘lishi mumkin.','Bir abzasda <strong>Quyosh chiqdi</strong>, <strong>Bog‘ga nur sochdi</strong>, <strong>Yangi kun boshlandi</strong> satrlarini <code>br</code> bilan ajrating.','Har bir satrni alohida abzasga aylantirmasdan, orasiga uzilish kiriting.','',[
       htmlRule('lines','She’rning uch satri',{selector:'p',lines:['Quyosh chiqdi','Bog‘ga nur sochdi','Yangi kun boshlandi']}),htmlCount('p br',2,'Ikkita qator uzilishi')]),
-    htmlLesson('thematic-break','Mavzularni ajrating','<code>hr</code> matndagi mavzu o‘zgarishini bildiradi. Bu bo‘sh elementdir.','<strong>Ertalab</strong> va <strong>Kechqurun</strong> abzaslari orasiga bitta <code>hr</code> qo‘ying.','Ajratgich ikkala abzasning orasida turadi.','<p>Ertalab</p><p>Kechqurun</p>',[
+    htmlLesson('thematic-break','Mavzularni ajrating','<code>hr</code> matndagi mavzu o‘zgarishini bildiradi. Bu bo‘sh elementdir.','<strong>Ertalab</strong> va <strong>Kechqurun</strong> abzaslari orasiga bitta <code>hr</code> qo‘ying.','Ajratgich ikkala abzasning orasida turadi.','<p>Ertalab</p>\n<p>Kechqurun</p>',[
       htmlCount('hr',1,'Bitta mavzu ajratgichi'),htmlText('p:nth-of-type(1)','Ertalab','Birinchi abzas'),htmlText('p:nth-of-type(2)','Kechqurun','Ikkinchi abzas'),htmlRule('order','Birinchi abzas ajratgichdan oldin',{first:'p:nth-of-type(1)',second:'hr'}),htmlRule('order','Ikkinchi abzas ajratgichdan keyin',{first:'hr',second:'p:nth-of-type(2)'})]),
     htmlLesson('repair-article','Maqola tuzilishini tuzating','Vertikal bo‘sh joy yaratish uchun ketma-ket <code>br</code> qo‘shish o‘rniga mustaqil fikrlarni abzaslarga ajrating.','<strong>Musobaqa boshlandi.</strong> va <strong>Jamoalar tayyor.</strong> gaplarini ikkita alohida abzasga ajrating. <code>br</code> ishlatmang.','Har bir mustaqil gap uchun bitta abzas tanlang.','<p>Musobaqa boshlandi.<br><br>Jamoalar tayyor.</p>',[
       htmlCount('p',2,'Ikkita abzas'),htmlCount('br',0,'Ortiqcha qator uzilishi yo‘q'),htmlText('p:nth-of-type(1)','Musobaqa boshlandi.','Birinchi abzas'),htmlText('p:nth-of-type(2)','Jamoalar tayyor.','Ikkinchi abzas')]),

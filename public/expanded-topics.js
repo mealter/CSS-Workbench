@@ -16,10 +16,10 @@ const expandedTopics = [
             "title": "Birinchi e’lon",
             "kind": "practice",
             "learn": "<p>Selektor bezatiladigan elementni tanlaydi. Figurali qavs ichida xossa va qiymat yoziladi.</p>",
-            "example": "h2 { color: teal; }",
+            "example": "h2 {\n  color: teal;\n}",
             "task": "<p>Maktab e’lonining sarlavhasini ko‘k rangga kiriting. Bo‘sh muharrirda h1 uchun to‘liq qoida yozing.</p>",
             "hint": "Avval HTMLdagi teg nomini toping. Rang deklaratsiyasi selektordan keyingi blok ichida turadi.",
-            "html": "<div class=\"workshop\"><h1>Kitob haftaligi</h1><p>Dushanba kuni kutubxonada uchrashamiz.</p></div>",
+            "html": "<div class=\"workshop\">\n  <h1>Kitob haftaligi</h1>\n  <p>Dushanba kuni kutubxonada uchrashamiz.</p>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -39,7 +39,7 @@ const expandedTopics = [
             "title": "Belgi uchun ikki qiymat",
             "kind": "practice",
             "learn": "<p>Deklaratsiya xossaning nomi bilangina ishlamaydi. Ikki nuqtadan keyin shu xossaga mos qiymat kerak.</p>",
-            "example": ".label { color: navy; padding: 4px; }",
+            "example": ".label {\n  color: navy;\n  padding: 4px;\n}",
             "task": "<p>«Yangi» belgisining matnini oq, fonini yashil qiling. Bo‘sh qolgan ikki qiymatni to‘ldiring.</p>",
             "hint": "Qaysi xossa harflarni, qaysi biri ularning orqasidagi yuzani bo‘yaydi?",
             "html": "<div class=\"workshop\"><span class=\"badge\">Yangi</span></div>",
@@ -66,10 +66,10 @@ const expandedTopics = [
             "title": "Ikki deklaratsiyani ajrating",
             "kind": "debug",
             "learn": "<p>Nuqtali vergul yonma-yon deklaratsiyalarni ajratadi. Yopuvchi qavs oldidagi oxirgi nuqtali vergul ixtiyoriy, lekin keyin yangi qator qo‘shish uchun qulay.</p>",
-            "example": "p { color: maroon; padding: 3px }",
+            "example": "p {\n  color: maroon;\n  padding: 3px;\n}",
             "task": "<p>Xabarda ikki deklaratsiya qo‘shilib ketgan. Matn to‘q ko‘k (navy), shrift o‘lchami 20px bo‘lishi uchun ularni ajrating.</p>",
             "hint": "Brauzer birinchi qiymat qayerda tugaganini qanday biladi?",
-            "html": "<div class=\"workshop\"><p class=\"notice\">Ertaga fan olimpiadasi bo‘ladi.</p></div>",
+            "html": "<div class=\"workshop\">\n  <p class=\"notice\">Ertaga fan olimpiadasi bo‘ladi.</p>\n</div>",
             "css": ".notice {\n  color: navy font-size: 20px;\n}\n",
             "checks": [
               [
@@ -93,7 +93,7 @@ const expandedTopics = [
             "title": "Tenglik belgisini tuzating",
             "kind": "debug",
             "learn": "<p>CSS deklaratsiyasida xossa bilan qiymatni ikki nuqta ajratadi. HTML atributlaridagi tenglik belgisi bu yerda ishlamaydi.</p>",
-            "example": ".note { background-color: linen; }",
+            "example": ".note {\n  background-color: linen;\n}",
             "task": "<p>Dars jadvali sarlavhasining fonini gold rangiga kiriting. Berilgan deklaratsiyadagi ajratgichni tuzating.</p>",
             "hint": "Fon rangining nomi to‘g‘ri. Xossa nomidan keyingi belgiga qarang.",
             "html": "<div class=\"workshop\"><h2 class=\"schedule\">Bugungi darslar</h2></div>",
@@ -115,10 +115,10 @@ const expandedTopics = [
             "title": "Yo‘qolgan birlik",
             "kind": "debug",
             "learn": "<p>Shrift o‘lchamida noldan farqli uzunlik uchun birlik kerak. Sonning o‘zi rang yoki uzunlik kabi har qanday xossaga mos kelavermaydi.</p>",
-            "example": ".caption { font-size: 14px; }",
+            "example": ".caption {\n  font-size: 14px;\n}",
             "task": "<p>Yangilik sarlavhasining shrift o‘lchami 26px bo‘lsin. Berilgan sondan keyin nima yetishmayapti?</p>",
             "hint": "O‘lchov birligi son bilan birga, oraliqsiz yoziladi.",
-            "html": "<div class=\"workshop\"><h2 class=\"headline\">Robototexnika to‘garagi ochildi</h2></div>",
+            "html": "<div class=\"workshop\">\n  <h2 class=\"headline\">Robototexnika to‘garagi ochildi</h2>\n</div>",
             "css": ".headline {\n  font-size: 26;\n}\n",
             "checks": [
               [
@@ -205,7 +205,7 @@ const expandedTopics = [
             "title": "Xossa nomidagi xato",
             "kind": "debug",
             "learn": "<p>Brauzer tanimagan xossani o‘tkazib yuboradi va blokdagi keyingi deklaratsiyani o‘qishda davom etadi.</p>",
-            "example": ".tag { font-weight: bold; }",
+            "example": ".tag {\n  font-weight: bold;\n}",
             "task": "<p>Narx yozuvini qalin (700) qiling. Uning yashil rangini saqlang.</p>",
             "hint": "Shrift qalinligi xossasidagi harflarning tartibini tekshiring.",
             "html": "<div class=\"workshop\"><strong class=\"price\">18 000 so‘m</strong></div>",
@@ -232,10 +232,10 @@ const expandedTopics = [
             "title": "Ikki blok chegarasi",
             "kind": "debug",
             "learn": "<p>Har bir ochuvchi figurali qavsning yopuvchi jufti bor. Brauzer fayl oxirida ayrim xatolarni tiklay olsa ham, keyingi qoida kutilmagan blok ichida qolishi mumkin.</p>",
-            "example": "h3 { color: teal; } p { color: navy; }",
+            "example": "h3 {\n  color: teal;\n}\n\np {\n  color: navy;\n}",
             "task": "<p>Sarlavha binafsha (purple), izoh kulrang (gray) bo‘lsin. Ikki mustaqil qoidaning bloklarini to‘liq yoping.</p>",
             "hint": "Ikkinchi selektor boshlanishidan avval birinchi blok tugaganmi?",
-            "html": "<div class=\"workshop\"><h3>Til klubi</h3><p>Har chorshanba uchrashamiz.</p></div>",
+            "html": "<div class=\"workshop\">\n  <h3>Til klubi</h3>\n  <p>Har chorshanba uchrashamiz.</p>\n</div>",
             "css": "h3 {color: purple; p {\n  color: gray;\n}\n",
             "checks": [
               [
@@ -259,7 +259,7 @@ const expandedTopics = [
             "title": "Yaroqsiz qiymatni toping",
             "kind": "debug",
             "learn": "<p>Xossa nomi to‘g‘ri bo‘lsa ham, qiymat uning talabiga mos kelmasligi mumkin. Bitta yaroqsiz deklaratsiya butun qoidani bekor qilmaydi.</p>",
-            "example": ".flag { color: #336699; }",
+            "example": ".flag {\n  color: #336699;\n}",
             "task": "<p>Belgining fonini #ffeeaa rangiga tuzating. Ichki bo‘shliq 8px, matn rangi navy bo‘lib qolsin.</p>",
             "hint": "HEX yozuvida 0–9 raqamlari va a–f harflari qatnashadi. Rangni har bir juftlik bo‘yicha tekshiring.",
             "html": "<div class=\"workshop\"><span class=\"flag\">Band joy</span></div>",
@@ -291,10 +291,10 @@ const expandedTopics = [
             "title": "Afisha kodini tiklang",
             "kind": "practice",
             "learn": "<p>Izoh brauzerga buyruq bermaydi. Sintaksisi to‘g‘ri deklaratsiya ham boshqa elementga yozilsa, vazifani bajarmaydi.</p>",
-            "example": ".note { /* Matn rangi */ color: teal; }",
+            "example": ".note {\n  /* Matn rangi */\n  color: teal;\n}",
             "task": "<p>Afisha sarlavhasini maroon rangiga kiriting, sanani 18px shrift bilan yozing. Izohni saqlab, ikkala qoidadagi xatoni tuzating.</p>",
             "hint": "Har bir selektor yoniga HTMLdagi tegni qo‘yib o‘qing. Sana uchun uzunlik birligi bormi?",
-            "html": "<div class=\"workshop\"><h2 class=\"poster\">Bahor konserti</h2><p class=\"date\">18-mart</p></div>",
+            "html": "<div class=\"workshop\">\n  <h2 class=\"poster\">Bahor konserti</h2>\n  <p class=\"date\">18-mart</p>\n</div>",
             "css": "/* Afisha */ .poster {\n  color = maroon;\n}\n.date {\n  font-size: 18;\n}\n",
             "checks": [
               [
@@ -322,10 +322,10 @@ const expandedTopics = [
             "title": "Profil kartasini ishga tushiring",
             "kind": "practice",
             "learn": "<p>Katta blokni tekshirganda avval qavslarni, so‘ng har bir deklaratsiyani alohida o‘qing. Bir xatoni tuzatish boshqasini avtomatik tuzatmaydi.</p>",
-            "example": ".author { color: teal; font-size: 16px; }",
+            "example": ".author {\n  color: teal;\n  font-size: 16px;\n}",
             "task": "<p>Profil kartasidagi uchta xatoni tuzating. Matn ko‘k, shrift 20px, ichki bo‘shliq to‘rt tomonda 16px bo‘lsin. Blokni yoping.</p>",
             "hint": "Matn rangining ajratgichiga, shrift birligiga va blokning oxiriga navbat bilan qarang.",
-            "html": "<div class=\"workshop\"><article class=\"profile\"><b>Madina</b><p>Shaxmat klubi sardori</p></article></div>",
+            "html": "<div class=\"workshop\">\n  <article class=\"profile\">\n    <b>Madina</b>\n    <p>Shaxmat klubi sardori</p>\n  </article>\n</div>",
             "css": ".profile { color = blue; font-size: 20; padding: 16px;\n",
             "checks": [
               [
@@ -434,10 +434,10 @@ const expandedTopics = [
             "title": "Maqoladagi paragraflar",
             "kind": "practice",
             "learn": "<p>Teg nomidan tuzilgan selektor shu turdagi barcha elementlarga mos keladi. Sarlavha esa alohida teg.</p>",
-            "example": "h3 { color: brown; }",
+            "example": "h3 {\n  color: brown;\n}",
             "task": "<p>Maqoladagi ikkala paragrafni teal rangiga kiriting. Sarlavha o‘z rangida qolsin.</p>",
             "hint": "Paragraflarning HTML kodida takrorlanadigan teg nomiga qarang.",
-            "html": "<div class=\"workshop\"><article><h2>Suvni tejaymiz</h2><p>Jo‘mrakni yoping.</p><p>Suvni behuda oqizmang.</p></article></div>",
+            "html": "<div class=\"workshop\">\n  <article>\n    <h2>Suvni tejaymiz</h2>\n    <p>Jo‘mrakni yoping.</p>\n    <p>Suvni behuda oqizmang.</p>\n  </article>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -457,10 +457,10 @@ const expandedTopics = [
             "title": "Muhim xabarlar",
             "kind": "practice",
             "learn": "<p>Bitta sinf turli teglarga berilishi mumkin. Nuqta bilan boshlangan selektor teg nomidan qat’i nazar shu sinfni tanlaydi.</p>",
-            "example": ".urgent { color: red; }",
+            "example": ".urgent {\n  color: red;\n}",
             "task": "<p>Muhim deb belgilangan ikki xabarni maroon rangiga kiriting. Oddiy xabar avvalgi rangida qolsin.</p>",
             "hint": "HTMLda ikki elementning class atributi bir xil. Uchinchi xabarda bu belgi yo‘q.",
-            "html": "<div class=\"workshop\"><p class=\"important\">Ro‘yxat bugun yopiladi.</p><strong class=\"important\">Joylar cheklangan.</strong><p class=\"plain\">Mashg‘ulot juma kuni.</p></div>",
+            "html": "<div class=\"workshop\">\n  <p class=\"important\">Ro‘yxat bugun yopiladi.</p>\n  <strong class=\"important\">Joylar cheklangan.</strong>\n  <p class=\"plain\">Mashg‘ulot juma kuni.</p>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -480,10 +480,10 @@ const expandedTopics = [
             "title": "Bitta tadbirni ajrating",
             "kind": "practice",
             "learn": "<p>ID sahifadagi yagona elementni belgilaydi. Sinf selektoridagi nuqta o‘rnida ID uchun panjara belgisi ishlatiladi.</p>",
-            "example": "#today { background-color: beige; }",
+            "example": "#today {\n  background-color: beige;\n}",
             "task": "<p>Faqat ID qiymati final bo‘lgan tadbirning fonini gold qiling. Saralash bosqichining foni shaffof qolsin.</p>",
             "hint": "Ikki element ham paragraf. Ularni bir-biridan ajratadigan atributni toping.",
-            "html": "<div class=\"workshop\"><p id=\"final\">Final — shanba</p><p id=\"qualifier\">Saralash — payshanba</p></div>",
+            "html": "<div class=\"workshop\">\n  <p id=\"final\">Final — shanba</p>\n  <p id=\"qualifier\">Saralash — payshanba</p>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -503,10 +503,10 @@ const expandedTopics = [
             "title": "Ikki turga bitta qoida",
             "kind": "practice",
             "learn": "<p>Vergul selektorlarni guruhlaydi. Universal selektor (*) esa barcha elementlarni tanlaydi; uning ta’sir doirasi kengroq.</p>",
-            "example": "h1, h3 { color: teal; }",
+            "example": "h1,\nh3 {\n  color: teal;\n}",
             "task": "<p>h2 va kichik izoh (small) rangini navy qiling. Ularni bitta guruhlangan qoidada yozing. Paragraf rangini saqlang.</p>",
             "hint": "Vergul o‘rniga bo‘sh joy yozilsa, selektor ichki elementni izlay boshlaydi.",
-            "html": "<div class=\"workshop\"><h2>Haftalik sharh</h2><p>Yangiliklar to‘plami</p><small>12-aprel</small></div>",
+            "html": "<div class=\"workshop\">\n  <h2>Haftalik sharh</h2>\n  <p>Yangiliklar to‘plami</p>\n  <small>12-aprel</small>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -531,10 +531,10 @@ const expandedTopics = [
             "title": "Menyu ichidagi havolalar",
             "kind": "practice",
             "learn": "<p>Ajdod va uning ichidagi element selektorlari orasiga bo‘sh joy qo‘yiladi. Ichki element bir necha qavat pastda ham bo‘lishi mumkin.</p>",
-            "example": "article em { color: navy; }",
+            "example": "article em {\n  color: navy;\n}",
             "task": "<p>Menyudagi ikkala havolani yashil qiling. Pastdagi yordam havolasi navy rangida qolsin.</p>",
             "hint": "Menyu havolasining o‘zi menu sinfiga ega emas. Uni o‘rab turgan elementga qarang.",
-            "html": "<div class=\"workshop\"><nav class=\"menu\"><a href=\"#a\">Darslar</a> · <span><a href=\"#b\">Jadval</a></span></nav><a class=\"help\" href=\"#c\">Yordam</a></div>",
+            "html": "<div class=\"workshop\">\n  <nav class=\"menu\">\n    <a href=\"#a\">Darslar</a> · <span><a href=\"#b\">Jadval</a></span>\n  </nav>\n  <a class=\"help\" href=\"#c\">Yordam</a>\n</div>",
             "css": "a {\n  color: navy;\n}\n",
             "checks": [
               [
@@ -622,10 +622,10 @@ const expandedTopics = [
             "title": "Faqat birinchi qavat",
             "kind": "debug",
             "learn": "<p>Bevosita ichki element bilan chuqurroq joylashgan element bir xil emas. Katta belgisi (&gt;) bitta qavatga tushadi.</p>",
-            "example": "main > h2 { color: teal; }",
+            "example": "main > h2 {\n  color: teal;\n}",
             "task": "<p>Ro‘yxat selektori ortiqcha bandni ham bo‘yamoqda. Faqat tashqi ro‘yxatning bevosita bandlari fonini beige qiling.</p>",
             "hint": "Matn rangi meros bo‘lib o‘tadi, fon esa odatda o‘tmaydi. Ichki bandning o‘z fonini tekshiring.",
-            "html": "<div class=\"workshop\"><ul class=\"agenda\"><li>Ochilish</li><li>Seminar<ul><li>Amaliy qism</li></ul></li></ul></div>",
+            "html": "<div class=\"workshop\">\n  <ul class=\"agenda\">\n    <li>Ochilish</li>\n    <li>\n      Seminar\n      <ul>\n        <li>Amaliy qism</li>\n      </ul>\n    </li>\n  </ul>\n</div>",
             "css": ".agenda li {\n  background-color: beige;\n}\n",
             "checks": [
               [
@@ -645,10 +645,10 @@ const expandedTopics = [
             "title": "Ikkala belgi ham kerak",
             "kind": "practice",
             "learn": "<p>Ketma-ket yozilgan ikki sinf bitta elementda uchrashi kerak. Ular orasidagi bo‘sh joy esa ikkita element orasidagi munosabatni bildiradi.</p>",
-            "example": ".badge.new { color: green; }",
+            "example": ".badge.new {\n  color: green;\n}",
             "task": "<p>Faqat card va featured sinflarining ikkalasiga ega kartaning fonini gold qiling.</p>",
             "hint": "Ikkala shartni alohida-alohida qanoatlantiradigan kartalar ham bor. Ularni ajratib tekshiring.",
-            "html": "<div class=\"workshop\"><div class=\"card featured\">Tanlangan kitob</div><div class=\"card\">Oddiy kitob</div><p class=\"featured\">Hafta muallifi</p></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"card featured\">Tanlangan kitob</div>\n  <div class=\"card\">Oddiy kitob</div>\n  <p class=\"featured\">Hafta muallifi</p>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -668,11 +668,11 @@ const expandedTopics = [
             "title": "Nishonga tegmagan selektor",
             "kind": "debug",
             "learn": "<p>To‘g‘ri yozilgan deklaratsiya ham selektor mos kelmasa ishlamaydi. Brauzer buni sintaksis xatosi deb hisoblamaydi.</p>",
-            "example": "#entry { color: purple; }",
+            "example": "#entry {\n  color: purple;\n}",
             "task": "<p>Saqlash tugmasini teal rangiga kiriting. Xato selektorni tuzating, bekor qilish tugmasining matni qora qolsin.</p>",
             "hint": "HTMLda save so‘zi class atributidami yoki id atributidami?",
-            "html": "<div class=\"workshop\"><button id=\"save\">Saqlash</button><button class=\"cancel\">Bekor qilish</button></div>",
-            "css": "button {\n  color: black;\n}\n.save {\n  color: teal;\n}\n",
+            "html": "<div class=\"workshop\">\n  <button id=\"save\">Saqlash</button><button class=\"cancel\">Bekor qilish</button>\n</div>",
+            "css": "button {\n  color: black;\n}\n\n.save {\n  color: teal;\n}\n",
             "checks": [
               [
                 "#save",
@@ -691,11 +691,11 @@ const expandedTopics = [
             "title": "Qaysi qoida ustun?",
             "kind": "practice",
             "learn": "<p>Bir xil sharoitda aniqroq selektor ustun keladi. Aniqlik bir xil bo‘lsa, keyinroq yozilgan deklaratsiya qo‘llanadi.</p>",
-            "example": ".news p { color: teal; }",
+            "example": ".news p {\n  color: teal;\n}",
             "task": "<p>Faol havola purple, qolgan havola navy bo‘lsin. Berilgan umumiy qoidani saqlang va !important ishlatmang.</p>",
             "hint": "Hozir sinf selektori ID ishtirokidagi qoidaga yutqazyapti. Faol havolaning ajdodini ham ko‘rsata olasizmi?",
-            "html": "<div class=\"workshop\"><nav id=\"club\"><a class=\"active\">Klub</a> · <a>Jadval</a></nav></div>",
-            "css": "#club a {\n  color: navy;\n}\n.active {\n  color: purple;\n}\n",
+            "html": "<div class=\"workshop\">\n  <nav id=\"club\"><a class=\"active\">Klub</a> · <a>Jadval</a></nav>\n</div>",
+            "css": "#club a {\n  color: navy;\n}\n\n.active {\n  color: purple;\n}\n",
             "checks": [
               [
                 ".active",
@@ -718,10 +718,10 @@ const expandedTopics = [
             "title": "Maktab sahifasini bezang",
             "kind": "practice",
             "learn": "<p>Menyu va kartalar bir sahifada bo‘lsa, har bir qoidaning chegarasini aniq belgilang. :hover ko‘rsatkich ustida turganda, :focus-visible esa odatda klaviatura bilan o‘tganda ishlaydi.</p>",
-            "example": "footer a { color: maroon; }",
+            "example": "footer a {\n  color: maroon;\n}",
             "task": "<p>Menyu havolalarini teal, tanlangan kartaning sarlavhasini purple qiling. Pastdagi havola navy, oddiy kartaning sarlavhasi esa avvalgi rangida qolsin.</p>",
             "hint": "Menyu uchun ajdodga, karta sarlavhasi uchun esa kartaning ikkala sinfiga qarang.",
-            "html": "<div class=\"workshop\"><nav class=\"menu\"><a>Fanlar</a> · <a>Klublar</a></nav><article class=\"card selected\"><h3>Robototexnika</h3></article><article class=\"card\"><h3>Grafika</h3></article><footer><a>Aloqa</a></footer></div>",
+            "html": "<div class=\"workshop\">\n  <nav class=\"menu\"><a>Fanlar</a> · <a>Klublar</a></nav>\n  <article class=\"card selected\"><h3>Robototexnika</h3></article>\n  <article class=\"card\"><h3>Grafika</h3></article>\n  <footer><a>Aloqa</a></footer>\n</div>",
             "css": "a {\n  color: navy;\n}\n",
             "checks": [
               [
@@ -827,7 +827,7 @@ const expandedTopics = [
             "title": "Kitob sarlavhasining siyohi",
             "kind": "practice",
             "learn": "<p>Brauzer ayrim ranglarni nomi bilan taniydi. Matn rangini color xossasi belgilaydi.</p>",
-            "example": "small { color: olive; }",
+            "example": "small {\n  color: olive;\n}",
             "task": "<p>Kitob sarlavhasiga rang nomi bilan navy matn rangini bering.</p>",
             "hint": "Matn rangini o‘zgartiradigan deklaratsiyani sarlavha qoidasiga yozing.",
             "html": "<div class=\"workshop\"><h2 class=\"book\">Yulduzlar xaritasi</h2></div>",
@@ -851,7 +851,7 @@ const expandedTopics = [
             "title": "Siyoh va qog‘oz",
             "kind": "practice",
             "learn": "<p>Matn va uning orqasidagi sirtni ikki xil xossa bo‘yaydi. Biri o‘zgarganda ikkinchisi o‘z rangida qolishi mumkin.</p>",
-            "example": ".note { background-color: ivory; color: black; }",
+            "example": ".note {\n  background-color: ivory;\n  color: black;\n}",
             "task": "<p>Chiptaning foni navy, undagi yozuv oq bo‘lsin.</p>",
             "hint": "Avval fonni, so‘ng harflarning fon ustida qanday ko‘rinishini tekshiring.",
             "html": "<div class=\"workshop\"><p class=\"ticket\">Kirish chiptasi · 12-qator</p></div>",
@@ -874,7 +874,7 @@ const expandedTopics = [
             "title": "Laboratoriya yorlig‘i",
             "kind": "practice",
             "learn": "<p>RGB rangida kanallar qizil, yashil va ko‘k tartibida yoziladi. Zamonaviy yozuvda kanallar bo‘sh joy bilan ham ajratiladi.</p>",
-            "example": ".label { color: rgb(40 80 120); }",
+            "example": ".label {\n  color: rgb(40 80 120);\n}",
             "task": "<p>Yorliq matnini RGB shaklida yozing: qizil kanal 24, yashil 100, ko‘k 72.</p>",
             "hint": "Kanallarni bitta rgb funksiyasiga joylang. Vergulli yozuv ham ishlaydi.",
             "html": "<div class=\"workshop\"><b class=\"sample\">O‘simlik namunasi</b></div>",
@@ -898,11 +898,11 @@ const expandedTopics = [
             "title": "Bitta kanalni sozlang",
             "kind": "practice",
             "learn": "<p>Bitta kanalni kuchaytirish rang tusini o‘zgartiradi. Qolgan kanallarni saqlab, farqni ko‘z bilan solishtirish mumkin.</p>",
-            "example": ".signal { background-color: rgb(60 90 30); }",
+            "example": ".signal {\n  background-color: rgb(60 90 30);\n}",
             "task": "<p>Ikkinchi namunaning yashil kanalini 160 ga ko‘taring. Qizil 32, ko‘k 64 bo‘lib qolsin. Birinchi namunani o‘zgartirmang.</p>",
             "hint": "Ikki namunaning boshlang‘ich rangi bir xil. Qoidani faqat ikkinchisiga yozing.",
-            "html": "<div class=\"workshop\"><p class=\"before\">Avval</p><p class=\"after\">Keyin</p></div>",
-            "css": ".before, .after {\n  color: white;\n  background-color: rgb(32 80 64);\n  padding: 8px;\n}\n",
+            "html": "<div class=\"workshop\">\n  <p class=\"before\">Avval</p>\n  <p class=\"after\">Keyin</p>\n</div>",
+            "css": ".before,\n.after {\n  color: white;\n  background-color: rgb(32 80 64);\n  padding: 8px;\n}\n",
             "checks": [
               [
                 ".after",
@@ -921,7 +921,7 @@ const expandedTopics = [
             "title": "Faqat fon shaffof bo‘lsin",
             "kind": "practice",
             "learn": "<p>Alfa kanali shu rangning shaffofligini boshqaradi. Elementga berilgan opacity esa ichidagi yozuvga ham ta’sir qiladi.</p>",
-            "example": ".tip { background-color: rgb(20 40 80 / 25%); }",
+            "example": ".tip {\n  background-color: rgb(20 40 80 / 25%);\n}",
             "task": "<p>Xabar fonini yarim shaffof ko‘k (0, 0, 255) qiling. Matn va elementning o‘zi to‘liq ko‘rinsin.</p>",
             "hint": "Alfa qiymatini elementga emas, fon rangining o‘ziga qo‘shing.",
             "html": "<div class=\"workshop\"><div style=\"background:#ffedbc;padding:12px\"><p class=\"overlay\">Mashg‘ulot 14:00 da</p></div></div>",
@@ -1017,7 +1017,7 @@ const expandedTopics = [
             "title": "Palitradan rang ko‘chiring",
             "kind": "practice",
             "learn": "<p>Olti xonali HEX kodida har bir juftlik bitta kanalga tegishli. 00 eng past, ff esa eng yuqori qiymatdir.</p>",
-            "example": ".logo { color: #663399; }",
+            "example": ".logo {\n  color: #663399;\n}",
             "task": "<p>To‘garak nomining rangini olti xonali HEX shaklida #245a84 qiling.</p>",
             "hint": "Panjara belgisidan keyin uchta juft raqam yoki harf bo‘lishini tekshiring.",
             "html": "<div class=\"workshop\"><h3 class=\"club\">Astronomiya</h3></div>",
@@ -1041,7 +1041,7 @@ const expandedTopics = [
             "title": "Qisqa kodni tiklang",
             "kind": "debug",
             "learn": "<p>Uch xonali HEX kodining har bir belgisi ikki marta takrorlanadi. Masalan, #abc bilan #aabbcc bir xil rang.</p>",
-            "example": ".dot { background-color: #acf; }",
+            "example": ".dot {\n  background-color: #acf;\n}",
             "task": "<p>Yorliq fonidagi yaroqsiz rangni tuzating. #aaddff rangini aynan uch xonali HEX bilan yozing.</p>",
             "hint": "Har bir juft bir xil belgidan iborat. Har juftlikdan bittadan belgi oling.",
             "html": "<div class=\"workshop\"><span class=\"tag\">Yangi nashr</span></div>",
@@ -1065,7 +1065,7 @@ const expandedTopics = [
             "title": "Ikki rangdagi xatoni toping",
             "kind": "debug",
             "learn": "<p>RGB funksiyasida vergulli va bo‘sh joyli yozuvlarni aralashtirmang. HEX kodida esa faqat o‘n oltilik raqamlar ishlaydi.</p>",
-            "example": ".note { border-color: #448866; color: rgb(40, 60, 80); }",
+            "example": ".note {\n  border-color: #448866;\n  color: rgb(40, 60, 80);\n}",
             "task": "<p>Eslatma matnini RGB bilan (32, 64, 96), chegarasini olti xonali HEX bilan #448866 qiling. Ikkala yaroqsiz qiymatni tuzating.</p>",
             "hint": "Matn uchun ajratgichlarni, chegara uchun esa oxirgi juftlikni tekshiring.",
             "html": "<div class=\"workshop\"><p class=\"note\">Manbani ko‘rsating.</p></div>",
@@ -1100,10 +1100,10 @@ const expandedTopics = [
             "title": "E’lonni o‘qiladigan qiling",
             "kind": "practice",
             "learn": "<p>Ochiq fonda och rangli harflar yo‘qolib qoladi. Matn va fon rangini juft tanlasangiz, ularni bir-biridan ajratish osonlashadi.</p>",
-            "example": ".ad { color: #13263a; background-color: #fff; }",
+            "example": ".ad {\n  color: #13263a;\n  background-color: #fff;\n}",
             "task": "<p>Karta matnini #172554, fonini #eff6ff qiling. 12px ichki bo‘shliq va 2px yaxlit chegarani saqlang.</p>",
             "hint": "Faqat rang qiymatlari o‘zgaradi. Ichki bo‘shliqni matn rangiga aloqador xossa deb o‘ylamang.",
-            "html": "<div class=\"workshop\"><article class=\"ad\">To‘garakka yozilish juma kuni tugaydi.</article></div>",
+            "html": "<div class=\"workshop\">\n  <article class=\"ad\">To‘garakka yozilish juma kuni tugaydi.</article>\n</div>",
             "css": ".ad {\n  color: #eee;\n  background-color: white;\n  padding: 12px;\n  border: 2px solid navy;\n}\n",
             "checks": [
               [
@@ -1133,10 +1133,10 @@ const expandedTopics = [
             "title": "Uch holat uchun rang tanlang",
             "kind": "practice",
             "learn": "<p>HSL rangni tus, to‘yinganlik va yorug‘lik orqali ifodalaydi. Masalan, <code>hsl(210 80% 50% / 60%)</code> fonni qisman shaffof qiladi. <code>hsla()</code> ham shu rang yozuvining bir ko‘rinishi. Shaffof sirt kerak bo‘lsa, transparent qiymati bor.</p>",
-            "example": ".badge { background-color: hsl(210 80% 90%); }",
+            "example": ".badge {\n  background-color: hsl(210 80% 90%);\n}",
             "task": "<p>Xabarlar fonini ajrating: muvaffaqiyat uchun honeydew nomini, ogohlantirish uchun RGB (255, 244, 204), xato uchun HSL (0°, 100%, 95%) yozing. Matnlar qora qolsin.</p>",
             "hint": "Avval uch xil selektor tuzing. Fon palitrasini almashtirganda yozuv ham bo‘yalib ketmaganini tekshiring.",
-            "html": "<div class=\"workshop\"><p class=\"ok\">Saqlandi</p><p class=\"warn\">Vaqt oz qoldi</p><p class=\"error\">Maydon bo‘sh</p></div>",
+            "html": "<div class=\"workshop\">\n  <p class=\"ok\">Saqlandi</p>\n  <p class=\"warn\">Vaqt oz qoldi</p>\n  <p class=\"error\">Maydon bo‘sh</p>\n</div>",
             "css": "p {\n  color: black;\n  padding: 10px;\n}\n",
             "checks": [
               [
@@ -1260,10 +1260,10 @@ const expandedTopics = [
             "title": "Kutubxona kartasining kengligi",
             "kind": "practice",
             "learn": "<p>Pikseldagi kenglik ota element kengaysa ham o‘zgarishsiz qoladi. Hozir kartada chegara va ichki bo‘shliq yo‘q.</p>",
-            "example": ".ticket { width: 180px; }",
+            "example": ".ticket {\n  width: 180px;\n}",
             "task": "<p>Kutubxona kartasining kengligini 220px qiling.</p>",
             "hint": "Kenglikni matnga emas, uning atrofidagi article elementiga bering.",
-            "html": "<div class=\"workshop\"><article class=\"library\" data-piece>Kutubxona · 042</article></div>",
+            "html": "<div class=\"workshop\">\n  <article class=\"library\" data-piece>Kutubxona · 042</article>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -1278,10 +1278,10 @@ const expandedTopics = [
             "title": "Joyni ulushlarga ajrating",
             "kind": "practice",
             "learn": "<p>Foizli kenglik ota element ajratgan joydan hisoblanadi. Ota element ikki baravar kengaysa, yarim kenglikdagi ichki element ham ikki baravar kengayadi.</p>",
-            "example": ".segment { width: 25%; }",
+            "example": ".segment {\n  width: 25%;\n}",
             "task": "<p>Rejadagi birinchi tasma ota element kengligining yarmi, ikkinchisi to‘rtdan uch qismi bo‘lsin. Ikkalasini turli kengliklarda sinang.</p>",
             "hint": "Tasmalar alohida qatorda. Har biriga rejaning qaysi ulushi kerakligini hisoblang.",
-            "html": "<div class=\"workshop\"><section class=\"plan\" data-frame><div class=\"half\" data-piece>Kitoblar</div><div class=\"three\" data-piece>Daftarlar</div></section></div>",
+            "html": "<div class=\"workshop\">\n  <section class=\"plan\" data-frame>\n    <div class=\"half\" data-piece>Kitoblar</div>\n    <div class=\"three\" data-piece>Daftarlar</div>\n  </section>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -1303,10 +1303,10 @@ const expandedTopics = [
             "title": "Banner yonida joy qoldiring",
             "kind": "practice",
             "learn": "<p>Odatdagi blokda width: auto tashqi bo‘shliqlarni hisobga olib, qolgan kenglikni egallaydi. 100% ga yana margin qo‘shilsa, natija kengroq chiqadi.</p>",
-            "example": ".strip { margin: 0 8px; width: auto; }",
+            "example": ".strip {\n  margin: 0 8px;\n  width: auto;\n}",
             "task": "<p>Bannerga avtomatik kenglik bering. Ikki tomondagi 12px tashqi bo‘shliq saqlansin va banner qolgan joyni to‘ldirsin.</p>",
             "hint": "Tor va keng holatda bir xil piksel qiymatini ishlatish mumkinmi?",
-            "html": "<div class=\"workshop\"><section class=\"wall\" data-frame><div class=\"banner\" data-piece>Fan haftaligi</div></section></div>",
+            "html": "<div class=\"workshop\">\n  <section class=\"wall\" data-frame>\n    <div class=\"banner\" data-piece>Fan haftaligi</div>\n  </section>\n</div>",
             "css": ".banner {\n  margin: 0 12px;\n  width: 140px;\n}\n",
             "checks": [
               [
@@ -1332,10 +1332,10 @@ const expandedTopics = [
             "title": "Yangilik satrini cheklang",
             "kind": "practice",
             "learn": "<p>Max-width elementning kengayishiga yuqori chegara qo‘yadi. Ota element undan tor bo‘lsa, karta ham torayishi mumkin.</p>",
-            "example": ".story { max-width: 32rem; }",
+            "example": ".story {\n  max-width: 32rem;\n}",
             "task": "<p>Yangilik kartasi bo‘sh kenglikni to‘ldirsin, lekin 280px dan kengaymasin.</p>",
             "hint": "Qat’iy kenglik o‘rniga yuqori chegarani tanlang.",
-            "html": "<div class=\"workshop\"><section class=\"feed\" data-frame><article class=\"news\" data-piece>Mahallamizda yangi bog‘ ochildi.</article></section></div>",
+            "html": "<div class=\"workshop\">\n  <section class=\"feed\" data-frame>\n    <article class=\"news\" data-piece>Mahallamizda yangi bog‘ ochildi.</article>\n  </section>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -1419,10 +1419,10 @@ const expandedTopics = [
             "title": "O‘rin raqamiga joy ajrating",
             "kind": "practice",
             "learn": "<p>Min-width eng kichik kenglikni belgilaydi. Qiymat kattaroq kenglikka to‘sqinlik qilmaydi.</p>",
-            "example": ".number { width: 20%; min-width: 48px; }",
+            "example": ".number {\n  width: 20%;\n  min-width: 48px;\n}",
             "task": "<p>O‘rin raqami ota elementning chorak kengligini olsin, lekin 80px dan toraymasin.</p>",
             "hint": "Ota element 200px bo‘lganda choragi eng kichik kenglikdan kam chiqadi.",
-            "html": "<div class=\"workshop\"><section class=\"seats\" data-frame><div class=\"seat\" data-piece>A–17</div></section></div>",
+            "html": "<div class=\"workshop\">\n  <section class=\"seats\" data-frame>\n    <div class=\"seat\" data-piece>A–17</div>\n  </section>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -1438,10 +1438,10 @@ const expandedTopics = [
             "title": "Havolaning kengligi nega o‘zgarmadi?",
             "kind": "debug",
             "learn": "<p>Oddiy satr ichidagi havolaga width berish uning qutisini kengaytirmaydi. Satrda qoladigan, lekin o‘lcham qabul qiladigan ko‘rsatish turini tanlash mumkin.</p>",
-            "example": ".tag { display: inline-block; width: 90px; }",
+            "example": ".tag {\n  display: inline-block;\n  width: 90px;\n}",
             "task": "<p>Yuklash havolasi satrda qolsin va kengligi 140px bo‘lsin. CSSda kenglik bor, ammo hozir ko‘rinishda ishlamayapti.</p>",
             "hint": "Havola matni egallagan joy bilan havolaning butun qutisini farqlang.",
-            "html": "<div class=\"workshop\"><p>Fayl: <a href=\"#file\" class=\"download\" data-piece>Yuklash</a></p></div>",
+            "html": "<div class=\"workshop\">\n  <p>Fayl: <a href=\"#file\" class=\"download\" data-piece>Yuklash</a></p>\n</div>",
             "css": ".download {\n  display: inline;\n  width: 140px;\n}\n",
             "checks": [
               [
@@ -1460,10 +1460,10 @@ const expandedTopics = [
             "title": "Toraymaydigan panelni tuzating",
             "kind": "debug",
             "learn": "<p>Content-box rejimida width ichki bo‘shliq va chegarani o‘z ichiga olmaydi. Ular 100% kenglikka tashqaridan qo‘shilib ketishi mumkin.</p>",
-            "example": ".tile { box-sizing: border-box; width: 75%; }",
+            "example": ".tile {\n  box-sizing: border-box;\n  width: 75%;\n}",
             "task": "<p>Panel ota element ichiga aniq sig‘sin. 16px ichki bo‘shliq va 3px yaxlit navy chegarani saqlang.</p>",
             "hint": "Panelning tashqi ikki chetini ota elementning ichki chetlari bilan solishtiring.",
-            "html": "<div class=\"workshop\"><section class=\"screen\" data-frame><div class=\"panel\" data-piece>Buyurtma tafsilotlari</div></section></div>",
+            "html": "<div class=\"workshop\">\n  <section class=\"screen\" data-frame>\n    <div class=\"panel\" data-piece>Buyurtma tafsilotlari</div>\n  </section>\n</div>",
             "css": ".panel {\n  width: 100%;\n  padding: 16px;\n  border: 3px solid navy;\n  box-sizing: content-box;\n}\n",
             "checks": [
               [
@@ -1489,10 +1489,10 @@ const expandedTopics = [
             "title": "Moslashuvchan profil",
             "kind": "practice",
             "learn": "<p>Profil katta ekranda haddan tashqari cho‘zilmasligi, telefonda esa ajratilgan joyga sig‘ishi kerak. Ulush va yuqori chegarani birga ishlating.</p>",
-            "example": ".preview { width: 80%; max-width: 360px; }",
+            "example": ".preview {\n  width: 80%;\n  max-width: 360px;\n}",
             "task": "<p>Profil tashqi kengligi ota elementning 90% iga teng bo‘lsin, lekin 300px dan oshmasin. 12px ichki bo‘shliq qo‘shing.</p>",
             "hint": "Foiz nimaga nisbatan hisoblanishini va ichki bo‘shliq qaysi kenglik ichida qolishini tekshiring.",
-            "html": "<div class=\"workshop\"><section class=\"directory\" data-frame><article class=\"person\" data-piece><b>Aziza Karimova</b><p>Biologiya klubi</p></article></section></div>",
+            "html": "<div class=\"workshop\">\n  <section class=\"directory\" data-frame>\n    <article class=\"person\" data-piece>\n      <b>Aziza Karimova</b>\n      <p>Biologiya klubi</p>\n    </article>\n  </section>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -1589,10 +1589,10 @@ const expandedTopics = [
             "title": "Sahna e’loni",
             "kind": "practice",
             "learn": "<p>Qisqa sarlavhali bannerga qat’iy balandlik berish mumkin. Ko‘p matn keladigan joyda esa bunday tanlovni qayta tekshirish kerak.</p>",
-            "example": ".logo { height: 64px; }",
+            "example": ".logo {\n  height: 64px;\n}",
             "task": "<p>Konsert bannerining balandligini 96px qiling.</p>",
             "hint": "Kenglik yotiq, balandlik tik yo‘nalishda o‘lchanadi.",
-            "html": "<div class=\"workshop\"><header class=\"concert\" data-piece>Ochiq sahna</header></div>",
+            "html": "<div class=\"workshop\">\n  <header class=\"concert\" data-piece>Ochiq sahna</header>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -1607,10 +1607,10 @@ const expandedTopics = [
             "title": "Ustunning yarmi",
             "kind": "practice",
             "learn": "<p>Ichki elementning foizli balandligi uchun ota elementda aniq balandlik bo‘lishi kerak. Shunda foizni hisoblash uchun asos bor.</p>",
-            "example": ".fill { height: 25%; }",
+            "example": ".fill {\n  height: 25%;\n}",
             "task": "<p>Ko‘k tasma idish balandligining aynan yarmini egallasin. Idish balandligi o‘zgarsa ham nisbat saqlansin.</p>",
             "hint": "Hisobni tasma matni balandligidan emas, ota element balandligidan boshlang.",
-            "html": "<div class=\"workshop\"><div class=\"tank\" data-frame><div class=\"level\" data-piece>50%</div></div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"tank\" data-frame><div class=\"level\" data-piece>50%</div></div>\n</div>",
             "css": ".tank {\n  height: 160px;\n}\n",
             "checks": [
               [
@@ -1626,10 +1626,10 @@ const expandedTopics = [
             "title": "Izoh bilan o‘sadigan quti",
             "kind": "practice",
             "learn": "<p>Height: auto odatdagi blokni ichidagi matnga moslaydi. Qisqa izoh ortidan behuda bo‘sh joy qolmaydi.</p>",
-            "example": ".review { height: auto; }",
+            "example": ".review {\n  height: auto;\n}",
             "task": "<p>Izoh qutisini tabiiy balandlikka qaytaring. Bir qator matnda ixcham tursin, qatorlar ko‘paysa barcha matn ko‘rinsin.</p>",
             "hint": "Har xil matn uzunligini bitta qat’iy balandlik bilan ifodalab bo‘ladimi?",
-            "html": "<div class=\"workshop\"><article class=\"comment\" data-piece>Dars menga yoqdi.</article></div>",
+            "html": "<div class=\"workshop\">\n  <article class=\"comment\" data-piece>Dars menga yoqdi.</article>\n</div>",
             "css": ".comment {\n  height: 160px;\n}\n",
             "checks": [
               [
@@ -1644,10 +1644,10 @@ const expandedTopics = [
             "title": "Bo‘sh xabar joyi",
             "kind": "practice",
             "learn": "<p>Min-height qisqa xabar uchun ham yetarli joy qoldiradi. Uzun xabar esa ushbu qiymatdan balandroq bo‘la oladi.</p>",
-            "example": ".notice { min-height: 40px; }",
+            "example": ".notice {\n  min-height: 40px;\n}",
             "task": "<p>Bildirishnoma kamida 72px baland bo‘lsin. Matn ko‘payganda pastki satrlar qutidan chiqmasin.</p>",
             "hint": "Eng kichik balandlik yuqori chegara vazifasini bajarmaydi.",
-            "html": "<div class=\"workshop\"><aside class=\"notice\" data-piece>Ulanish tiklandi.</aside></div>",
+            "html": "<div class=\"workshop\">\n  <aside class=\"notice\" data-piece>Ulanish tiklandi.</aside>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -1730,10 +1730,10 @@ const expandedTopics = [
             "title": "E’lonlarni aylantirib o‘qing",
             "kind": "practice",
             "learn": "<p>Max-height yuqori chegara belgilaydi. Uzun matnni quti ichida o‘qish uchun tik yo‘nalishda aylantirish ham kerak.</p>",
-            "example": ".feed { max-height: 90px; overflow-y: auto; }",
+            "example": ".feed {\n  max-height: 90px;\n  overflow-y: auto;\n}",
             "task": "<p>E’lonlar ko‘paysa, quti 120px da to‘xtasin va pastki qatorlarga aylantirib o‘tish mumkin bo‘lsin. Qisqa matnda quti ixcham tursin.</p>",
             "hint": "Bir xossa balandlikni cheklaydi, ikkinchisi sig‘magan kontent bilan nima qilishni belgilaydi.",
-            "html": "<div class=\"workshop\"><div class=\"bulletin\" data-piece>Fan olimpiadasi<br>Ijodiy uchrashuv<br>Kitob yarmarkasi<br>Ochiq eshiklar kuni<br>Sport bayrami<br>Musiqa kechasi</div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"bulletin\" data-piece>\n    Fan olimpiadasi<br>Ijodiy uchrashuv<br>Kitob yarmarkasi<br>Ochiq\n    eshiklar kuni<br>Sport bayrami<br>Musiqa kechasi\n  </div>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -1748,11 +1748,11 @@ const expandedTopics = [
             "title": "Foiz uchun asos toping",
             "kind": "debug",
             "learn": "<p>Ota elementning balandligi faqat kontentga bog‘liq bo‘lsa, ichki elementdagi foiz kutilgan natijani bermasligi mumkin.</p>",
-            "example": ".chart { height: 120px; } .bar { height: 75%; }",
+            "example": ".chart {\n  height: 120px;\n}\n\n.bar {\n  height: 75%;\n}",
             "task": "<p>O‘lchagich balandligi 200px bo‘lsin. Ichki tasma ota elementning 60% ini egallasin. Nega tasma hozir deyarli ko‘rinmayapti?</p>",
             "hint": "Ichki qoidadagi foiz bor. Uning hisoblanish asosini ota elementda izlang.",
-            "html": "<div class=\"workshop\"><div class=\"gauge\" data-frame><div class=\"meter-fill\" data-piece>Quvvat</div></div></div>",
-            "css": ".gauge {\n  height: auto;\n}\n.meter-fill {\n  height: 60%;\n}\n",
+            "html": "<div class=\"workshop\">\n  <div class=\"gauge\" data-frame>\n    <div class=\"meter-fill\" data-piece>Quvvat</div>\n  </div>\n</div>",
+            "css": ".gauge {\n  height: auto;\n}\n\n.meter-fill {\n  height: 60%;\n}\n",
             "checks": [
               [
                 ".gauge",
@@ -1772,10 +1772,10 @@ const expandedTopics = [
             "title": "Kesilgan hikoyani tiklang",
             "kind": "debug",
             "learn": "<p>Height va overflow: hidden birga ishlatilsa, davom etayotgan matn yashirinib qolishi mumkin. Maqola uchun tabiiy oqim ko‘pincha qulayroq.</p>",
-            "example": ".summary { min-height: 32px; }",
+            "example": ".summary {\n  min-height: 32px;\n}",
             "task": "<p>Hikoya qisqa bo‘lsa kamida 48px joy olsin. Uzun hikoya to‘liq ko‘rinsin va o‘quvchi quti ichida aylantirishga majbur bo‘lmasin.</p>",
             "hint": "Pastki satrlarni yashirish muammoni hal qilmaydi. Quti o‘zi o‘sa oladimi?",
-            "html": "<div class=\"workshop\"><article class=\"story\" data-piece>Yo‘lda shabada esardi.<br>Bolalar daraxtlar orasidan yurishdi.<br>Oldinda kutubxona ko‘rindi.</article></div>",
+            "html": "<div class=\"workshop\">\n  <article class=\"story\" data-piece>\n    Yo‘lda shabada esardi.<br>Bolalar daraxtlar orasidan yurishdi.<br>Oldinda\n    kutubxona ko‘rindi.\n  </article>\n</div>",
             "css": ".story {\n  height: 48px;\n  overflow: hidden;\n}\n",
             "checks": [
               [
@@ -1790,10 +1790,10 @@ const expandedTopics = [
             "title": "Ekranga mos o‘qish paneli",
             "kind": "practice",
             "learn": "<p>Bir vh brauzer ko‘rish sohasi balandligining yuzdan bir qismidir. Panel ekran bilan o‘zgarishi mumkin, ammo uzun matn uchun qulay yuqori chegara ham kerak.</p>",
-            "example": ".reader { max-height: 50vh; overflow-y: auto; }",
+            "example": ".reader {\n  max-height: 50vh;\n  overflow-y: auto;\n}",
             "task": "<p>Uzun ro‘yxat paneli ekran balandligining 30% idan ham, 240px dan ham oshmasin. Qisqa ro‘yxat ixcham bo‘lsin, uzun ro‘yxat aylantirilsin.</p>",
             "hint": "Ikki yuqori chegaraning kichigini tanlaydigan CSS funksiyasini eslang.",
-            "html": "<div class=\"workshop\"><section class=\"reader\" data-piece>Ertalabki mashqlar<br>Jamoaviy mashg‘ulot<br>Mustaqil ish<br>Guruh hisoboti<br>Natijalar<br>Fikr almashish<br>Yakun</section></div>",
+            "html": "<div class=\"workshop\">\n  <section class=\"reader\" data-piece>\n    Ertalabki mashqlar<br>Jamoaviy mashg‘ulot<br>Mustaqil ish<br>Guruh\n    hisoboti<br>Natijalar<br>Fikr almashish<br>Yakun\n  </section>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -1884,10 +1884,10 @@ const expandedTopics = [
             "title": "Matnga nafas beramiz",
             "kind": "practice",
             "learn": "<p>Ichki bo‘shliq kontent bilan chegara orasida joylashadi. Elementning fon rangi bu joyga ham yoyiladi.</p>",
-            "example": ".note { padding: 6px; }",
+            "example": ".note {\n  padding: 6px;\n}",
             "task": "<p>Kitob kartasiga to‘rt tomondan 16px ichki bo‘shliq bering. Bitta qiymatli padding qisqa yozuvini ishlating.</p>",
             "hint": "To‘rt tomon bir xil bo‘lganda qiymatni takrorlash shartmi?",
-            "html": "<div class=\"workshop\"><article class=\"book\" data-piece>Adabiyot to‘plami</article></div>",
+            "html": "<div class=\"workshop\">\n  <article class=\"book\" data-piece>Adabiyot to‘plami</article>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -1908,10 +1908,10 @@ const expandedTopics = [
             "title": "Belgiga joy oching",
             "kind": "practice",
             "learn": "<p>Padding-left faqat chap tomondagi ichki bo‘shliqni boshqaradi. Boshqa tomonlarga alohida qiymat berish mumkin.</p>",
-            "example": ".note { padding-top: 12px; }",
+            "example": ".note {\n  padding-top: 12px;\n}",
             "task": "<p>Eslatmaning chap ichki bo‘shlig‘i 28px, qolgan uch tomoni 8px bo‘lsin.</p>",
             "hint": "Umumiy qiymat berilgandan keyin bitta tomon uchun yozilgan deklaratsiya uni almashtirishi mumkin.",
-            "html": "<div class=\"workshop\"><aside class=\"note\" data-piece>Eslatma: daftar olib keling.</aside></div>",
+            "html": "<div class=\"workshop\">\n  <aside class=\"note\" data-piece>Eslatma: daftar olib keling.</aside>\n</div>",
             "css": ".note {\n  padding: 8px;\n}\n",
             "checks": [
               [
@@ -1926,7 +1926,7 @@ const expandedTopics = [
             "title": "Qulay tugma",
             "kind": "practice",
             "learn": "<p>Ikki qiymatli padding yozuvida avval yuqori va pastki, so‘ng chap va o‘ng tomonlar belgilanadi.</p>",
-            "example": ".chip { padding: 4px 10px; }",
+            "example": ".chip {\n  padding: 4px 10px;\n}",
             "task": "<p>Buyurtma tugmasiga tik yo‘nalishda 10px, yotiq yo‘nalishda 22px ichki bo‘shliq bering. Ikki qiymatli qisqa yozuvdan foydalaning.</p>",
             "hint": "Tugmani balandroq qilish uchun qaysi juft tomonlarni o‘zgartirish kerak?",
             "html": "<div class=\"workshop\"><button class=\"order\">Buyurtma berish</button></div>",
@@ -1950,10 +1950,10 @@ const expandedTopics = [
             "title": "Sarlavha ostiga joy",
             "kind": "practice",
             "learn": "<p>Uch qiymatli yozuv yuqori, ikki yon va pastki tomonlarni ketma-ket belgilaydi. Chap va o‘ng bir qiymatni bo‘lishadi.</p>",
-            "example": "header { padding: 8px 12px 20px; }",
+            "example": "header {\n  padding: 8px 12px 20px;\n}",
             "task": "<p>Sarlavha panelining yuqorisida 6px, yonlarida 18px, pastida 24px ichki bo‘shliq bo‘lsin. Uch qiymatli padding yozing.</p>",
             "hint": "Pastki bo‘shliq yon tomonlarnikidan kattaroq bo‘lishi kerak.",
-            "html": "<div class=\"workshop\"><header class=\"intro\" data-piece>Hafta rejasi</header></div>",
+            "html": "<div class=\"workshop\">\n  <header class=\"intro\" data-piece>Hafta rejasi</header>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -1974,7 +1974,7 @@ const expandedTopics = [
             "title": "To‘rt tomonli yorliq",
             "kind": "practice",
             "learn": "<p>To‘rtta qiymat yuqoridan boshlanib, soat strelkasi bo‘ylab o‘qiladi. Chap tomon oxirida keladi.</p>",
-            "example": "aside { padding: 2px 4px 6px 8px; }",
+            "example": "aside {\n  padding: 2px 4px 6px 8px;\n}",
             "task": "<p>Yorliqning yuqori, o‘ng, pastki va chap ichki bo‘shliqlarini mos ravishda 4px, 12px, 16px va 20px qiling. To‘rt qiymatli qisqa yozuv ishlating.</p>",
             "hint": "Qog‘oz chetiga to‘rtta sonni o‘z joyiga yozib chiqing.",
             "html": "<div class=\"workshop\"><div class=\"label\" data-piece>Chiqish eshigi</div></div>",
@@ -2066,10 +2066,10 @@ const expandedTopics = [
             "title": "Kiritish maydonini kengaytiring",
             "kind": "practice",
             "learn": "<p>Input ichidagi matn maydon chetiga tegib turmasligi kerak. Margin maydonning tashqarisini suradi, matnning ichki joyini esa padding belgilaydi.</p>",
-            "example": ".search { padding: 6px 14px; }",
+            "example": ".search {\n  padding: 6px 14px;\n}",
             "task": "<p>Ism maydonida qiymatning yuqori va pastida 8px, chap va o‘ngida 12px ichki bo‘shliq qoldiring.</p>",
             "hint": "Maydonni bosib yozib ko‘ring. Matn qayerdan boshlanayotganiga qarang.",
-            "html": "<div class=\"workshop\"><label>Ism <input class=\"name\" value=\"Aziza\"></label></div>",
+            "html": "<div class=\"workshop\">\n  <label>Ism <input class=\"name\" value=\"Aziza\"></label>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -2084,10 +2084,10 @@ const expandedTopics = [
             "title": "Kenglikka bog‘liq bo‘shliq",
             "kind": "practice",
             "learn": "<p>Bu sahifada matn yotiq yo‘nalishda yoziladi. Foizli padding, hatto yuqori va pastki tomonlarda ham, ota qutining ichki kengligiga nisbatan hisoblanadi.</p>",
-            "example": ".poster { padding-top: 8%; }",
+            "example": ".poster {\n  padding-top: 8%;\n}",
             "task": "<p>Afisha ichki bo‘shlig‘i hamma tomonda ota element kengligining 5% iga teng bo‘lsin. Ota element torayganda ham tekshiring.</p>",
             "hint": "200px kenglikda besh foiz nechta piksel bo‘ladi? 400px kenglikda-chi?",
-            "html": "<div class=\"workshop\"><section class=\"wall\" data-frame><p class=\"poster\" data-piece>Ijodiy uchrashuv</p></section></div>",
+            "html": "<div class=\"workshop\">\n  <section class=\"wall\" data-frame>\n    <p class=\"poster\" data-piece>Ijodiy uchrashuv</p>\n  </section>\n</div>",
             "css": ".poster {\n  margin: 0;\n}\n",
             "checks": [
               [
@@ -2103,7 +2103,7 @@ const expandedTopics = [
             "title": "Manfiy ichki bo‘shliqni tuzating",
             "kind": "debug",
             "learn": "<p>Margin manfiy bo‘lishi mumkin, padding esa manfiy qiymat qabul qilmaydi. Yaroqsiz deklaratsiya qo‘llanmaydi.</p>",
-            "example": ".tag { padding-right: 6px; }",
+            "example": ".tag {\n  padding-right: 6px;\n}",
             "task": "<p>Belgida chap ichki bo‘shliq 12px, qolganlari nol bo‘lsin. Yaroqsiz qiymatni tuzating.</p>",
             "hint": "Qiymatning moduliga va uning oldidagi ishoraga alohida qarang.",
             "html": "<div class=\"workshop\"><span class=\"badge\" data-piece>Mehmon</span></div>",
@@ -2121,10 +2121,10 @@ const expandedTopics = [
             "title": "Joy qutining qaysi tomonida?",
             "kind": "debug",
             "learn": "<p>Fon chegaradan ichkarida ko‘rinadi. Qutini uzoqlashtirish va matnni chegaradan uzoqlashtirish ikki xil vazifa.</p>",
-            "example": "aside { margin: 0; padding: 8px; }",
+            "example": "aside {\n  margin: 0;\n  padding: 8px;\n}",
             "task": "<p>Xabardagi 18px bo‘shliq tashqarida qolib ketgan. Uni to‘rt tomondan ichkariga o‘tkazing, tashqi bo‘shliqni nol qiling.</p>",
             "hint": "Sariq fon bo‘shliqni ham qoplashi kerak.",
-            "html": "<div class=\"workshop\"><div data-frame><div class=\"message\" data-piece>Parol yangilandi.</div></div></div>",
+            "html": "<div class=\"workshop\">\n  <div data-frame><div class=\"message\" data-piece>Parol yangilandi.</div></div>\n</div>",
             "css": ".message {\n  margin: 18px;\n  padding: 0;\n}\n",
             "checks": [
               [
@@ -2144,11 +2144,11 @@ const expandedTopics = [
             "title": "Mahsulot kartasini yig‘ing",
             "kind": "practice",
             "learn": "<p>Karta atrofidagi ichki joy bilan tugma matni atrofidagi joyning vazifasi boshqa. Sarlavha, tavsif va narxni bir-biridan ajratish ham o‘qishni yengillashtiradi.</p>",
-            "example": ".buy { padding: 6px 12px; }",
+            "example": ".buy {\n  padding: 6px 12px;\n}",
             "task": "<p>Kartada 20px ichki bo‘shliq bo‘lsin. Sarlavha va tavsif ostiga 8px, narx ostiga 12px ichki bo‘shliq bering. Tugma ichida tik 8px va yotiq 16px joy qoldiring.</p>",
             "hint": "Avval tashqi kartani, keyin uning ichidagi har bir qatorni tekshiring.",
-            "html": "<div class=\"workshop\"><article class=\"product\" data-piece><h3>Chiroq</h3><p>Stol uchun ixcham chiroq</p><div class=\"price\">65 000 so‘m</div><button>Sotib olish</button></article></div>",
-            "css": ".product h3, .product p {\n  margin: 0;\n}\n",
+            "html": "<div class=\"workshop\">\n  <article class=\"product\" data-piece>\n    <h3>Chiroq</h3>\n    <p>Stol uchun ixcham chiroq</p>\n    <div class=\"price\">65 000 so‘m</div>\n    <button>Sotib olish</button>\n  </article>\n</div>",
+            "css": ".product h3,\n.product p {\n  margin: 0;\n}\n",
             "checks": [
               [
                 ".product",
@@ -2253,10 +2253,10 @@ const expandedTopics = [
             "title": "Tanlangan javob varaqasi",
             "kind": "practice",
             "learn": "<p>Tashqi kontur element chegarasidan tashqarida chiziladi. U quti o‘lchamiga qo‘shilmaydi.</p>",
-            "example": ".note { outline: 1px dotted gray; }",
+            "example": ".note {\n  outline: 1px dotted gray;\n}",
             "task": "<p>Tanlangan varaqaga 2px yaxlit teal tashqi kontur bering. Uning kengligi 180px bo‘lib qolsin.</p>",
             "hint": "Chegara bilan kontur bir xil ko‘rinsa ham, joy band qilishida farq bor.",
-            "html": "<div class=\"workshop\"><div class=\"sheet\" data-piece>2-variant tanlandi</div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"sheet\" data-piece>2-variant tanlandi</div>\n</div>",
             "css": ".sheet {\n  width: 180px;\n}\n",
             "checks": [
               [
@@ -2276,7 +2276,7 @@ const expandedTopics = [
             "title": "Kontur qalinligini o‘zgartiring",
             "kind": "practice",
             "learn": "<p>Kontur qalinligi, rangi va uslubini alohida o‘zgartirish mumkin. Qalinroq kontur matn joyini qisqartirmaydi.</p>",
-            "example": ".active { outline-width: 3px; }",
+            "example": ".active {\n  outline-width: 3px;\n}",
             "task": "<p>Tanlov atrofidagi navy rangli uzuq chiziqni 5px qalinlikka keltiring. Rang va uslub saqlansin.</p>",
             "hint": "Tayyor konturda aynan qaysi qismni almashtirish kerak?",
             "html": "<div class=\"workshop\"><p class=\"choice\" data-piece>Jamoa B</p></div>",
@@ -2294,7 +2294,7 @@ const expandedTopics = [
             "title": "Rang va uslub bilan ajrating",
             "kind": "practice",
             "learn": "<p>Nuqtali va uzuq chiziqlar bir xil qalinlikda ham turlicha ko‘rinadi. Tanlovni faqat rangga bog‘lab qo‘ymang.</p>",
-            "example": ".sample { outline-style: double; }",
+            "example": ".sample {\n  outline-style: double;\n}",
             "task": "<p>Xaritadagi bekat konturini 3px qalinlikdagi purple rangli nuqtali chiziqqa aylantiring.</p>",
             "hint": "Avval chiziq ko‘rinishini, keyin rangini tekshiring.",
             "html": "<div class=\"workshop\"><div class=\"stop\" data-piece>Markaziy bekat</div></div>",
@@ -2312,10 +2312,10 @@ const expandedTopics = [
             "title": "Kontur uchun bitta deklaratsiya",
             "kind": "practice",
             "learn": "<p>Outline qisqa yozuvi qalinlik, uslub va rangni jamlaydi. Outline-offset esa undan alohida yoziladi.</p>",
-            "example": ".tag { outline: 2px dotted green; }",
+            "example": ".tag {\n  outline: 2px dotted green;\n}",
             "task": "<p>Talaba kartasiga bitta outline deklaratsiyasi bilan 4px yaxlit maroon kontur bering.</p>",
             "hint": "Uch qiymatni bitta xossaga yig‘ing. Ularni vergul bilan ajratish kerakmi?",
-            "html": "<div class=\"workshop\"><article class=\"student\" data-piece>Bahrom · 9-sinf</article></div>",
+            "html": "<div class=\"workshop\">\n  <article class=\"student\" data-piece>Bahrom · 9-sinf</article>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -2404,7 +2404,7 @@ const expandedTopics = [
             "title": "Kontur bilan karta orasida havo",
             "kind": "practice",
             "learn": "<p>Outline-offset kontur va element orasini ochadi. Oraliqning o‘zi qutining kengligini o‘zgartirmaydi.</p>",
-            "example": ".tile { outline-offset: 2px; }",
+            "example": ".tile {\n  outline-offset: 2px;\n}",
             "task": "<p>Ko‘rgazma kartasining 3px yaxlit teal konturi bilan karta orasida 6px masofa qoldiring.</p>",
             "hint": "Tashqi bo‘shliq butun kartani siljitadi. Bu yerda esa faqat chiziqni uzoqlashtirish kerak.",
             "html": "<div class=\"workshop\"><div class=\"exhibit\" data-piece>1-eksponat</div></div>",
@@ -2427,7 +2427,7 @@ const expandedTopics = [
             "title": "Ko‘rinmas kontur",
             "kind": "debug",
             "learn": "<p>Faqat rang va qalinlikning o‘zi yetmaydi. Kontur uslubi none bo‘lsa, chiziq chizilmaydi.</p>",
-            "example": ".note { outline-style: dashed; }",
+            "example": ".note {\n  outline-style: dashed;\n}",
             "task": "<p>Ajratilgan satr atrofida 4px yaxlit navy tashqi kontur paydo bo‘lsin. Berilgan qoidaga yetishmayotgan qismni toping.</p>",
             "hint": "Qalinlik va rang allaqachon berilgan. Brauzer qanday chiziq chizishni biladimi?",
             "html": "<div class=\"workshop\"><p class=\"selected\" data-piece>Guruh sardori</p></div>",
@@ -2445,11 +2445,11 @@ const expandedTopics = [
             "title": "Siljigan kartani tuzating",
             "kind": "debug",
             "learn": "<p>Chegara content-box qutisini kattalashtiradi. Tashqi kontur bilan ajratilgan karta esa qo‘shnisi bilan bir xil joy egallashi mumkin.</p>",
-            "example": ".marked { outline: 2px dashed brown; }",
+            "example": ".marked {\n  outline: 2px dashed brown;\n}",
             "task": "<p>Tanlangan kartadagi chegarani olib tashlab, o‘rniga 4px yaxlit teal tashqi kontur chizing. Ikkala kartaning tashqi kengligi 140px bo‘lsin.</p>",
             "hint": "Ko‘rinishi o‘xshash chiziqning qaysi biri quti hisobiga kirishini tekshiring.",
-            "html": "<div class=\"workshop\"><div class=\"tile chosen\" data-piece>Tanlangan</div><div class=\"tile\" data-piece>Keyingi mavzu</div></div>",
-            "css": ".tile {\n  width: 140px;\n  margin: 10px;\n}\n.chosen {\n  border: 4px solid teal;\n}\n",
+            "html": "<div class=\"workshop\">\n  <div class=\"tile chosen\" data-piece>Tanlangan</div>\n  <div class=\"tile\" data-piece>Keyingi mavzu</div>\n</div>",
+            "css": ".tile {\n  width: 140px;\n  margin: 10px;\n}\n\n.chosen {\n  border: 4px solid teal;\n}\n",
             "checks": [
               [
                 ".chosen",
@@ -2473,11 +2473,11 @@ const expandedTopics = [
             "title": "Klaviaturada ko‘rinadigan fokus",
             "kind": "practice",
             "learn": "<p>Tab tugmasi bilan forma bo‘ylab yuring. :focus-visible ayni elementda klaviatura fokusi borligini ko‘rsatishga yordam beradi.</p>",
-            "example": "a:focus-visible { outline: 2px dashed purple; }",
+            "example": "a:focus-visible {\n  outline: 2px dashed purple;\n}",
             "task": "<p>Maydon va tugmaga klaviaturada o‘tilganda 3px yaxlit navy tashqi kontur va 3px oraliq ko‘rinsin. Fokus boshqa elementga o‘tganda avvalgi kontur yo‘qolsin. Quti o‘lchami o‘zgarmasin.</p>",
             "hint": "Avval maydonga, keyin tugmaga Tab bilan o‘ting. Ikkalasiga umumiy qoida yoza olasizmi?",
-            "html": "<div class=\"workshop\"><label>Ism <input class=\"field\"></label> <button class=\"send\">Yuborish</button></div>",
-            "css": ".field, .send {\n  margin: 6px;\n}\n",
+            "html": "<div class=\"workshop\">\n  <label>Ism <input class=\"field\"></label>\n  <button class=\"send\">Yuborish</button>\n</div>",
+            "css": ".field,\n.send {\n  margin: 6px;\n}\n",
             "checks": [
               [
                 ".field, .send",
@@ -2566,10 +2566,10 @@ const expandedTopics = [
             "title": "Qutining to‘rt sohasi",
             "kind": "practice",
             "learn": "<p>Kontentni ichki bo‘shliq o‘raydi, undan keyin chegara keladi. Tashqi bo‘shliq chegaradan tashqarida qoladi.</p>",
-            "example": ".sample { padding: 6px; margin: 10px; border: 1px solid gray; }",
+            "example": ".sample {\n  padding: 6px;\n  margin: 10px;\n  border: 1px solid gray;\n}",
             "task": "<p>Yorliq kontenti kengligini 100px qiling. 12px ichki bo‘shliq, 2px yaxlit navy chegara va 8px tashqi bo‘shliq bering.</p>",
             "hint": "Rangli yuzaning qaysi qismi margin ichida ko‘rinadi? Modeldagi qiymatlarni o‘zgartirib ko‘ring.",
-            "html": "<div class=\"workshop\"><div data-frame><div class=\"label\" data-piece>Kontent</div></div></div>",
+            "html": "<div class=\"workshop\">\n  <div data-frame><div class=\"label\" data-piece>Kontent</div></div>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -2609,7 +2609,7 @@ const expandedTopics = [
             "title": "Rasm izohini o‘lchang",
             "kind": "practice",
             "learn": "<p>Content-box rejimida CSS kengligi faqat kontentga tegishli. Chap va o‘ng ichki bo‘shliq hamda chegaralar keyin qo‘shiladi.</p>",
-            "example": "figure { width: 120px; padding: 5px; border: 1px solid; }",
+            "example": "figure {\n  width: 120px;\n  padding: 5px;\n  border: 1px solid;\n}",
             "task": "<p>Izohning kontent kengligi 180px, har tomondagi ichki bo‘shlig‘i 10px va chegarasi 2px yaxlit teal bo‘lsin. Odatdagi hisobda chegara bilan kengligi 204px chiqadi.</p>",
             "hint": "Jami kenglikka yuqori va pastki bo‘shliqlar qo‘shiladimi?",
             "html": "<div class=\"workshop\"><div class=\"caption\" data-piece>Chinor bargi</div></div>",
@@ -2647,7 +2647,7 @@ const expandedTopics = [
             "title": "Yetishmayotgan kenglikni hisoblang",
             "kind": "practice",
             "learn": "<p>Jami kenglik ma’lum bo‘lsa, kontent kengligini teskari hisob bilan topish mumkin.</p>",
-            "example": ".tile { width: 80px; padding: 5px; } /* Jami: 90px */",
+            "example": ".tile {\n  width: 80px;\n  padding: 5px;\n} /* Jami: 90px */",
             "task": "<p>Content-box rejimini saqlang. Har tomonda 12px ichki bo‘shliq va 2px yaxlit navy chegara bilan umumiy kenglik odatdagi hisobda 240px bo‘lsin. Kontent kengligini hisoblang.</p>",
             "hint": "240 dan ikkita yon bo‘shliq va ikkita yon chegara qalinligini ayiring.",
             "html": "<div class=\"workshop\"><div class=\"pass\" data-piece>Muzey chiptasi</div></div>",
@@ -2685,7 +2685,7 @@ const expandedTopics = [
             "title": "Tik o‘lchamni hisoblang",
             "kind": "practice",
             "learn": "<p>Umumiy balandlik uchun yuqori va pastki tomonlar hisoblanadi. Tashqi bo‘shliq chegara ichidagi balandlikka kirmaydi.</p>",
-            "example": ".row { height: 30px; padding: 4px 0; } /* Jami: 38px */",
+            "example": ".row {\n  height: 30px;\n  padding: 4px 0;\n} /* Jami: 38px */",
             "task": "<p>Panel odatdagi hisobda 100px baland bo‘lsin. Har tomonda 8px ichki bo‘shliq va 2px yaxlit teal chegara bor. Content-box rejimida kontent balandligini toping.</p>",
             "hint": "Yotiq o‘lchamlar o‘rniga yuqori va pastki qatlamlarni qo‘shing.",
             "html": "<div class=\"workshop\"><div class=\"panel\" data-piece>Ovoz balandligi</div></div>",
@@ -2723,10 +2723,10 @@ const expandedTopics = [
             "title": "Tashqarisi teng, ichi turlicha",
             "kind": "practice",
             "learn": "<p>Border-box bir xil tashqi o‘lcham ichida turlicha ichki bo‘shliq ishlatishga imkon beradi. Kontent uchun qolgan joy esa o‘zgaradi.</p>",
-            "example": ".tile { width: 150px; box-sizing: border-box; }",
+            "example": ".tile {\n  width: 150px;\n  box-sizing: border-box;\n}",
             "task": "<p>Ikki kartaning chegara bilan kengligi 200px, balandligi 80px bo‘lsin. Birinchisiga 8px, ikkinchisiga 16px ichki bo‘shliq bering.</p>",
             "hint": "Avval ikkala kartaga umumiy tashqi o‘lchamni bering. Keyin ichki farqni kiriting.",
-            "html": "<div class=\"workshop\"><div class=\"card compact\" data-piece>A tarif</div><div class=\"card roomy\" data-piece>B tarif</div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"card compact\" data-piece>A tarif</div>\n  <div class=\"card roomy\" data-piece>B tarif</div>\n</div>",
             "css": ".card {\n  margin-bottom: 8px;\n}\n",
             "checks": [
               [
@@ -2824,10 +2824,10 @@ const expandedTopics = [
             "title": "Hisob usulini almashtiring",
             "kind": "practice",
             "learn": "<p>Border-box rejimida chegara va ichki bo‘shliq berilgan kenglik ichida joy oladi. Margin har ikki rejimda ham tashqarida qoladi.</p>",
-            "example": ".tile { box-sizing: border-box; width: 240px; }",
+            "example": ".tile {\n  box-sizing: border-box;\n  width: 240px;\n}",
             "task": "<p>Narx kartasining width qiymati 180px bo‘lib qolsin. 14px ichki bo‘shliq va 3px yaxlit navy chegara shu kenglik ichiga sig‘sin.</p>",
             "hint": "Hisob usulini almashtirish uchun ichki bo‘shliqni kamaytirish shart emas.",
-            "html": "<div class=\"workshop\"><article class=\"price\" data-piece>Oylik tarif</article></div>",
+            "html": "<div class=\"workshop\">\n  <article class=\"price\" data-piece>Oylik tarif</article>\n</div>",
             "css": ".price {\n  width: 180px;\n  padding: 14px;\n  border: 3px solid navy;\n}\n",
             "checks": [
               [
@@ -2857,10 +2857,10 @@ const expandedTopics = [
             "title": "Surat tagiga imzo",
             "kind": "practice",
             "learn": "<p>Karta bilan atrofidagi elementlar orasidagi masofa uning ichidagi matn bilan chegara orasidagi masofadan mustaqil.</p>",
-            "example": "figure { margin: 8px; padding: 4px; }",
+            "example": "figure {\n  margin: 8px;\n  padding: 4px;\n}",
             "task": "<p>Imzo atrofiga 10px tashqi va 16px ichki bo‘shliq bering. Fon faqat ichki bo‘shliqni qoplasin.</p>",
             "hint": "Ota elementning foni ko‘rinib turadigan joy qaysi qatlam?",
-            "html": "<div class=\"workshop\"><section data-frame><div class=\"signature\" data-piece>Surat: Orol bo‘yi</div></section></div>",
+            "html": "<div class=\"workshop\">\n  <section data-frame>\n    <div class=\"signature\" data-piece>Surat: Orol bo‘yi</div>\n  </section>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -2880,10 +2880,10 @@ const expandedTopics = [
             "title": "Sig‘may qolgan maydon",
             "kind": "debug",
             "learn": "<p>100% kenglikdagi content-box elementga ichki bo‘shliq qo‘shilsa, u ota qutidan oshib ketishi mumkin.</p>",
-            "example": ".field { width: 80%; box-sizing: border-box; }",
+            "example": ".field {\n  width: 80%;\n  box-sizing: border-box;\n}",
             "task": "<p>Formadagi maydon ota elementning to‘liq kengligini olsin. 10px ichki bo‘shliq va 2px yaxlit teal chegara har ikki ekranda ham ichkarida qolsin.</p>",
             "hint": "Maydonni toraytirish uchun taxminiy piksel ayirish boshqa ekranlarda yordam beradimi?",
-            "html": "<div class=\"workshop\"><div class=\"form\" data-frame><input class=\"field\" aria-label=\"Qidiruv\" value=\"Qidirish\"></div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"form\" data-frame>\n    <input class=\"field\" aria-label=\"Qidiruv\" value=\"Qidirish\">\n  </div>\n</div>",
             "css": ".field {\n  box-sizing: content-box;\n  width: 100%;\n  padding: 10px;\n  border: 2px solid teal;\n}\n",
             "checks": [
               [
@@ -2909,11 +2909,11 @@ const expandedTopics = [
             "title": "Ikki ustunni tiklang",
             "kind": "debug",
             "learn": "<p>Bir qatorda ikki yarim kenglikdagi karta bor. Har biriga qo‘shilgan ichki bo‘shliq qaysi kenglik ichida hisoblanishi butun qatorga ta’sir qiladi.</p>",
-            "example": ".column { width: 33.333%; box-sizing: border-box; }",
+            "example": ".column {\n  width: 33.333%;\n  box-sizing: border-box;\n}",
             "task": "<p>Ustunlarning har biri ota qatorning yarmiga teng bo‘lsin. Ikkalasi bitta qatorda qolsin. 12px ichki bo‘shliqni saqlab, noto‘g‘ri hisob usulini tuzating.</p>",
             "hint": "Har bir ustun chegarasi bilan yarim joy egallashi kerak. Ustunlarning tik joylashuvini ham tekshiring.",
-            "html": "<div class=\"workshop\"><section class=\"grid\" data-frame><div class=\"col\" data-piece>Fanlar</div><div class=\"col\" data-piece>To‘garaklar</div></section></div>",
-            "css": ".grid {\n  display: flex;\n  flex-wrap: wrap;\n}\n.col {\n  width: 50%;\n  padding: 12px;\n  box-sizing: content-box;\n}\n",
+            "html": "<div class=\"workshop\">\n  <section class=\"grid\" data-frame>\n    <div class=\"col\" data-piece>Fanlar</div>\n    <div class=\"col\" data-piece>To‘garaklar</div>\n  </section>\n</div>",
+            "css": ".grid {\n  display: flex;\n  flex-wrap: wrap;\n}\n\n.col {\n  width: 50%;\n  padding: 12px;\n  box-sizing: content-box;\n}\n",
             "checks": [
               [
                 ".col",
@@ -2937,10 +2937,10 @@ const expandedTopics = [
             "title": "Do‘kon uchun yakuniy karta",
             "kind": "practice",
             "learn": "<p>Haqiqiy kartada matn uzunligi ham, mavjud joy ham o‘zgaradi. Qatlamlarni birgalikda sinang: ichki joy, chegara, tashqi masofa va ajratuvchi kontur.</p>",
-            "example": ".offer { width: 80%; max-width: 320px; min-height: 100px; }",
+            "example": ".offer {\n  width: 80%;\n  max-width: 320px;\n  min-height: 100px;\n}",
             "task": "<p>Karta ota element kengligining 100% ini olsin, lekin 300px dan oshmasin. Border-box rejimida balandligi kamida 120px, ichki bo‘shlig‘i 16px, yuqori va pastki tashqi bo‘shlig‘i 12px bo‘lsin. 2px yaxlit navy chegara, oq fon, navy matn va 2px uzuq teal tashqi kontur qo‘shing.</p>",
             "hint": "Avval qutining joylashuvini, so‘ng matn va chiziqlarni sozlang. Uzun tavsifga ham joy qoladimi?",
-            "html": "<div class=\"workshop\"><section class=\"catalog\" data-frame><article class=\"offer\"><b>Chizma to‘plami</b><p>Qalam, chizg‘ich va transportir</p><strong>32 000 so‘m</strong></article></section></div>",
+            "html": "<div class=\"workshop\">\n  <section class=\"catalog\" data-frame>\n    <article class=\"offer\">\n      <b>Chizma to‘plami</b>\n      <p>Qalam, chizg‘ich va transportir</p>\n      <strong>32 000 so‘m</strong>\n    </article>\n  </section>\n</div>",
             "css": "/* CSS kodingizni shu yerga yozing. */\n",
             "checks": [
               [
@@ -3078,10 +3078,10 @@ const expandedTopics = [
             "title": "Sahifa foni",
             "kind": "practice",
             "learn": "<p>`background-color` element yuzasini — matn, ichki bo‘shliq va chegara ostidagi maydonni bo‘yaydi.</p>",
-            "example": ".box { background-color: lightyellow; }",
+            "example": ".box {\n  background-color: lightyellow;\n}",
             "task": "<p>`.page` blokining foni `lightblue` bo‘lsin.</p>",
             "hint": "Fon rangi butun blok yuzasiga yoyiladi, matn rangi esa o‘zgarmaydi.",
-            "html": "<div class=\"workshop\"><section class=\"page\"><h3>Kutubxona yangiliklari</h3><p>Yangi kitoblar javonga qo‘yildi.</p></section></div>",
+            "html": "<div class=\"workshop\">\n  <section class=\"page\">\n    <h3>Kutubxona yangiliklari</h3>\n    <p>Yangi kitoblar javonga qo‘yildi.</p>\n  </section>\n</div>",
             "css": ".page {\n  padding: 16px;\n}\n",
             "checks": [
               [
@@ -3096,11 +3096,11 @@ const expandedTopics = [
             "title": "Uch xil yuza",
             "kind": "practice",
             "learn": "<p>Har bir element o‘z fonini oladi. Ichki elementning foni tashqi element fonining ustida chiziladi.</p>",
-            "example": "h3 { background-color: navy; }\np { background-color: #f0f9ff; }",
+            "example": "h3 {\n  background-color: navy;\n}\n\np {\n  background-color: #f0f9ff;\n}",
             "task": "<p>`.head` foni `#1e3a8a`, `.body` foni `#eff6ff`, harorat ko‘rsatilgan `.mark` foni esa `yellow` bo‘lsin.</p>",
             "hint": "Uchala selektorga alohida `background-color` yozing.",
-            "html": "<div class=\"workshop\"><article class=\"card\"><h3 class=\"head\">Ob-havo</h3><p class=\"body\">Bugun quyoshli, <span class=\"mark\">+24°</span> bo‘ladi.</p></article></div>",
-            "css": ".head {\n  color: white;\n  padding: 8px;\n}\n.body {\n  padding: 8px;\n}\n",
+            "html": "<div class=\"workshop\">\n  <article class=\"card\">\n    <h3 class=\"head\">Ob-havo</h3>\n    <p class=\"body\">Bugun quyoshli, <span class=\"mark\">+24°</span> bo‘ladi.</p>\n  </article>\n</div>",
+            "css": ".head {\n  color: white;\n  padding: 8px;\n}\n\n.body {\n  padding: 8px;\n}\n",
             "checks": [
               [
                 ".head",
@@ -3124,10 +3124,10 @@ const expandedTopics = [
             "title": "Arxivdagi e’lon",
             "kind": "practice",
             "learn": "<p>`opacity` butun elementni — fonni ham, matnni ham — shaffof qiladi. 1 to‘liq ko‘rinadi, 0 umuman ko‘rinmaydi.</p>",
-            "example": ".old { opacity: 0.5; }",
+            "example": ".old {\n  opacity: 0.5;\n}",
             "task": "<p>Eskirgan e’lon `.old` xira ko‘rinsin: `opacity` qiymati `0.4` bo‘lsin.</p>",
             "hint": "Qiymat 0 bilan 1 orasidagi son bo‘ladi.",
-            "html": "<div class=\"workshop\"><p class=\"fresh\">Bugungi e’lon: sinf soat 14:00 da.</p><p class=\"old\">O‘tgan haftadagi e’lon: sinf soat 15:00 da.</p></div>",
+            "html": "<div class=\"workshop\">\n  <p class=\"fresh\">Bugungi e’lon: sinf soat 14:00 da.</p>\n  <p class=\"old\">O‘tgan haftadagi e’lon: sinf soat 15:00 da.</p>\n</div>",
             "css": ".fresh,\n.old {\n  background-color: lightgreen;\n  padding: 12px;\n}\n",
             "checks": [
               [
@@ -3147,11 +3147,11 @@ const expandedTopics = [
             "title": "Shaffof fonli yozuv",
             "kind": "practice",
             "learn": "<p>Faqat fonni shaffof qilish uchun rangga alfa kanal qo‘shiladi: `rgba(0, 0, 0, 0.6)`. Matn to‘liq ko‘rinishda qoladi.</p>",
-            "example": ".label { background-color: rgba(255, 255, 255, 0.7); }",
+            "example": ".label {\n  background-color: rgba(255, 255, 255, 0.7);\n}",
             "task": "<p>`.banner` foni `rgba(0, 0, 0, 0.6)`, matni `white` bo‘lsin. `opacity` ishlatmang — matn xiralashmasin.</p>",
             "hint": "Alfa — rgba ichidagi to‘rtinchi son.",
-            "html": "<div class=\"workshop\"><div class=\"scene\"><p class=\"banner\">Tog‘lar bo‘ylab sayohat</p></div></div>",
-            "css": ".scene {\n  background-image: url(\"bg/hills.svg\");\n  background-size: cover;\n  padding: 48px 16px;\n}\n.banner {\n  padding: 12px;\n}\n",
+            "html": "<div class=\"workshop\">\n  <div class=\"scene\"><p class=\"banner\">Tog‘lar bo‘ylab sayohat</p></div>\n</div>",
+            "css": ".scene {\n  background-image: url(\"bg/hills.svg\");\n  background-size: cover;\n  padding: 48px 16px;\n}\n\n.banner {\n  padding: 12px;\n}\n",
             "checks": [
               [
                 ".banner",
@@ -3175,10 +3175,10 @@ const expandedTopics = [
             "title": "Ko‘rinmayotgan fon",
             "kind": "debug",
             "learn": "<p>Xossa nomidagi bitta harf xatosi butun deklaratsiyani bekor qiladi. Brauzer noma’lum xossani jimgina tashlab yuboradi.</p>",
-            "example": ".alert { background-color: #fee2e2; }",
+            "example": ".alert {\n  background-color: #fee2e2;\n}",
             "task": "<p>Ogohlantirishning foni ko‘rinmayapti. Xatoni tuzating: fon `#fee2e2`, matn `#7f1d1d` bo‘lsin.</p>",
             "hint": "Xossa nomini harfma-harf tekshiring.",
-            "html": "<div class=\"workshop\"><p class=\"alert\">Diqqat: topshiriq muddati ertaga tugaydi.</p></div>",
+            "html": "<div class=\"workshop\">\n  <p class=\"alert\">Diqqat: topshiriq muddati ertaga tugaydi.</p>\n</div>",
             "css": ".alert {\n  color: #7f1d1d;\n  background-colour: #fee2e2;\n  padding: 12px;\n}\n",
             "checks": [
               [
@@ -3255,10 +3255,10 @@ const expandedTopics = [
             "title": "Qog‘oz naqshi",
             "kind": "practice",
             "learn": "<p>`background-image: url(\"...\")` elementga fon rasmini qo‘yadi. Odatda rasm butun yuza bo‘ylab takrorlanadi.</p>",
-            "example": ".sheet { background-image: url(\"bg/paper.svg\"); }",
+            "example": ".sheet {\n  background-image: url(\"bg/paper.svg\");\n}",
             "task": "<p>`.letter` blokiga `bg/paper.svg` rasmini fon qilib qo‘ying.</p>",
             "hint": "Yo‘lni qo‘shtirnoq ichida `url()` ga yozing.",
-            "html": "<div class=\"workshop\"><div class=\"letter\"><h3>Hurmatli o‘quvchi!</h3><p>Sizni ochiq darsga taklif qilamiz.</p></div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"letter\">\n    <h3>Hurmatli o‘quvchi!</h3>\n    <p>Sizni ochiq darsga taklif qilamiz.</p>\n  </div>\n</div>",
             "css": ".letter {\n  padding: 20px;\n  color: #5b3a1a;\n}\n",
             "checks": [
               [
@@ -3273,10 +3273,10 @@ const expandedTopics = [
             "title": "Osmon chizig‘i",
             "kind": "practice",
             "learn": "<p>`background-repeat: repeat-x` rasmni faqat gorizontal takrorlaydi, `repeat-y` esa faqat vertikal.</p>",
-            "example": ".top { background-repeat: repeat-x; }",
+            "example": ".top {\n  background-repeat: repeat-x;\n}",
             "task": "<p>`.sky` foniga `bg/stripe.svg` rasmini qo‘ying va uni faqat gorizontal takrorlang.</p>",
             "hint": "Rasm ingichka vertikal chiziq — uni yon tomonga ko‘paytirish kifoya.",
-            "html": "<div class=\"workshop\"><header class=\"sky\"><h3>Ertalabki osmon</h3></header></div>",
+            "html": "<div class=\"workshop\">\n  <header class=\"sky\"><h3>Ertalabki osmon</h3></header>\n</div>",
             "css": ".sky {\n  height: 160px;\n  padding: 12px;\n  background-color: white;\n}\n",
             "checks": [
               [
@@ -3296,10 +3296,10 @@ const expandedTopics = [
             "title": "Bitta daraxt",
             "kind": "practice",
             "learn": "<p>Rasm bir marta chizilishi uchun `background-repeat: no-repeat` yoziladi.</p>",
-            "example": ".logo { background-repeat: no-repeat; }",
+            "example": ".logo {\n  background-repeat: no-repeat;\n}",
             "task": "<p>`.garden` dagi daraxt rasmi takrorlanmasin — faqat bitta daraxt ko‘rinsin.</p>",
             "hint": "Rasm allaqachon qo‘yilgan, faqat takrorlanishni o‘chiring.",
-            "html": "<div class=\"workshop\"><div class=\"garden\"><p>Maktab bog‘iga yangi ko‘chat ekildi.</p></div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"garden\"><p>Maktab bog‘iga yangi ko‘chat ekildi.</p></div>\n</div>",
             "css": ".garden {\n  height: 150px;\n  padding: 12px;\n  background-color: #f0fdf4;\n  background-image: url(\"bg/tree.svg\");\n}\n",
             "checks": [
               [
@@ -3319,10 +3319,10 @@ const expandedTopics = [
             "title": "Burchakdagi rasm",
             "kind": "practice",
             "learn": "<p>`background-position` rasmning joyini belgilaydi: `right top`, `center`, `left bottom` yoki aniq masofa.</p>",
-            "example": ".card { background-position: left bottom; }",
+            "example": ".card {\n  background-position: left bottom;\n}",
             "task": "<p>`.note` dagi daraxt o‘ng yuqori burchakda tursin (`right top`). Matn rasmga tegmasligi uchun o‘ngdan joy qoldirilgan.</p>",
             "hint": "Avval gorizontal, keyin vertikal joyni yozing.",
-            "html": "<div class=\"workshop\"><div class=\"note\"><h3>Ekologiya kuni</h3><p>Shanba kuni hamma bog‘ga chiqadi.</p></div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"note\">\n    <h3>Ekologiya kuni</h3>\n    <p>Shanba kuni hamma bog‘ga chiqadi.</p>\n  </div>\n</div>",
             "css": ".note {\n  min-height: 130px;\n  padding: 12px 110px 12px 12px;\n  background-color: #ecfdf5;\n  background-image: url(\"bg/tree.svg\");\n  background-repeat: no-repeat;\n}\n",
             "checks": [
               [
@@ -3348,10 +3348,10 @@ const expandedTopics = [
             "title": "Takrorlanish xatosi",
             "kind": "debug",
             "learn": "<p>`background-repeat` qiymatlari: `repeat`, `repeat-x`, `repeat-y`, `no-repeat`, `space`, `round`. Boshqa so‘z yozilsa, deklaratsiya bekor bo‘ladi.</p>",
-            "example": ".icon { background-repeat: no-repeat; background-position: center; }",
+            "example": ".icon {\n  background-repeat: no-repeat;\n  background-position: center;\n}",
             "task": "<p>Daraxt butun panel bo‘ylab takrorlanib ketyapti. Ikkita xatoni tuzating: rasm takrorlanmasin va markazda tursin.</p>",
             "hint": "Ham qiymatni, ham xossa nomini tekshiring.",
-            "html": "<div class=\"workshop\"><div class=\"panel\"><p>Bog‘ xaritasi</p></div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"panel\"><p>Bog‘ xaritasi</p></div>\n</div>",
             "css": ".panel {\n  height: 150px;\n  background-color: #fefce8;\n  background-image: url(\"bg/tree.svg\");\n  background-repeat: none;\n  background-postion: center;\n}\n",
             "checks": [
               [
@@ -3418,10 +3418,10 @@ const expandedTopics = [
             "title": "Butun yuzani qoplash",
             "kind": "practice",
             "learn": "<p>`background-size: cover` rasmni element yuzasini to‘liq qoplaydigan qilib kattalashtiradi. Ortiqcha qismi kesilishi mumkin.</p>",
-            "example": ".hero { background-size: cover; }",
+            "example": ".hero {\n  background-size: cover;\n}",
             "task": "<p>`.hero` foniga `bg/hills.svg` rasmini qo‘ying va u butun yuzani qoplasin (`cover`).</p>",
             "hint": "Rasm qo‘yilgach, o‘lchamini `background-size` bilan boshqaring.",
-            "html": "<div class=\"workshop\"><section class=\"hero\"><h3>Yozgi lager</h3><p>Ro‘yxatdan o‘tish ochiq!</p></section></div>",
+            "html": "<div class=\"workshop\">\n  <section class=\"hero\">\n    <h3>Yozgi lager</h3>\n    <p>Ro‘yxatdan o‘tish ochiq!</p>\n  </section>\n</div>",
             "css": ".hero {\n  height: 180px;\n  padding: 16px;\n  color: #1f2937;\n}\n",
             "checks": [
               [
@@ -3441,10 +3441,10 @@ const expandedTopics = [
             "title": "Rasm to‘liq ko‘rinsin",
             "kind": "practice",
             "learn": "<p>`background-size: contain` rasmni kesmasdan, to‘liq sig‘adigan qilib o‘lchaydi.</p>",
-            "example": ".frame { background-size: contain; }",
+            "example": ".frame {\n  background-size: contain;\n}",
             "task": "<p>`.frame` dagi daraxt kesilmasdan to‘liq ko‘rinsin (`contain`), takrorlanmasin va markazda tursin.</p>",
             "hint": "Uchta fon xossasi kerak bo‘ladi.",
-            "html": "<div class=\"workshop\"><div class=\"frame\"></div><p>Rasm ramkaga to‘liq sig‘ishi kerak.</p></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"frame\"></div>\n  <p>Rasm ramkaga to‘liq sig‘ishi kerak.</p>\n</div>",
             "css": ".frame {\n  width: 220px;\n  height: 120px;\n  border: 2px solid #86efac;\n  background-image: url(\"bg/tree.svg\");\n}\n",
             "checks": [
               [
@@ -3470,10 +3470,10 @@ const expandedTopics = [
             "title": "Qotirilgan fon",
             "kind": "practice",
             "learn": "<p>`background-attachment: fixed` fonni ko‘rish oynasiga qotiradi: sahifa aylantirilganda matn siljiydi, rasm esa joyida qoladi. Standart qiymat — `scroll`.</p>",
-            "example": ".page { background-attachment: fixed; }",
+            "example": ".page {\n  background-attachment: fixed;\n}",
             "task": "<p>`.scene` foni sahifa aylantirilganda joyida qolsin.</p>",
             "hint": "Fon qotirilishini `background-attachment` boshqaradi.",
-            "html": "<div class=\"workshop\"><div class=\"scene\"><p>Pastga aylantiring: matn siljiydi, tog‘lar esa joyida qoladi.</p></div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"scene\">\n    <p>Pastga aylantiring: matn siljiydi, tog‘lar esa joyida qoladi.</p>\n  </div>\n</div>",
             "css": ".scene {\n  height: 160px;\n  padding: 16px;\n  background-image: url(\"bg/hills.svg\");\n  background-size: cover;\n}\n",
             "checks": [
               [
@@ -3493,10 +3493,10 @@ const expandedTopics = [
             "title": "Qisqa yozuv",
             "kind": "practice",
             "learn": "<p>`background` qisqa yozuvi bir nechta xossani bitta qatorda yozadi. Odatiy tartib: rang, rasm, takrorlanish, qotirish, joylashuv.</p>",
-            "example": ".card { background: #f8fafc url(\"bg/paper.svg\") repeat-x left top; }",
+            "example": ".card {\n  background: #f8fafc url(\"bg/paper.svg\") repeat-x left top;\n}",
             "task": "<p>`.tip` uchun bitta `background` deklaratsiyasini yozing: rang `#fffbe6`, rasm `bg/tree.svg`, takrorlanmasin, joyi `right top`.</p>",
             "hint": "Qiymatlarni bo‘sh joy bilan ajrating, vergul qo‘ymang.",
-            "html": "<div class=\"workshop\"><div class=\"tip\"><h3>Maslahat</h3><p>Har kuni 20 daqiqa kitob o‘qing.</p></div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"tip\">\n    <h3>Maslahat</h3>\n    <p>Har kuni 20 daqiqa kitob o‘qing.</p>\n  </div>\n</div>",
             "css": ".tip {\n  min-height: 130px;\n  padding: 12px 110px 12px 12px;\n}\n",
             "checks": [
               [
@@ -3533,11 +3533,11 @@ const expandedTopics = [
             "title": "Buzilgan qisqa yozuv",
             "kind": "debug",
             "learn": "<p>Qisqa yozuvda vergul yangi fon qatlamini boshlaydi, rang esa faqat oxirgi qatlamda bo‘lishi mumkin. Noto‘g‘ri tartib butun deklaratsiyani bekor qiladi.</p>",
-            "example": ".badge { background: #1d4ed8 url(\"bg/paper.svg\") no-repeat center; }",
+            "example": ".badge {\n  background: #1d4ed8 url(\"bg/paper.svg\") no-repeat center;\n}",
             "task": "<p>Nishon foni ko‘rinmayapti. Qisqa yozuvni tuzating: rang `#1d4ed8`, rasm `bg/paper.svg`, takrorlanmasin, markazda tursin.</p>",
             "hint": "Ortiqcha vergulni toping.",
             "html": "<div class=\"workshop\"><div class=\"badge\">A’lochi</div></div>",
-            "css": ".badge {\n  background: url(\"bg/paper.svg\") #1d4ed8 no-repeat, center;\n  color: white;\n  width: 220px;\n  height: 60px;\n  padding: 10px 14px;\n}\n",
+            "css": ".badge {\n  background:\n    url(\"bg/paper.svg\") #1d4ed8 no-repeat,\n    center;\n  color: white;\n  width: 220px;\n  height: 60px;\n  padding: 10px 14px;\n}\n",
             "checks": [
               [
                 ".badge",
@@ -3622,10 +3622,10 @@ const expandedTopics = [
             "title": "Sarlavha ranglari",
             "kind": "practice",
             "learn": "<p>`color` harflar rangini, `background-color` esa ular ortidagi yuzani belgilaydi. O‘qish qulay bo‘lishi uchun ular yetarlicha farq qilishi kerak.</p>",
-            "example": "h1 { color: white; background-color: black; }",
+            "example": "h1 {\n  color: white;\n  background-color: black;\n}",
             "task": "<p>`.title` matni `white`, foni `#0f766e` bo‘lsin.</p>",
             "hint": "Ikki xossa kerak: biri harflar, biri fon uchun.",
-            "html": "<div class=\"workshop\"><h3 class=\"title\">Sinf jurnali</h3><p>Bugungi mavzu: matnni formatlash.</p></div>",
+            "html": "<div class=\"workshop\">\n  <h3 class=\"title\">Sinf jurnali</h3>\n  <p>Bugungi mavzu: matnni formatlash.</p>\n</div>",
             "css": ".title {\n  padding: 10px;\n}\n",
             "checks": [
               [
@@ -3645,10 +3645,10 @@ const expandedTopics = [
             "title": "Markazdagi sarlavha",
             "kind": "practice",
             "learn": "<p>`text-align` qator ichidagi matnni gorizontal tekislaydi: `left`, `right`, `center`, `justify`.</p>",
-            "example": "h2 { text-align: right; }",
+            "example": "h2 {\n  text-align: right;\n}",
             "task": "<p>`.title` matni markazda tursin.</p>",
             "hint": "Blokni emas, uning ichidagi matnni tekislaysiz.",
-            "html": "<div class=\"workshop\"><h3 class=\"title\">Bitiruv kechasi</h3><p class=\"date\">25-may, soat 18:00</p></div>",
+            "html": "<div class=\"workshop\">\n  <h3 class=\"title\">Bitiruv kechasi</h3>\n  <p class=\"date\">25-may, soat 18:00</p>\n</div>",
             "css": ".title {\n  border-bottom: 2px solid #94a3b8;\n}\n",
             "checks": [
               [
@@ -3663,10 +3663,10 @@ const expandedTopics = [
             "title": "Gazeta ustuni",
             "kind": "practice",
             "learn": "<p>`text-align: justify` qatorlarni ikki chetga tekislaydi: so‘zlar orasidagi bo‘sh joy cho‘ziladi. Oxirgi qator odatdagidek chapda qoladi.</p>",
-            "example": ".column { text-align: justify; }",
+            "example": ".column {\n  text-align: justify;\n}",
             "task": "<p>`.news` paragrafi ikki chetga tekislansin (`justify`).</p>",
             "hint": "Ustun tor bo‘lsa natija yaxshi ko‘rinadi.",
-            "html": "<div class=\"workshop\"><p class=\"news\">Maktabimizda yangi kutubxona ochildi. Unda ikki mingdan ortiq kitob, o‘qish zali va kompyuterlar bor. Kutubxona har kuni soat sakkizdan beshgacha ishlaydi.</p></div>",
+            "html": "<div class=\"workshop\">\n  <p class=\"news\">\n    Maktabimizda yangi kutubxona ochildi. Unda ikki mingdan ortiq kitob, o‘qish\n    zali va kompyuterlar bor. Kutubxona har kuni soat sakkizdan beshgacha\n    ishlaydi.\n  </p>\n</div>",
             "css": ".news {\n  width: 260px;\n}\n",
             "checks": [
               [
@@ -3681,10 +3681,10 @@ const expandedTopics = [
             "title": "Oxirgi qator",
             "kind": "practice",
             "learn": "<p>`text-align-last` faqat oxirgi qatorni tekislaydi. U `justify` bilan birga ishlatilganda foydali.</p>",
-            "example": "p { text-align: justify; text-align-last: center; }",
+            "example": "p {\n  text-align: justify;\n  text-align-last: center;\n}",
             "task": "<p>`.quote` ikki chetga tekislansin, oxirgi qatori — muallif ismi — esa o‘ngda tursin.</p>",
             "hint": "Ikki xossa kerak: biri butun matn, biri oxirgi qator uchun.",
-            "html": "<div class=\"workshop\"><p class=\"quote\">Bilim — eng qimmatli boylik: uni hech kim tortib ololmaydi, ulashgan sari esa ko‘payadi. — Xalq maqoli</p></div>",
+            "html": "<div class=\"workshop\">\n  <p class=\"quote\">\n    Bilim — eng qimmatli boylik: uni hech kim tortib ololmaydi, ulashgan sari\n    esa ko‘payadi. — Xalq maqoli\n  </p>\n</div>",
             "css": ".quote {\n  width: 280px;\n  font-style: italic;\n}\n",
             "checks": [
               [
@@ -3704,10 +3704,10 @@ const expandedTopics = [
             "title": "Teskari yo‘nalish",
             "kind": "practice",
             "learn": "<p>`direction: rtl` matn yo‘nalishini o‘ngdan chapga qiladi. `unicode-bidi: bidi-override` bilan birga yozilsa, harflar ham teskari tartibda chiqadi.</p>",
-            "example": ".arabic { direction: rtl; }",
+            "example": ".arabic {\n  direction: rtl;\n}",
             "task": "<p>`.mirror` matni o‘ngdan chapga yozilsin: `direction: rtl` va `unicode-bidi: bidi-override`.</p>",
             "hint": "Ikkala xossa ham kerak — biri yetarli emas.",
-            "html": "<div class=\"workshop\"><p class=\"mirror\">Oynadagi yozuv</p><p>Oddiy yozuv</p></div>",
+            "html": "<div class=\"workshop\">\n  <p class=\"mirror\">Oynadagi yozuv</p>\n  <p>Oddiy yozuv</p>\n</div>",
             "css": ".mirror {\n  background-color: #f1f5f9;\n  padding: 8px;\n}\n",
             "checks": [
               [
@@ -3784,10 +3784,10 @@ const expandedTopics = [
             "title": "Izoh raqami",
             "kind": "practice",
             "learn": "<p>`vertical-align` qator ichidagi elementni vertikal joylashtiradi. `super` uni yuqori indeks kabi ko‘taradi, `sub` esa tushiradi.</p>",
-            "example": "sup { vertical-align: super; }",
+            "example": "sup {\n  vertical-align: super;\n}",
             "task": "<p>`.ref` izoh raqami yuqori indeksga ko‘tarilsin (`super`).</p>",
             "hint": "Bu xossa qator ichidagi elementlarga ta’sir qiladi.",
-            "html": "<div class=\"workshop\"><p>Suv 100 gradusda qaynaydi<span class=\"ref\">1</span>.</p></div>",
+            "html": "<div class=\"workshop\">\n  <p>Suv 100 gradusda qaynaydi<span class=\"ref\">1</span>.</p>\n</div>",
             "css": ".ref {\n  font-size: 12px;\n  color: #b45309;\n}\n",
             "checks": [
               [
@@ -3802,10 +3802,10 @@ const expandedTopics = [
             "title": "O‘rtadagi belgi",
             "kind": "practice",
             "learn": "<p>`vertical-align: middle` qator ichidagi blokni matn o‘rtasiga tekislaydi. U ko‘pincha rasm va belgilar uchun ishlatiladi.</p>",
-            "example": "img { vertical-align: middle; }",
+            "example": "img {\n  vertical-align: middle;\n}",
             "task": "<p>`.icon` belgisi matnning o‘rtasiga tekislansin (`middle`).</p>",
             "hint": "Belgi `inline-block` — qator ichida turadi.",
-            "html": "<div class=\"workshop\"><p class=\"line\"><span class=\"icon\"></span> Yangi xabar keldi</p></div>",
+            "html": "<div class=\"workshop\">\n  <p class=\"line\"><span class=\"icon\"></span> Yangi xabar keldi</p>\n</div>",
             "css": ".icon {\n  display: inline-block;\n  width: 28px;\n  height: 28px;\n  border-radius: 50%;\n  background-color: #6366f1;\n}\n",
             "checks": [
               [
@@ -3820,10 +3820,10 @@ const expandedTopics = [
             "title": "Tagi chizilmagan havolalar",
             "kind": "practice",
             "learn": "<p>Havolalar odatda tagi chizilgan holda chiqadi. `text-decoration: none` chiziqni olib tashlaydi.</p>",
-            "example": "nav a { text-decoration: none; }",
+            "example": "nav a {\n  text-decoration: none;\n}",
             "task": "<p>`.menu` ichidagi havolalarning tagi chizilmasin.</p>",
             "hint": "Selektor menyu ichidagi `a` elementlarini tanlasin.",
-            "html": "<div class=\"workshop\"><nav class=\"menu\"><a href=\"#\">Bosh sahifa</a> · <a href=\"#\">Darslar</a> · <a href=\"#\">Aloqa</a></nav></div>",
+            "html": "<div class=\"workshop\">\n  <nav class=\"menu\">\n    <a href=\"#\">Bosh sahifa</a> · <a href=\"#\">Darslar</a> ·\n    <a href=\"#\">Aloqa</a>\n  </nav>\n</div>",
             "css": ".menu a {\n  color: #1d4ed8;\n  font-weight: bold;\n}\n",
             "checks": [
               [
@@ -3838,10 +3838,10 @@ const expandedTopics = [
             "title": "Imlo xatosi chizig‘i",
             "kind": "practice",
             "learn": "<p>Bezak chizig‘ini alohida xossalar boshqaradi: `text-decoration-line` (qayerda), `text-decoration-style` (qanday), `text-decoration-color` (qaysi rangda).</p>",
-            "example": ".note { text-decoration-line: underline; text-decoration-style: dotted; }",
+            "example": ".note {\n  text-decoration-line: underline;\n  text-decoration-style: dotted;\n}",
             "task": "<p>`.typo` so‘zining tagiga `red` rangli to‘lqinsimon (`wavy`) chiziq tortilsin.</p>",
             "hint": "Uchta bezak xossasi kerak.",
-            "html": "<div class=\"workshop\"><p>Bu gapda <span class=\"typo\">xato</span> so‘z bor.</p></div>",
+            "html": "<div class=\"workshop\">\n  <p>Bu gapda <span class=\"typo\">xato</span> so‘z bor.</p>\n</div>",
             "css": ".typo {\n  font-weight: bold;\n}\n",
             "checks": [
               [
@@ -3866,10 +3866,10 @@ const expandedTopics = [
             "title": "Bezak xatosi",
             "kind": "debug",
             "learn": "<p>`text-decoration` qisqa yozuvida chiziq turi `underline`, `overline` yoki `line-through` bo‘ladi. Noto‘g‘ri so‘z butun deklaratsiyani bekor qiladi. Qalinlik `text-decoration-thickness` bilan beriladi.</p>",
-            "example": "a { text-decoration: underline dotted green; text-decoration-thickness: 3px; }",
+            "example": "a {\n  text-decoration: underline dotted green;\n  text-decoration-thickness: 3px;\n}",
             "task": "<p>Havola tagidagi chiziq ko‘rinmayapti. Tuzating: `blue` rangli nuqtali (`dotted`) tag chiziq, qalinligi `2px` bo‘lsin.</p>",
             "hint": "Chiziq turining nomini tekshiring.",
-            "html": "<div class=\"workshop\"><p>Batafsil: <a class=\"link\" href=\"#\">qoidalar sahifasi</a></p></div>",
+            "html": "<div class=\"workshop\">\n  <p>Batafsil: <a class=\"link\" href=\"#\">qoidalar sahifasi</a></p>\n</div>",
             "css": ".link {\n  color: #1e3a8a;\n  text-decoration: underlined dotted blue;\n}\n",
             "checks": [
               [
@@ -3956,10 +3956,10 @@ const expandedTopics = [
             "title": "Bosh harflar",
             "kind": "practice",
             "learn": "<p>`text-transform: uppercase` matnni HTML ni o‘zgartirmasdan bosh harflarda ko‘rsatadi.</p>",
-            "example": ".badge { text-transform: uppercase; }",
+            "example": ".badge {\n  text-transform: uppercase;\n}",
             "task": "<p>`.label` matni to‘liq bosh harflarda ko‘rinsin.</p>",
             "hint": "HTML dagi matnni o‘zgartirmang — faqat CSS.",
-            "html": "<div class=\"workshop\"><p><span class=\"label\">yangi</span> Ingliz tili to‘garagi ochildi.</p></div>",
+            "html": "<div class=\"workshop\">\n  <p><span class=\"label\">yangi</span> Ingliz tili to‘garagi ochildi.</p>\n</div>",
             "css": ".label {\n  background-color: #dc2626;\n  color: white;\n  padding: 2px 8px;\n}\n",
             "checks": [
               [
@@ -3974,10 +3974,10 @@ const expandedTopics = [
             "title": "Ismlar bosh harf bilan",
             "kind": "practice",
             "learn": "<p>`text-transform: capitalize` har bir so‘zning birinchi harfini bosh harfga aylantiradi. `lowercase` esa hammasini kichik qiladi.</p>",
-            "example": "h2 { text-transform: capitalize; }",
+            "example": "h2 {\n  text-transform: capitalize;\n}",
             "task": "<p>`.names` ro‘yxatidagi ism va familiyalar bosh harf bilan boshlansin.</p>",
             "hint": "Har bir so‘zning birinchi harfi kerak.",
-            "html": "<div class=\"workshop\"><ul class=\"names\"><li>aziza karimova</li><li>bekzod rahimov</li><li>dilnoza aliyeva</li></ul></div>",
+            "html": "<div class=\"workshop\">\n  <ul class=\"names\">\n    <li>aziza karimova</li>\n    <li>bekzod rahimov</li>\n    <li>dilnoza aliyeva</li>\n  </ul>\n</div>",
             "css": ".names li {\n  padding: 2px 0;\n}\n",
             "checks": [
               [
@@ -3992,10 +3992,10 @@ const expandedTopics = [
             "title": "Xatboshi",
             "kind": "practice",
             "learn": "<p>`text-indent` faqat birinchi qatorni ichkariga suradi — kitoblardagi xatboshi kabi.</p>",
-            "example": "p { text-indent: 2em; }",
+            "example": "p {\n  text-indent: 2em;\n}",
             "task": "<p>`.story` paragrafining birinchi qatori `32px` ichkaridan boshlansin.</p>",
             "hint": "Qolgan qatorlar joyida qoladi.",
-            "html": "<div class=\"workshop\"><p class=\"story\">Qadim zamonda bir dono chol yashagan ekan. U har kuni ertalab bog‘ida daraxtlarni sug‘orib, qushlarga don separ ekan.</p></div>",
+            "html": "<div class=\"workshop\">\n  <p class=\"story\">\n    Qadim zamonda bir dono chol yashagan ekan. U har kuni ertalab bog‘ida\n    daraxtlarni sug‘orib, qushlarga don separ ekan.\n  </p>\n</div>",
             "css": ".story {\n  width: 300px;\n}\n",
             "checks": [
               [
@@ -4010,7 +4010,7 @@ const expandedTopics = [
             "title": "Harflar orasi",
             "kind": "practice",
             "learn": "<p>`letter-spacing` harflar orasidagi masofani o‘zgartiradi. Musbat qiymat kengaytiradi, manfiy qiymat esa siqadi.</p>",
-            "example": "h1 { letter-spacing: 2px; }",
+            "example": "h1 {\n  letter-spacing: 2px;\n}",
             "task": "<p>`.logo` harflari orasidagi masofa `4px` bo‘lsin.</p>",
             "hint": "Masofani piksel bilan yozing.",
             "html": "<div class=\"workshop\"><p class=\"logo\">KITOBXON</p></div>",
@@ -4028,10 +4028,10 @@ const expandedTopics = [
             "title": "Qatorlar orasi",
             "kind": "practice",
             "learn": "<p>`line-height` qator balandligini belgilaydi. Birliksiz son shrift o‘lchamiga ko‘paytiriladi: `1.5` — shriftning bir yarim baravari.</p>",
-            "example": "p { line-height: 1.5; }",
+            "example": "p {\n  line-height: 1.5;\n}",
             "task": "<p>`.article` qatorlari orasi kengroq bo‘lsin: `line-height` qiymati `1.8`.</p>",
             "hint": "Birliksiz son yozing.",
-            "html": "<div class=\"workshop\"><p class=\"article\">Uzun matnni o‘qish oson bo‘lishi uchun qatorlar orasida yetarli joy bo‘lishi kerak. Aks holda ko‘z qatorni adashtirib qo‘yadi.</p></div>",
+            "html": "<div class=\"workshop\">\n  <p class=\"article\">\n    Uzun matnni o‘qish oson bo‘lishi uchun qatorlar orasida yetarli joy bo‘lishi\n    kerak. Aks holda ko‘z qatorni adashtirib qo‘yadi.\n  </p>\n</div>",
             "css": ".article {\n  width: 300px;\n  font-size: 16px;\n}\n",
             "checks": [
               [
@@ -4104,7 +4104,7 @@ const expandedTopics = [
             "title": "So‘zlar orasi",
             "kind": "practice",
             "learn": "<p>`word-spacing` so‘zlar orasidagi bo‘sh joyni o‘zgartiradi. Harflar orasiga ta’sir qilmaydi.</p>",
-            "example": ".motto { word-spacing: 6px; }",
+            "example": ".motto {\n  word-spacing: 6px;\n}",
             "task": "<p>`.slogan` so‘zlari orasidagi qo‘shimcha masofa `10px` bo‘lsin.</p>",
             "hint": "So‘zlar orasini, harflar orasini emas.",
             "html": "<div class=\"workshop\"><p class=\"slogan\">O‘qing, izlaning, yarating</p></div>",
@@ -4122,10 +4122,10 @@ const expandedTopics = [
             "title": "Bir qatorda",
             "kind": "practice",
             "learn": "<p>`white-space: nowrap` matnni qatorga ko‘chirmaydi: u qancha uzun bo‘lsa ham bitta qatorda qoladi.</p>",
-            "example": ".tag { white-space: nowrap; }",
+            "example": ".tag {\n  white-space: nowrap;\n}",
             "task": "<p>`.tagline` matni tor qutida ham bitta qatorda qolsin.</p>",
             "hint": "Qatorga ko‘chishni o‘chiring.",
-            "html": "<div class=\"workshop\"><div class=\"box\"><p class=\"tagline\">Har kuni bir qadam oldinga</p></div></div>",
+            "html": "<div class=\"workshop\">\n  <div class=\"box\"><p class=\"tagline\">Har kuni bir qadam oldinga</p></div>\n</div>",
             "css": ".box {\n  width: 140px;\n  border: 1px dashed #94a3b8;\n}\n",
             "checks": [
               [
@@ -4140,7 +4140,7 @@ const expandedTopics = [
             "title": "Bo‘sh joylarni saqlash",
             "kind": "practice",
             "learn": "<p>Odatda brauzer bir nechta bo‘sh joy va qator ko‘chirishni bitta bo‘sh joyga aylantiradi. `white-space: pre` ularni HTML dagidek saqlaydi.</p>",
-            "example": ".code { white-space: pre; }",
+            "example": ".code {\n  white-space: pre;\n}",
             "task": "<p>`.poem` she’ri HTML dagi qatorlar va bo‘sh joylar bilan ko‘rinsin (`pre`).</p>",
             "hint": "Matnni o‘zgartirmang, faqat bo‘sh joylar qanday ko‘rinishini boshqaring.",
             "html": "<div class=\"workshop\"><p class=\"poem\">Bahor keldi,\n    gullar ochildi,\n        qushlar sayradi.</p></div>",
@@ -4158,7 +4158,7 @@ const expandedTopics = [
             "title": "Noto‘g‘ri qiymatlar",
             "kind": "debug",
             "learn": "<p>Har bir xossa faqat o‘z qiymatlarini qabul qiladi. `text-align` uchun `middle` yo‘q, `text-transform` uchun `upper` yo‘q — bunday deklaratsiyalar e’tiborsiz qoldiriladi.</p>",
-            "example": "h3 { text-align: center; text-transform: uppercase; }",
+            "example": "h3 {\n  text-align: center;\n  text-transform: uppercase;\n}",
             "task": "<p>Sarlavha markazda va bosh harflarda bo‘lishi kerak edi, lekin ikkala deklaratsiya ham ishlamayapti. Qiymatlarni tuzating.</p>",
             "hint": "To‘g‘ri kalit so‘zlarni eslang.",
             "html": "<div class=\"workshop\"><h3 class=\"heading\">sport musobaqasi</h3></div>",
@@ -4181,11 +4181,11 @@ const expandedTopics = [
             "title": "O‘qishga qulay maqola",
             "kind": "debug",
             "learn": "<p>O‘nlik sonda nuqta ishlatiladi, uzunlikka birlik qo‘shiladi, `text-align` ning ikki chetga tekislash qiymati — `justify`. Uchala xato ham deklaratsiyani bekor qiladi.</p>",
-            "example": "p { line-height: 1.6; text-indent: 24px; text-align: justify; }",
+            "example": "p {\n  line-height: 1.6;\n  text-indent: 24px;\n  text-align: justify;\n}",
             "task": "<p>Maqola formati ishlamayapti. Uchta xatoni tuzating: qator balandligi `1.6`, xatboshi `24px`, ikki chetga tekislash.</p>",
             "hint": "Vergul, birlik va qiymat nomini tekshiring.",
-            "html": "<div class=\"workshop\"><p class=\"article\">Sport — sog‘lom hayot kaliti. Har kuni ozgina harakat qilish kayfiyatni ko‘taradi, diqqatni jamlashga yordam beradi va darslarni yaxshiroq o‘zlashtirishga imkon beradi.</p></div>",
-            "css": ".article {\n  width: 300px;\n  font-size: 16px;\n  line-height: 1,6;\n  text-indent: 24;\n  text-align: justified;\n}\n",
+            "html": "<div class=\"workshop\">\n  <p class=\"article\">\n    Sport — sog‘lom hayot kaliti. Har kuni ozgina harakat qilish kayfiyatni\n    ko‘taradi, diqqatni jamlashga yordam beradi va darslarni yaxshiroq\n    o‘zlashtirishga imkon beradi.\n  </p>\n</div>",
+            "css": ".article {\n  width: 300px;\n  font-size: 16px;\n  line-height: 1, 6;\n  text-indent: 24;\n  text-align: justified;\n}\n",
             "checks": [
               [
                 ".article",
@@ -4265,7 +4265,7 @@ const expandedTopics = [
             "title": "Birinchi soya",
             "kind": "practice",
             "learn": "<p>`text-shadow` matnga soya qo‘shadi. Birinchi qiymat gorizontal, ikkinchisi vertikal siljish. Rang yozilmasa, soya matn rangida bo‘ladi.</p>",
-            "example": "h1 { text-shadow: 3px 3px; }",
+            "example": "h1 {\n  text-shadow: 3px 3px;\n}",
             "task": "<p>`.title` ga o‘ngga `2px`, pastga `2px` siljigan soya bering.</p>",
             "hint": "Ikki uzunlik yetarli.",
             "html": "<div class=\"workshop\"><h3 class=\"title\">Soyali sarlavha</h3></div>",
@@ -4284,7 +4284,7 @@ const expandedTopics = [
             "title": "Rangli soya",
             "kind": "practice",
             "learn": "<p>Soya rangi qiymatlar oxirida (yoki boshida) yoziladi.</p>",
-            "example": "h1 { text-shadow: 2px 2px green; }",
+            "example": "h1 {\n  text-shadow: 2px 2px green;\n}",
             "task": "<p>`.title` soyasi `2px 2px` siljisin va `red` rangda bo‘lsin.</p>",
             "hint": "Ikki uzunlikdan keyin rangni yozing.",
             "html": "<div class=\"workshop\"><h3 class=\"title\">Qizil soya</h3></div>",
@@ -4303,7 +4303,7 @@ const expandedTopics = [
             "title": "Xira soya",
             "kind": "practice",
             "learn": "<p>Uchinchi uzunlik — xiralik radiusi. U qancha katta bo‘lsa, soya shuncha yoyilib, yumshoq ko‘rinadi.</p>",
-            "example": "h1 { text-shadow: 2px 2px 8px gray; }",
+            "example": "h1 {\n  text-shadow: 2px 2px 8px gray;\n}",
             "task": "<p>`.title` soyasi `2px 2px`, xiraligi `5px`, rangi `red` bo‘lsin.</p>",
             "hint": "Tartib: gorizontal, vertikal, xiralik, rang.",
             "html": "<div class=\"workshop\"><h3 class=\"title\">Yumshoq soya</h3></div>",
@@ -4322,11 +4322,11 @@ const expandedTopics = [
             "title": "Yorug‘lik effekti",
             "kind": "practice",
             "learn": "<p>Siljish `0 0` bo‘lsa, soya matnning har tomoniga teng yoyiladi va yorug‘lik (neon) effekti hosil bo‘ladi.</p>",
-            "example": ".sign { text-shadow: 0 0 10px cyan; }",
+            "example": ".sign {\n  text-shadow: 0 0 10px cyan;\n}",
             "task": "<p>Qorong‘i fondagi `.neon` yozuvi atrofida `#facc15` rangli, `8px` xiralikdagi yorug‘lik bo‘lsin (siljishsiz).</p>",
             "hint": "Ikkala siljish ham nol bo‘ladi.",
-            "html": "<div class=\"workshop\"><div class=\"board\"><p class=\"neon\">OCHIQ</p></div></div>",
-            "css": ".board {\n  background-color: #0f172a;\n  padding: 16px;\n}\n.neon {\n  color: white;\n  font-size: 28px;\n  font-weight: bold;\n}\n",
+            "html": "<div class=\"workshop\">\n  <div class=\"board\"><p class=\"neon\">OCHIQ</p></div>\n</div>",
+            "css": ".board {\n  background-color: #0f172a;\n  padding: 16px;\n}\n\n.neon {\n  color: white;\n  font-size: 28px;\n  font-weight: bold;\n}\n",
             "checks": [
               [
                 ".neon",
@@ -4341,7 +4341,7 @@ const expandedTopics = [
             "title": "Chap yuqoriga soya",
             "kind": "practice",
             "learn": "<p>Manfiy siljish soyani chapga (gorizontal) yoki yuqoriga (vertikal) suradi.</p>",
-            "example": "h2 { text-shadow: -2px 0 blue; }",
+            "example": "h2 {\n  text-shadow: -2px 0 blue;\n}",
             "task": "<p>`.stamp` soyasi chapga `3px` va yuqoriga `3px` siljisin, rangi `#94a3b8` bo‘lsin.</p>",
             "hint": "Ikkala siljish ham manfiy son.",
             "html": "<div class=\"workshop\"><p class=\"stamp\">MUHR</p></div>",
@@ -4395,7 +4395,7 @@ const expandedTopics = [
             "title": "Ikki rangli yorug‘lik",
             "kind": "practice",
             "learn": "<p>Bir nechta soya vergul bilan ajratib yoziladi. Birinchi yozilgan soya eng ustda chiziladi.</p>",
-            "example": "h1 { text-shadow: 0 0 4px white, 0 0 10px orange; }",
+            "example": "h1 {\n  text-shadow:\n    0 0 4px white,\n    0 0 10px orange;\n}",
             "task": "<p>`.party` yozuviga ikkita soya bering: avval `0 0 3px #ff0000`, keyin `0 0 5px #0000ff`.</p>",
             "hint": "Soyalarni vergul bilan ajrating, tartibni saqlang.",
             "html": "<div class=\"workshop\"><p class=\"party\">Bayram kechasi</p></div>",
@@ -4414,7 +4414,7 @@ const expandedTopics = [
             "title": "Matn hoshiyasi",
             "kind": "practice",
             "learn": "<p>To‘rt tomonga 1px dan siljigan to‘rtta soya harflar atrofida ingichka hoshiya hosil qiladi.</p>",
-            "example": ".title { text-shadow: -1px 0 navy, 0 1px navy, 1px 0 navy, 0 -1px navy; }",
+            "example": ".title {\n  text-shadow:\n    -1px 0 navy,\n    0 1px navy,\n    1px 0 navy,\n    0 -1px navy;\n}",
             "task": "<p>`.outlined` oq harflari atrofida qora hoshiya bo‘lsin. Shu tartibda yozing: `-1px 0 black, 0 1px black, 1px 0 black, 0 -1px black`.</p>",
             "hint": "To‘rtta soya: chap, past, o‘ng, yuqori.",
             "html": "<div class=\"workshop\"><p class=\"outlined\">HOSHIYA</p></div>",
@@ -4433,11 +4433,11 @@ const expandedTopics = [
             "title": "Afisha sarlavhasi",
             "kind": "practice",
             "learn": "<p>Aniq soya va keng yorug‘likni birlashtirib, chiroyli afisha sarlavhasini yasash mumkin.</p>",
-            "example": "h1 { text-shadow: 1px 1px 2px black, 0 0 12px gold; }",
+            "example": "h1 {\n  text-shadow:\n    1px 1px 2px black,\n    0 0 12px gold;\n}",
             "task": "<p>`.poster` sarlavhasiga ikkita soya bering: `2px 2px 4px #000000` va `0 0 20px #38bdf8`.</p>",
             "hint": "Avval aniq soya, keyin yorug‘lik.",
-            "html": "<div class=\"workshop\"><div class=\"wall\"><h3 class=\"poster\">Kino kechasi</h3></div></div>",
-            "css": ".wall {\n  background-color: #334155;\n  padding: 16px;\n}\n.poster {\n  color: white;\n  font-size: 30px;\n}\n",
+            "html": "<div class=\"workshop\">\n  <div class=\"wall\"><h3 class=\"poster\">Kino kechasi</h3></div>\n</div>",
+            "css": ".wall {\n  background-color: #334155;\n  padding: 16px;\n}\n\n.poster {\n  color: white;\n  font-size: 30px;\n}\n",
             "checks": [
               [
                 ".poster",
@@ -4452,7 +4452,7 @@ const expandedTopics = [
             "title": "Ishlamayotgan soya",
             "kind": "debug",
             "learn": "<p>Soyada ikkala siljish ketma-ket yoziladi, rang esa ular orasiga emas, boshiga yoki oxiriga qo‘yiladi. Aks holda deklaratsiya bekor bo‘ladi.</p>",
-            "example": "p { text-shadow: 3px 3px gray; }",
+            "example": "p {\n  text-shadow: 3px 3px gray;\n}",
             "task": "<p>Yozuv soyasi ko‘rinmayapti. Tuzating: `3px 3px` siljish, rangi `#64748b`.</p>",
             "hint": "Rang qayerda turganiga qarang.",
             "html": "<div class=\"workshop\"><p class=\"sign\">Kutubxona</p></div>",
@@ -4471,11 +4471,11 @@ const expandedTopics = [
             "title": "Soyani olib tashlash",
             "kind": "debug",
             "learn": "<p>`text-shadow` meros qilib olinadi: ota elementdagi soya ichki elementlarga ham o‘tadi. Uni o‘chirish uchun `none` yoziladi, `0` esa noto‘g‘ri qiymat.</p>",
-            "example": ".price { text-shadow: none; }",
+            "example": ".price {\n  text-shadow: none;\n}",
             "task": "<p>Paneldagi narx soyasiz, aniq ko‘rinishi kerak, lekin u hali ham soyali. `.price` dagi xatoni tuzating.</p>",
             "hint": "Soyani o‘chiradigan kalit so‘zni yozing.",
-            "html": "<div class=\"workshop\"><div class=\"panel\"><p>Kitob narxi: <span class=\"price\">25 000 so‘m</span></p></div></div>",
-            "css": ".panel {\n  font-size: 22px;\n  text-shadow: 2px 2px 3px #f59e0b;\n}\n.price {\n  font-weight: bold;\n  text-shadow: 0;\n}\n",
+            "html": "<div class=\"workshop\">\n  <div class=\"panel\">\n    <p>Kitob narxi: <span class=\"price\">25 000 so‘m</span></p>\n  </div>\n</div>",
+            "css": ".panel {\n  font-size: 22px;\n  text-shadow: 2px 2px 3px #f59e0b;\n}\n\n.price {\n  font-weight: bold;\n  text-shadow: 0;\n}\n",
             "checks": [
               [
                 ".price",

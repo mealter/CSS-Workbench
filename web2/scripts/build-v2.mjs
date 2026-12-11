@@ -21,7 +21,7 @@ for(const page of REUSED)fs.writeFileSync(path.join(out,page),reusedPage(page,ou
 if(!verify){run([path.join(root,'ops/stamp-assets.mjs')]);process.exit(0);}
 
 // Git may check text files out with CRLF on Windows: compare them with line endings normalised.
-const lf=s=>s.split('\r\n').join('\n');
+const lf=s=>s.replace(/\r+\n/g,'\n');   // also "\r\r\n": Vite copies a CRLF source line next to its own newline
 // The pages carry the content stamps written by ops/stamp-assets.mjs; compare them with the stamps removed.
 const unstamp=s=>lf(s).replace(/(\b(?:src|href)="\/?[a-z0-9-]+\.(?:js|css))\?v=[0-9a-f]+"/g,'$1"').replace(/<meta name="wb-version" content="[0-9a-f]*">/,'<meta name="wb-version" content="">');
 const list=dir=>fs.readdirSync(dir,{recursive:true}).map(String).filter(f=>fs.statSync(path.join(dir,f)).isFile()).map(f=>f.split(path.sep).join('/')).sort();
