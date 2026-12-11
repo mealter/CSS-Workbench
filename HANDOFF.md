@@ -269,3 +269,24 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
   - **Rollback:** `ops/12-cutover.ps1 -Site production -Stage publish -DeployId 6b18fea887780135a48c98ad`.
   - **Release run:** made from the worktree, because its HEAD had to equal origin/master. Its log was appended to the main checkout's `ops/reports/12-cutover-production.txt`.
   - **Pending:** run the canary and `-Stage confirm` from the main checkout.
+- 2026-12-11 ~12:30 — Claude: **cutover to Web Workbench 2.0 as the only interface** (owner's explicit approval). Canary and confirm pending.
+  - **Commit:** `e9b6ed2`; see `docs/frontend-2/CUTOVER.md`.
+  - **Pages:**
+    - `/`, `/admin.html` and `/leaderboard.html` serve the new interface.
+    - `/v2`, `/v2/`, `/v2/index.html`, `/v2/admin.html` and `/v2/leaderboard.html` return **301** to the same page, keeping the query and `#route`.
+    - "Klassik interfeys" is removed everywhere.
+    - The classic pages moved to `legacy/classic/` (not published; used as a test fixture and as the leaderboard source).
+  - **Scope:** no server, database, authentication or sync changes. Same engines, cookie (`Path=/`) and localStorage keys. No service worker.
+  - **Tests:** all suites pass, including the new `tests/v2-cutover.mjs`. It covers the canonical pages, redirects, no CSP violations under the emulated production headers, and a classic-page session plus an unsent local draft carried over to the new page.
+  - **Live and locked:** deploy `6b1ba6af1a49c2a85bc557a0`. Recovery deploy `6b1ba6989f5c8e01daad0b4f`; previous deploy `6b1b9f25f9d9f87eea8e17fa` (classic default; kept as the emergency rollback, not publicly reachable).
+  - **Backup:** `production-20261211-122857` (verified, 0 mismatches; the earlier attempt at 12:27 differed only in `activity_slots` because two students were online).
+  - **Live check:**
+    - version `a02778c0456a155b`;
+    - in a real browser, `/` renders the new sign-in (Serenity, clock) and `/admin.html` the new teacher sign-in; old `/v2/#course/css` lands on `/#course/css`;
+    - `/account.css` returns 404; `/admin.html` keeps `no-store` and `default-src 'self'`.
+  - **Netlify injection:** Netlify injects `/.netlify/scripts/hud` (a "Powered by Netlify" badge) into deploys built today; this morning's deploy has none.
+    - It shows on `/` (bottom right).
+    - On `/admin.html` and `/leaderboard.html` our CSP blocks its inline code (2 console messages; our pages are unaffected).
+    - Not part of our code; left for an owner decision.
+  - **Rollback:** `ops/12-cutover.ps1 -Site production -Stage publish -DeployId 6b1b9f25f9d9f87eea8e17fa`.
+  - **Pending:** owner canary `node ops\canary\check.mjs test`, then `-Stage confirm`, both from the main checkout.
