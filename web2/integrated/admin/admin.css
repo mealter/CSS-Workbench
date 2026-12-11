@@ -298,3 +298,34 @@ body.t-body { margin: 0; background: #16161d; color: var(--c-ink, #dcd7ba); font
   .t-auth-card { padding: 24px 20px; }
 }
 @media print { .t-backdrop, .t-side, .t-top { display: none !important; } }
+
+/* ── Wallpaper (admin/react.tsx) ─────────────────────────────────────────────────────────────────────────────────── */
+.t-wall { position: absolute; inset: 0; overflow: hidden; }
+.t-wall-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; }
+.t-wall-img[data-loaded] { opacity: 1; }
+
+/* Sozlamalar › Ko‘rinish: gallery (radio group), preview bar, dimming slider, reset. Spacing on the 4/8/12/16/24 scale. */
+.t-look { display: flex; flex-direction: column; gap: 16px; }
+.t-look-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 8px 12px;
+  border-radius: var(--t-r-sm); background: color-mix(in oklab, var(--c-surface-alt) 70%, transparent); box-shadow: inset 0 0 0 1px var(--t-line); }
+.t-look-bar[data-preview] { box-shadow: inset 0 0 0 1px var(--c-accent); }
+.t-look-bar .t-row { margin: 0; }
+.t-wall-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.t-body .t-wall-item { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 8px; margin: 0; border-radius: var(--t-r-sm); cursor: pointer;
+  color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--t-line); transition: background-color .15s, box-shadow .15s; }
+.t-body .t-wall-item:hover { background: color-mix(in oklab, var(--c-surface-alt) 60%, transparent); }
+.t-wall-item input { position: absolute; opacity: 0; pointer-events: none; }
+.t-wall-item:has(input:checked) { box-shadow: inset 0 0 0 2px var(--c-accent); background: color-mix(in oklab, var(--c-accent) 12%, transparent); }
+.t-wall-item:has(input:focus-visible) { outline: 2px solid var(--c-highlight); outline-offset: 2px; }
+.t-wall-thumb { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: var(--c-surface-alt); }
+.t-wall-thumb > img, .t-wall-thumb > div, .t-wall-thumb > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.t-wall-name { min-height: 20px; font-size: .875rem; line-height: 1.3; }
+.t-wall-badge { position: absolute; top: 6px; right: 6px; display: inline-flex; flex: none; box-shadow: 0 2px 8px rgb(0 0 0 / .45); align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600;
+  background: var(--c-accent); color: var(--c-accent-ink); }
+.t-look-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.t-body .t-dim { display: flex; flex-direction: column; gap: 8px; flex: 1 1 18rem; max-width: 28rem; margin: 0; color: var(--c-ink); }
+.t-dim-head { display: flex; justify-content: space-between; font-weight: 500; }
+.t-dim-head output { font-variant-numeric: tabular-nums; color: var(--c-ink-muted); }
+.t-body .t-dim input[type=range] { width: 100%; min-height: 24px; padding: 0; border: 0; background: none; accent-color: var(--c-accent); }
+.t-dim small { font-size: .8125rem; }
+@media (max-width: 599px) { .t-wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .t-wall-name { font-size: .8125rem; } }

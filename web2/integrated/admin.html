@@ -145,8 +145,12 @@
 
           <!-- Sozlamalar -->
           <div class="t-sec" data-sec="sozlamalar" hidden>
+            <div class="t-panel t-look-panel"><div class="t-panel-head"><h2>Ko‘rinish</h2></div>
+              <!-- Wallpaper gallery and dimming (admin/react.tsx): rendered only while this section is open. -->
+              <div data-react-slot="appearance"></div>
+            </div>
             <div class="t-grid-2">
-              <div class="t-panel"><div class="t-panel-head"><h2>Ko‘rinish</h2></div>
+              <div class="t-panel"><div class="t-panel-head"><h2>Panellar va harakat</h2></div>
                 <div class="t-prefs">
                   <label class="t-switch"><input type="checkbox" data-pref="solid"><span class="t-knob" aria-hidden="true"></span><span><strong>To‘liq rangli panellar</strong><small>Shaffoflik va xiralashtirish o‘chadi.</small></span></label>
                   <label class="t-switch"><input type="checkbox" data-pref="motion"><span class="t-knob" aria-hidden="true"></span><span><strong>Harakatni kamaytirish</strong><small>Animatsiya va o‘tishlar o‘chadi.</small></span></label>

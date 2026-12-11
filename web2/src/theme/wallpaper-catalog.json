@@ -1,0 +1,43 @@
+{
+  "_": "Wallpaper catalog. Stable ids (never rename: they are stored in browsers). 'source' is the original file name in the owner's wallpaper folder; scripts/wallpapers.mjs converts it to public/wallpapers/full/<id>.webp and public/wallpapers/thumb/<id>.webp and fills in width, height, bytes and tone. audience: who may choose it. unlock: 'default' only for now (the same union as ThemeDefinition.unlock, so achievement unlocks need no new shape). license: 'unverified' = redistribution permission not confirmed by the owner.",
+  "items": [
+    { "id": "plum-branch", "name": "Gullagan shox", "source": "a_bird_on_a_branch.png", "focus": "50% 50%" },
+    { "id": "valley-sphere", "name": "Vodiydagi shar", "source": "a_group_of_people_walking_in_a_field_with_a_round_object_in_the_foreground.jpg", "focus": "50% 50%" },
+    { "id": "mountain-house", "name": "Tog‘ etagidagi uy", "source": "a_house_in_a_field_with_mountains_and_clouds.jpg", "focus": "50% 50%" },
+    { "id": "snow-road", "name": "Qorli yo‘l", "source": "a_snow_covered_road_with_two_large_machines.jpg", "focus": "50% 50%" },
+    { "id": "sunset-shore", "name": "Shom sohili", "source": "a_sunset_over_a_beach.jpg", "focus": "50% 50%" },
+    { "id": "island-lighthouse", "name": "Orol mayog‘i", "source": "a_tower_on_a_small_island.jpg", "focus": "50% 50%" },
+    { "id": "lone-tree-snow", "name": "Qordagi daraxt", "source": "a_tree_in_the_snow.jpg", "focus": "50% 50%" },
+    { "id": "violet-city", "name": "Binafsha shahar", "source": "cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTAzL3Jhd3BpeGVsX29mZmljZV81M19hX21pbmltYWxfYW5kX2xlc3NfZGV0YWlsX2lsbHVzdHJhdGlvbl9vZl90b18yODFhOGU2Zi00YjdhLTQyOWMtYTg2ZS05ZjVkZTMxYTI5NGMuanBn.jpg", "focus": "50% 50%", "note": "800×533 original: soft on large screens" },
+    { "id": "evening-street", "name": "Kechki ko‘cha", "source": "city.gif", "focus": "50% 50%", "note": "Animated GIF (38 frames): first frame used as a still image" },
+    { "id": "night-skyline-cat", "name": "Tungi shahar", "source": "raT2Se4w-M2WPh8ildldH86KR2_ernpWsxKXG1f6_VAjTmzQX5XrOZbeKwtWLo_z8hru11jrl97LvWMwvEIr5aJo0S0pLAfKdvMdk8pot6V-TxQ0egDtQdreNUpLyTtgbNuz7yB3-kiez1IcnTuPMrx-JcvQ7mvdeDMOBkPCB_PlZegLq6KZWH_OINxaosnb.jpg", "focus": "50% 50%" },
+    { "id": "red-sun-grove", "name": "Qizil quyosh", "source": "wallhaven-1qoo63.jpg", "focus": "50% 50%" },
+    { "id": "overgrown-station", "name": "Yashil bekat", "source": "wallhaven-3q7w86.jpg", "focus": "50% 50%" },
+    { "id": "pixel-city", "name": "Piksel shahar", "source": "wallhaven-5yd6d5.png", "focus": "50% 50%", "pixelated": true },
+    { "id": "cliff-ruins", "name": "Qoya ustidagi qasr", "source": "wallhaven-5yr3m1.jpg", "focus": "50% 50%" },
+    { "id": "moving-castle", "name": "Yuruvchi qasr", "source": "wallhaven-6lepz6.png", "focus": "50% 50%", "flags": ["franchise-fan-art"], "note": "Fan art of a Studio Ghibli film" },
+    { "id": "pink-mountain", "name": "Pushti tog‘", "source": "wallhaven-7j3lve.png", "focus": "50% 50%", "note": "Original file has extra data appended after the image; re-encoding removes it" },
+    { "id": "blue-mountain-dusk", "name": "Ko‘k shom", "source": "wallhaven-8ge2x1.png", "focus": "50% 50%" },
+    { "id": "green-hill", "name": "Yashil qir", "source": "wallhaven-9oxjj8.jpg", "focus": "50% 50%" },
+    { "id": "tiger-and-bear", "name": "Yo‘lbars va ayiq", "source": "wallhaven-je1vk5.jpg", "focus": "50% 50%" },
+    { "id": "night-field", "name": "Tungi dala", "source": "wallhaven-je3j25.jpg", "focus": "50% 50%" },
+    { "id": "forest-river", "name": "O‘rmon daryosi", "source": "wallhaven-jelye5.jpg", "focus": "50% 50%" },
+    { "id": "sky-whales", "name": "Osmondagi kitlar", "source": "wallhaven-k828w6.jpg", "focus": "50% 50%" },
+    { "id": "forest-sunset", "name": "O‘rmon shomi", "source": "wallhaven-lyz3d2.png", "focus": "50% 50%" },
+    { "id": "desert-planet", "name": "Uzoq sayyora", "source": "wallhaven-og1rx7.png", "focus": "50% 50%" },
+    { "id": "lily-pond", "name": "Nilufarlar", "source": "wallhaven-pok67e.jpg", "focus": "50% 50%" },
+    { "id": "glowing-lilies", "name": "Nurli nilufarlar", "source": "wallhaven-qrp87d.jpg", "focus": "50% 50%" },
+    { "id": "summer-meadow", "name": "Yozgi o‘tloq", "source": "wallhaven-qz1oql.png", "focus": "50% 50%" },
+    { "id": "stone-dragon", "name": "Tosh ajdar", "source": "wallhaven-rqy9qq.jpg", "focus": "50% 50%" },
+    { "id": "tree-and-clouds", "name": "Daraxt va bulutlar", "source": "wallhaven-rrlqz1.jpg", "focus": "50% 50%" },
+    { "id": "windy-field", "name": "Shamolli dala", "source": "wallhaven-w56djq.jpg", "focus": "50% 50%" },
+    { "id": "cliff-town", "name": "Tog‘dagi shahar", "source": "wallhaven-w5w866.jpg", "focus": "50% 50%" },
+    { "id": "wolf-and-knight", "name": "Bo‘ri va ritsar", "source": "wallhaven-xe8wgd.png", "focus": "50% 50%", "flags": ["franchise-fan-art"], "note": "Fan art of a video game (Dark Souls)" },
+    { "id": "castle-hill", "name": "Qasr tepaligi", "source": "wallhaven-xekz3v.jpg", "focus": "50% 50%" },
+    { "id": "red-sunset", "name": "Qizil shom", "source": "wallhaven-yq5ywl.jpg", "focus": "50% 50%" }
+  ],
+  "excluded": [
+    { "source": "a_painting_of_flowers_and_a_glass_of_wine.jpg", "reason": "Shows a glass of wine: not suitable for a school screen that may be projected in class" },
+    { "source": "mahorat-error-demo.html", "reason": "Not an image" }
+  ]
+}
