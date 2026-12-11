@@ -307,6 +307,8 @@ try{
   const teacher=await tctx.newPage();teacher.on('pageerror',e=>{errors++;console.error('pageerror',e.message);});
   const polls=[];teacher.on('request',r=>{if(r.url()===api&&r.postDataJSON()?.action==='teacherActivityLive')polls.push(Date.now());});
   await teacher.goto(origin+(process.env.WB_ADMIN_PATH||'/admin.html'));await teacher.fill('#teacherName','teacher');await teacher.fill('#teacherPass',teacherPassword);
+  const section=s=>teacher.evaluate(s=>document.querySelector('[data-go="'+s+'"]')?.click(),s);   // /v2/ dashboard sections; no-op on the classic page
+  await section('faollik');
   await tracked(teacher);const t0=Date.now();await teacher.click('#teacherLogin button');
   await teacher.waitForSelector('#actCards .act-card');const renderMs=Date.now()-t0;
   const cards=await teacher.locator('#actCards .act-card').count();assert.ok(cards>=50,'cards '+cards);
@@ -328,6 +330,7 @@ try{
   assert.equal(await teacher.locator('#actCards .act-card').count(),await teacher.locator('#actCards .act-card.away').count());
   await teacher.click('#actFilters [data-filter="all"]');await teacher.selectOption('#actSort','active');
   // Interval report.
+  await section('hisobotlar');
   await teacher.fill('#ivFrom','00:00');await teacher.fill('#ivTo','23:55');await teacher.click('#ivGo');
   await teacher.waitForSelector('#ivTable table.iv tbody tr');
   const rows=await teacher.locator('#ivTable tbody tr').count();assert.ok(rows>=50);
@@ -339,6 +342,7 @@ try{
   assert.ok(['qa_coder','qa_multi'].includes(await teacher.locator('#ivTable tbody tr th').first().innerText()),'top coder');
   if(shots)await teacher.locator('#intervalSection').screenshot({path:shots+'/dars-hisoboti.png'});
   // Student analytics tab.
+  await section('faollik');
   await teacher.locator('#actCards .act-card[data-student="qa_class_04"]').click();
   await teacher.waitForSelector('#actBody .metrics');
   assert.equal(await teacher.locator('#tabActivity').getAttribute('aria-selected'),'true');

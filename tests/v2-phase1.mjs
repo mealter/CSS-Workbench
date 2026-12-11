@@ -114,7 +114,7 @@ await check('routes: classic hash formats, activity context, back/forward, unkno
   assert.deepEqual(await ctxOf('no-such-topic-99'),{view:'home',course:null,lesson:null});
   await hash(v2,'course/css');await hash(v2,T);await v2.goBack();await v2.waitForSelector('a[data-topic]');
   assert.equal(new URL(v2.url()).hash,'#course/css');await v2.goForward();await v2.waitForSelector('a[data-start]');
-  const klassik=await v2.getByRole('link',{name:/Klassik/}).first().getAttribute('href');assert.equal(klassik,'/#'+T);
+  const klassik=await v2.locator('#classicLink').getAttribute('href');assert.equal(klassik,'/#'+T);
   return {};
 });
 

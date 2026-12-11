@@ -59,15 +59,27 @@
 <div hidden class="v2-app" id="app" lang="uz">
   <header class="v2-bar">
     <nav class="v2-module v2-nav" data-react-slot="nav" aria-label="Bo‘limlar"></nav>
-    <div id="account" class="v2-module v2-account">
-      <span class="v2-sync-icon" data-react-slot="sync-icon"></span>
-      <span id="sync" role="status"></span><span id="pending" hidden></span>
-      <strong id="who"></strong><span id="percent"></span><time id="lastSync"></time>
-      <button id="manualSync" class="btn" data-size="sm" type="button">Hozir sinxronlash</button>
-      <button hidden id="importOld" class="btn" data-size="sm">Eski natijalarni import qilish</button>
-      <button class="btn" data-size="sm" id="activityInfo" type="button" aria-expanded="false" aria-controls="activityNotice">Faollik</button>
-      <button id="openChange" class="btn" data-size="sm" type="button">Parol</button>
-      <button id="logout" class="btn" data-size="sm" type="button">Chiqish</button>
+    <!-- Account: compact sync state and the avatar in the bar; details and secondary actions in one menu.
+         Every element with an id below is the engines' (account.js); React only fills the data-react-slot / data-icon spans. -->
+    <div id="account" class="v2-account">
+      <button type="button" id="syncChip" class="v2-module v2-sync-chip" aria-haspopup="true" aria-controls="accountMenu">
+        <span class="v2-sync-icon" data-react-slot="sync-icon"></span><span class="v2-sync-label" data-react-slot="sync-label"></span>
+      </button>
+      <button type="button" id="profileButton" class="v2-avatar-btn" aria-haspopup="menu" aria-controls="accountMenu" aria-label="Profil va hisob menyusi"><span data-react-slot="avatar"></span></button>
+      <div id="accountMenu" class="v2-pop v2-account-menu" hidden>
+        <div class="v2-pm-head"><span data-react-slot="avatar-lg"></span><div class="v2-pm-who"><strong id="who"></strong><span id="percent"></span></div></div>
+        <div class="v2-pm-sync"><span class="v2-pm-sync-row"><span id="sync" role="status"></span><span id="pending" hidden></span></span><time id="lastSync" class="v2-pm-meta"></time></div>
+        <div class="v2-pm-items">
+          <a class="v2-pm-item" href="#profil"><span data-icon="user"></span>Mening profilim</a>
+          <button id="manualSync" class="v2-pm-item" type="button" data-keep><span data-icon="refresh"></span>Hozir sinxronlash</button>
+          <button hidden id="importOld" class="v2-pm-item v2-pm-noicon" type="button">Eski natijalarni import qilish</button>
+          <a class="v2-pm-item" href="#sozlamalar"><span data-icon="settings"></span>Sozlamalar</a>
+          <button id="openChange" class="v2-pm-item" type="button"><span data-icon="key"></span>Parolni o‘zgartirish</button>
+          <button id="activityInfo" class="v2-pm-item" type="button" aria-expanded="false" aria-controls="activityNotice"><span data-icon="info"></span>Faollik qaydi haqida</button>
+          <a class="v2-pm-item" id="classicLink" href="/"><span data-icon="classic"></span>Klassik interfeys</a>
+          <button id="logout" class="v2-pm-item" data-tone="danger" type="button"><span data-icon="logout"></span>Chiqish</button>
+        </div>
+      </div>
     </div>
   </header>
   <div class="v2-notices">

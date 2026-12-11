@@ -1,14 +1,21 @@
-import { AlertTriangle, BookOpen, ChartColumn, CircleDot, CloudCheck, CloudOff, GitMerge, House, LoaderCircle, MonitorUp, Trophy } from 'lucide-react';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  AlertTriangle, BookOpen, ChartColumn, CircleDot, CloudCheck, CloudOff, GitMerge, House, Info, KeyRound, LoaderCircle, LogOut,
+  MonitorUp, RefreshCw, Settings, Trophy, User, type LucideIcon,
+} from 'lucide-react';
 import { useAccountView } from '../src/legacy/accountView';
-import { useClock } from './kit';
+import type { SyncStatus } from '../src/state/stores';
+import { Avatar, useClock } from './kit';
 import { useHash } from './router';
+import { popover } from './ui/popover';
 
 /** Large clock above the sign-in form (the form itself is engine-owned markup). */
 export function AuthClock() {
   const { time, date } = useClock();
   return (
     <div className="text-center [text-shadow:0_2px_24px_rgb(0_0_0/0.5)]">
-      <p className="font-display text-[clamp(4rem,10vw,8rem)] leading-none font-semibold tabular text-ink">{time}</p>
+      <p className="font-display text-[clamp(3.5rem,10vw,8rem)] leading-none font-semibold tabular text-ink">{time}</p>
       <p className="mt-2 font-mono text-body tracking-[0.25em] text-ink/80 uppercase">{date}</p>
     </div>
   );
@@ -25,24 +32,60 @@ export function Nav() {
   const hash = useHash().replace(/^#\/?/, '');
   return (
     <>
-      <a href="#home" className="kanji px-1.5 text-lead leading-none text-gold" aria-label="Web Workbench: bosh sahifa">学</a>
+      <a href="#home" className="v2-brand kanji" aria-label="Web Workbench: bosh sahifa">学</a>
       {ITEMS.map(i => (
-        <a key={i.href} className="v2-nav-item" aria-current={i.match(hash) ? 'page' : undefined} href={i.href}><i.Icon size={16} /><span className="v2-nav-label">{i.label}</span></a>
+        <a key={i.href} className="v2-nav-item" aria-current={i.match(hash) ? 'page' : undefined} href={i.href}><i.Icon size={18} aria-hidden="true" /><span className="v2-nav-label">{i.label}</span></a>
       ))}
-      {/* Same screen in the classic interface: the hash formats are identical. */}
-      <a className="v2-nav-item" href={'/' + (hash ? '#' + hash : '')} title="Shu sahifani klassik interfeysda ochish"><MonitorUp size={16} /><span className="v2-nav-label">Klassik</span></a>
     </>
   );
 }
 
-/** Icon beside the engine's own #sync text; derived from it, never written into it. */
+/** Sync state in the bar: icon + short word. Derived from the engine's own #sync/#pending, never written into them. */
+const SYNC: Record<SyncStatus, { Icon: LucideIcon; tone: string; label: string }> = {
+  saved: { Icon: CloudCheck, tone: 'ok', label: 'Saqlandi' },
+  saving: { Icon: LoaderCircle, tone: 'info', label: 'Saqlanmoqda' },
+  unsaved: { Icon: CircleDot, tone: 'warn', label: 'Saqlanmagan' },
+  offline: { Icon: CloudOff, tone: 'warn', label: 'Aloqa yo‘q' },
+  conflict: { Icon: GitMerge, tone: 'conflict', label: 'Ziddiyat' },
+  error: { Icon: AlertTriangle, tone: 'bad', label: 'Xato' },
+};
 export function SyncIcon() {
   const { status } = useAccountView();
-  const s = SYNC_ICON[status];
-  return <s.Icon size={16} className={s.tone + (status === 'saving' ? ' spin' : '')} aria-hidden="true" />;
+  const s = SYNC[status];
+  return <s.Icon size={18} className={'v2-tone-' + s.tone + (status === 'saving' ? ' spin' : '')} aria-hidden="true" />;
+}
+export function SyncLabel() {
+  const { status, text } = useAccountView();
+  const s = SYNC[status];
+  // Everything except "saved" stays visible in the bar (unsaved, offline, conflict and error must never hide in a menu).
+  return <span className="v2-sync-text" data-tone={s.tone} data-quiet={status === 'saved' || undefined} title={text}>{s.label}</span>;
 }
 
-const SYNC_ICON = {
-  saved: { Icon: CloudCheck, tone: 'text-ok' }, saving: { Icon: LoaderCircle, tone: 'text-info' }, unsaved: { Icon: CircleDot, tone: 'text-warn' },
-  offline: { Icon: CloudOff, tone: 'text-warn' }, conflict: { Icon: GitMerge, tone: 'text-accent2' }, error: { Icon: AlertTriangle, tone: 'text-bad' },
-};
+export function AccountAvatar({ size }: { size: number }) {
+  const { user, name } = useAccountView();
+  return <Avatar name={name || user || '?'} size={size} />;
+}
+
+/** Icons for static (engine-owned) markup: React renders only into the empty [data-icon] spans. */
+const ICONS: Record<string, LucideIcon> = { user: User, refresh: RefreshCw, settings: Settings, key: KeyRound, info: Info, classic: MonitorUp, logout: LogOut };
+export function StaticIcons() {
+  const [spans] = useState(() => [...document.querySelectorAll<HTMLElement>('[data-icon]')]);
+  return <>{spans.map((el, i) => { const I = ICONS[el.dataset.icon!]; return I ? createPortal(<I size={18} aria-hidden="true" />, el, 'i' + i) : null; })}</>;
+}
+
+/** Account menu (static markup) and the classic-interface link for the current screen. Set up once per page, outside
+ *  React's lifecycle, so remounting the interface never adds listeners. */
+let menuReady = false;
+export function initAccountMenu() {
+  if (menuReady) return;
+  menuReady = true;
+  const menu = document.getElementById('accountMenu')!, link = document.getElementById('classicLink') as HTMLAnchorElement;
+  const { close } = popover([document.getElementById('syncChip')!, document.getElementById('profileButton')!], menu);
+  const classic = () => {
+    // Same screen in the classic interface (identical hash formats); /v2/-only screens open the classic home.
+    const hash = location.hash.replace(/^#\/?/, ''), own = hash === 'statistika' || hash === 'profil' || hash === 'sozlamalar';
+    link.href = '/' + (hash && !own ? '#' + hash : '');
+  };
+  classic();
+  window.addEventListener('hashchange', () => { close(); classic(); });
+}

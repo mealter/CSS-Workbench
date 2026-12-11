@@ -7,6 +7,8 @@ import { isWeeklyTest } from './Weekly';
 export type Route =
   | { view: 'home' }
   | { view: 'stats' }
+  | { view: 'profile' }
+  | { view: 'settings' }
   | { view: 'course'; course: 'css' | 'html' }
   | { view: 'topic'; topicId: string }
   | { view: 'step'; topicId: string; index: number }
@@ -17,6 +19,8 @@ export function parse(hash: string, topics: Topic[] | null): Route {
   const h = hash.replace(/^#\/?/, '');
   if (h === 'course/css' || h === 'course/html') return { view: 'course', course: h.slice(7) as 'css' | 'html' };
   if (h === 'statistika') return { view: 'stats' };
+  if (h === 'profil') return { view: 'profile' };
+  if (h === 'sozlamalar') return { view: 'settings' };
   if (h === 'leaderboard') return { view: 'weeklyLeaderboard' };
   // Classic route(): only tests in weeklyCatalog open; anything else shows the home screen.
   if (h.startsWith('weekly/') && isWeeklyTest(h.slice(7))) return { view: 'weekly', id: h.slice(7) };

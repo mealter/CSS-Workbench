@@ -90,10 +90,10 @@ await check('4 navigation does not interrupt a pending save',async()=>{
   stack.control.apiDelay=a=>a==='saveProgress'?2500:0;
   try{
     // Open the step inside /v2/ (a hash route), edit, then leave immediately (no debounce wait) through the nav's
-    // "Klassik" link, which opens the same step in the classic page.
+    // "Klassik interfeys" link (account menu), which opens the same step in the classic page.
     await p.getByRole('link',{name:/Davom etish/}).click();await p.waitForURL(u=>/^#[a-z-]+-\d+$/.test(u.hash));
     await v2edit(p,l.key,'h1{color:navy} /* N1 typed then left at once */');
-    await Promise.all([p.waitForURL(u=>!u.pathname.startsWith('/v2/')),p.getByRole('link',{name:/Klassik/}).first().click()]);
+    await Promise.all([p.waitForURL(u=>!u.pathname.startsWith('/v2/')),p.click('#profileButton').then(()=>p.click('#classicLink'))]);
     await p.waitForFunction(()=>!document.querySelector('#app').hidden);
     assert.ok(await until(()=>serverHas(user,'N1 typed then left')),'the save sent on leaving reached the server');
     assert.ok(await saved(p),'classic page settles to saved');
@@ -174,7 +174,7 @@ await check('8 classic and React tabs open together never silently overwrite',as
   assert.ok(copy.includes(loser),'the other version of the same lesson is kept as a recovery copy');
   assert.ok(!(await v.locator('#recovered').isHidden()),'and offered to the student');
   // Signing out in one tab signs out the other (shared identity key), so no tab keeps writing for an old session.
-  await v.click('#logout');await c.waitForFunction(()=>!document.querySelector('#auth').hidden,null,{timeout:20000});
+  await v.click('#profileButton');await v.click('#logout');await c.waitForFunction(()=>!document.querySelector('#auth').hidden,null,{timeout:20000});
   assert.deepEqual(pr.errors,[]);await pr.ctx.close();
   return {serverKept:winner.match(/TAB-\w+/)[0],copyKept:loser};
 });

@@ -19,17 +19,13 @@ function Island({ run, className = '' }: { run: (el: HTMLElement) => void; class
   return <div ref={ref} className={'v2-weekly ' + className} />;
 }
 
-/** Home: the weekly test cards and the leaderboard links (classic renderHome's #weeklyHome and .leader-home). */
+/** Home: one compact weekly-test reminder. weekly.js fills the island exactly as on the classic home (#weeklyHome),
+ *  including its "Haftalik reyting" link; the class leaderboard is in the navigation bar. */
 export function WeeklyHome({ className = '' }: { className?: string }) {
   return (
-    <div className={'v2-weekly-home ' + className}>
+    <section className={'win v2-weekly-home ' + className} aria-label="Haftalik testlar">
       <Island run={el => weeklyHome(el, id => go('weekly/' + id))} />
-      <section className="v2-weekly leader-home">
-        <h2 className="label">Reyting</h2>
-        <p>Sinfdoshlaringiz bilan kurs natijasi, faollik va izchillik bo‘yicha bellashing.</p>
-        <p className="mt-3 flex flex-wrap gap-2"><a className="btn primary" href="/v2/leaderboard.html">Sinf reytingi</a> <a className="btn" href="#leaderboard">Haftalik test reytingi</a></p>
-      </section>
-    </div>
+    </section>
   );
 }
 

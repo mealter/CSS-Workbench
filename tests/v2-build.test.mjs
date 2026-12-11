@@ -49,3 +49,18 @@ test('reused classic pages in /v2/ are the current classic page plus only the sk
       ['<meta name="robots" content="noindex">','<link rel="stylesheet" href="/v2/assets/pages-*.css">','<script type="module" src="/v2/assets/pages-*.js"></script>']);
   }
 });
+
+test('the /v2/ teacher dashboard shell loads the classic engine files in order and keeps every classic element id once',()=>{
+  const admin=read('public/v2/admin.html'),classic=read('public/admin.html');
+  const scripts=html=>[...html.matchAll(/<script\b[^>]*\bsrc="\/?([a-z0-9-]+\.js)\?v=([0-9a-f]+)"/g)].map(m=>m[1]+'?v='+m[2]);
+  assert.deepEqual(scripts(admin),scripts(classic),'same engine files, same stamps, same order');
+  assert.ok(admin.indexOf('app-update.js')<admin.indexOf('/v2/assets/'),'engines are deferred before the module');
+  assert.match(admin,/<link rel="stylesheet" href="\/admin\.css\?v=[0-9a-f]+">/,'classic widget styles');
+  assert.match(admin,/<meta name="robots" content="noindex,nofollow">/);
+  const ids=html=>html.replace(/<!--[\s\S]*?-->/g,'').match(/\bid="[^"]+"/g).map(s=>s.slice(4,-1));
+  const shell=ids(admin);
+  for(const id of new Set(ids(classic)))assert.equal(shell.filter(x=>x===id).length,1,'#'+id);
+  // Every byId('…') the engines use resolves in the shell.
+  const used=new Set([...read('public/admin.js').matchAll(/byId\('([A-Za-z]+)'\)/g),...read('public/admin-activity.js').matchAll(/byId\('([A-Za-z]+)'\)/g)].map(m=>m[1]));
+  for(const id of used)assert.ok(shell.includes(id),'#'+id+' used by the engine');
+});

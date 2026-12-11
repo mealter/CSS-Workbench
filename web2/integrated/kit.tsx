@@ -2,23 +2,29 @@
 // transitions instead of the animation library: smaller bundle, less work per render on weak school computers.
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Artwork } from '../src/components/Artwork';
-import { themeVars, type Effects } from '../src/theme/apply';
-import { editorById, themeById, wallpaperById } from '../src/theme/themes';
+import { wallpaperById } from '../src/theme/themes';
+import { avatarTone, initials } from './ui/avatar';
+import { THEME, applyTheme } from './ui/theme';
 
-// The integrated build ships no monospace web font (≈90 KB saved): the system ones are close enough for code.
-const SERENITY = themeById('serenity');
-export const THEME = { ...SERENITY, fonts: { ...SERENITY.fonts, mono: "ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" } };
-export const EDITOR = editorById(THEME.editorSchemeId);
 const WALLPAPER = wallpaperById(THEME.wallpaperId);
-const EFFECTS: Effects = { glass: true, motion: 'system', decor: true, particles: false, wallpaperDim: 0, fontScale: 1, contrast: 'normal' };
 
-/** Applies the Serenity theme variables once. */
+/** Applies the Serenity theme with the saved interface preferences (and again when they change). */
 export function useTheme() {
   useLayoutEffect(() => {
-    const root = document.documentElement;
-    for (const [k, v] of Object.entries(themeVars(THEME, EDITOR, EFFECTS))) root.style.setProperty(k, v);
-    root.dataset.theme = THEME.id;
+    applyTheme();
+    const again = () => applyTheme();
+    window.addEventListener('wb-prefs', again);
+    return () => window.removeEventListener('wb-prefs', again);
   }, []);
+}
+
+/** Initials avatar with a deterministic colour (same as the teacher dashboard's). */
+export function Avatar({ name, size = 36, className = '' }: { name: string; size?: number; className?: string }) {
+  return (
+    <span className={'v2-avatar ' + className} aria-hidden="true" style={{ ['--av' as string]: avatarTone(name || '?'), width: size, height: size, fontSize: Math.round(size * 0.38) }}>
+      {initials(name || '?')}
+    </span>
+  );
 }
 
 /** Wallpaper, painted once. `calm` (0–1) dims it for reading and coding screens. */

@@ -1,5 +1,5 @@
-// Phase 5 (teacher dashboard) in /v2/: public/admin.html with its scripts unchanged plus the Serenity skin and link
-// shim. The teacher suites run against it with WB_ADMIN_PATH=/v2/admin.html; this adds what they do not cover:
+// Phase 5 (teacher dashboard) in /v2/: the dashboard shell (web2/integrated/admin.html) around public/admin.html's
+// elements, with the classic scripts unchanged. The teacher suites run against it with WB_ADMIN_PATH=/v2/admin.html; this adds what they do not cover:
 // same content as the classic dashboard, readable skin, links staying in /v2/ (both ways with the leaderboard),
 // update detection meta, noindex. Local stack, synthetic accounts.
 //   WORKBENCH_LOCAL_TEST_URL=postgres://postgres@127.0.0.1:PORT/postgres NODE_PATH=... CHROME_PATH=... node tests/v2-phase5.mjs
@@ -26,12 +26,14 @@ for(let i=0;i<5;i++){
 async function check(name,fn){
   const started=Date.now();
   try{const detail=await fn();console.log(JSON.stringify({check:name,result:'PASS',ms:Date.now()-started,...detail}));}
-  catch(e){failed++;console.log(JSON.stringify({check:name,result:'FAIL',ms:Date.now()-started,error:e.message.split('\n')[0]}));}
+  catch(e){failed++;console.log(JSON.stringify({check:name,result:'FAIL',ms:Date.now()-started,error:e.message.split('\n').slice(0,process.env.VERBOSE?40:1).join(' | ')}));}
 }
 const ctx=await browser.newContext({viewport:{width:1366,height:900},serviceWorkers:'block'});
 const open=async path=>{const p=await ctx.newPage();p.on('pageerror',e=>errors.push(path+': '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errors.push(path+': '+m.text());});await p.goto(stack.origin+path);return p;};
-const signIn=async p=>{if(await p.isVisible('#teacherLogin')){await p.fill('#teacherName','teacher');await p.fill('#teacherPass',stack.teacherPassword);await p.click('#teacherLogin button');}await p.waitForSelector('#cards button',{timeout:60000});};
-const content=p=>p.evaluate(()=>({stats:document.querySelector('#stats').innerText,cards:[...document.querySelectorAll('#cards button')].map(b=>b.innerText)}));
+const signIn=async p=>{await p.evaluate(()=>document.querySelector('[data-go="oquvchilar"]')?.click());if(await p.isVisible('#teacherLogin')){await p.fill('#teacherName','teacher');await p.fill('#teacherPass',stack.teacherPassword);await p.click('#teacherLogin button');}await p.waitForSelector('#cards button',{timeout:60000});};
+// Engine-rendered text only: the shell's [data-shell] decorations (roster activity column) are left out.
+const content=p=>p.evaluate(()=>({stats:[...document.querySelectorAll('#stats > div')].map(t=>t.textContent),
+  cards:[...document.querySelectorAll('#cards > button')].map(b=>[...b.children].filter(c=>!c.hasAttribute('data-shell')).map(c=>c.textContent))}));
 
 let v,c;
 await check('the /v2/ dashboard shows the same class overview and student cards as the classic one',async()=>{
@@ -46,8 +48,9 @@ await check('student detail and activity views open from the same hash routes',a
   await v.click('#cards button');await v.waitForFunction(()=>location.hash.startsWith('#oquvchi/'));
   const hash=await v.evaluate(()=>location.hash);
   await c.evaluate(h=>{location.hash=h;},hash);await c.waitForTimeout(800);await v.waitForTimeout(800);
-  const detail=p=>p.evaluate(()=>document.querySelector('main').innerText.replace(/\d{1,2}:\d{2}(:\d{2})?/g,'T'));
-  assert.equal(await detail(v),await detail(c));
+  const detail=p=>p.evaluate(()=>['detail','recovery'].map(id=>document.getElementById(id).textContent.replace(/\s+|←/g,'').replace(/\d{1,2}:\d{2}(:\d{2})?/g,'T')));
+  await v.waitForSelector('#detail:not([hidden])');const [dv,dc]=[await detail(v),await detail(c)];
+  for(const i of [0,1]){const a=dv[i],b=dc[i];let k=0;while(k<a.length&&a[k]===b[k])k++;assert.equal(a,b,['#detail','#recovery'][i]+' differs at '+k+': '+a.slice(k-40,k+60)+' ≠ '+b.slice(k-40,k+60));}
   return {hash,first:id};
 });
 
@@ -72,8 +75,40 @@ await check('links stay in /v2/: home, leaderboard, and the leaderboard’s stud
   await v.waitForSelector('#board a[href*="admin.html#oquvchi/"]',{timeout:30000});
   await Promise.all([v.waitForURL(u=>u.pathname==='/v2/admin.html'&&/^#oquvchi\/.+\/faollik$/.test(u.hash)),v.click('#board a[href*="admin.html#oquvchi/"] >> nth=0')]);
   await v.goto(stack.origin+'/v2/admin.html');await signIn(v);
-  await Promise.all([v.waitForURL(u=>u.pathname==='/v2/'),v.click('header a[href="/"]')]);
+  assert.equal(await v.$eval('.t-auth-foot a',a=>a.href),stack.origin+'/v2/','sign-in card links to the /v2/ student page');
+  await Promise.all([v.waitForURL(u=>u.pathname==='/admin.html'),v.click('#tClassic')]);
   return {};
+});
+
+await check('shell: sections switch without requests; sign-in validates, shows busy state and engine errors in the card',async()=>{
+  // A fresh context: no teacher session cookie, so the sign-in card shows.
+  const own=await browser.newContext({viewport:{width:1366,height:900},serviceWorkers:'block'}),p=await own.newPage();
+  p.on('pageerror',e=>errors.push('shell: '+e.message));await p.goto(stack.origin+'/v2/admin.html');
+  await p.click('#tSubmit');
+  assert.equal(await p.isVisible('#teacherNameErr'),true);assert.equal(await p.getAttribute('#teacherName','aria-invalid'),'true');
+  await p.fill('#teacherName','teacher');await p.fill('#teacherPass','wrong-password-1234');
+  await p.check('#tShowPass');assert.equal(await p.getAttribute('#teacherPass','type'),'text');
+  await p.click('#tSubmit');
+  await p.waitForFunction(()=>document.getElementById('notice').textContent.length>0&&document.getElementById('tAuthCard').getAttribute('aria-busy')==='false');
+  assert.equal(await p.evaluate(()=>document.getElementById('notice').parentElement.id),'tAuthNotice');
+  assert.equal(await p.getAttribute('#teacherPass','type'),'password','typed password hidden again after submit');
+  await p.fill('#teacherName','teacher');await p.fill('#teacherPass',stack.teacherPassword);await p.click('#teacherLogin button');
+  await p.waitForSelector('#cards button',{state:'attached',timeout:60000});
+  let calls=0;p.on('request',r=>{if(r.url().includes('/api/'))calls++;});
+  for(const [sec,el] of [['oquvchilar','#cards'],['faollik','#activitySection'],['hisobotlar','#intervalSection'],['sozlamalar','#eventsButton'],['profil','#changeAdmin'],['umumiy','#stats']]){
+    if(sec==='profil'){await p.click('#tUserBtn');await p.click('#tUserMenu [data-go="profil"] >> nth=0');}
+    else await p.click('.t-nav [data-go="'+sec+'"]');
+    assert.equal(await p.isVisible(el),true,sec+' shows '+el);
+  }
+  assert.equal(calls,0,'switching sections makes no requests');
+  assert.equal(await p.evaluate(()=>document.getElementById('notice').parentElement.id),'tAppNotice');
+  assert.match(await p.textContent('#tActMirror'),/Faol/,'overview mirrors the live class tiles');
+  const rows=await p.$$eval('#cards > button .t-act b',b=>b.length);assert.equal(rows,users.length,'activity column on every roster row');
+  await p.click('.t-nav [data-go="oquvchilar"]');await p.click('#cards button');await p.waitForSelector('#detail:not([hidden])');
+  assert.equal(await p.getAttribute('.t-nav [data-go="oquvchilar"]','aria-current'),'page');
+  await p.click('.t-nav [data-go="faollik"]');await p.waitForSelector('#overview:not([hidden]) #activitySection');
+  assert.equal(await p.evaluate(()=>location.hash),'');
+  await own.close();return {};
 });
 
 await check('no page errors',async()=>{assert.deepEqual(errors,[]);return {};});

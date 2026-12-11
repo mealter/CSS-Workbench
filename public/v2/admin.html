@@ -1,52 +1,206 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8">
-<meta name="wb-version" content="d7bb2c7ee50a4bf7"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>O‘qituvchi kabineti · Web Workbench</title>
-<link rel="stylesheet" href="/admin.css?v=3440ce1164"><script defer src="/course-checks.js?v=206e11e789"></script><script defer src="/expanded-topics.js?v=773ddc3829"></script><script defer src="/curriculum.js?v=7aa0da6c89"></script><script defer src="/html-topics.js?v=6c4826096c"></script><script defer src="/progress-summary.js?v=96694cc95a"></script><script defer src="/activity-report.js?v=9dc3d7fe17"></script><script defer src="/admin.js?v=0ae9b1ccae"></script><script defer src="/admin-activity.js?v=cf05e36569"></script><script defer src="/app-update.js?v=ed4b444b80"></script><!-- v2: Serenity skin and link shim -->
-<meta name="robots" content="noindex">
-<link rel="stylesheet" href="/v2/assets/pages-AZsSUQ6I.css">
-<script type="module" src="/v2/assets/pages-BTQzdHPG.js"></script>
+<html lang="uz" data-theme="serenity"><head><meta charset="utf-8">
+<meta name="wb-version" content="acede1413a03403e"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><title>O‘qituvchi kabineti · Web Workbench</title>
+<!-- Teacher dashboard, /v2/. The engine scripts below are public/*.js, unchanged and in the classic page's order; they
+     own every element with an id that public/admin.html also has. The shell (sidebar, sections, sign-in card, profile)
+     only arranges those elements and is driven by admin/shell.ts, which never writes inside engine-owned elements
+     except to add marked [data-shell] decorations to the roster rows. -->
+<link rel="stylesheet" href="/admin.css?v=3440ce1164">
+<script defer src="/course-checks.js?v=206e11e789"></script><script defer src="/expanded-topics.js?v=773ddc3829"></script><script defer src="/curriculum.js?v=7aa0da6c89"></script><script defer src="/html-topics.js?v=6c4826096c"></script><script defer src="/progress-summary.js?v=96694cc95a"></script><script defer src="/activity-report.js?v=9dc3d7fe17"></script><script defer src="/admin.js?v=0ae9b1ccae"></script><script defer src="/admin-activity.js?v=cf05e36569"></script><script defer src="/app-update.js?v=ed4b444b80"></script>
+  <script type="module" crossorigin src="/v2/assets/admin-Cnxc1Tsk.js"></script>
+  <link rel="modulepreload" crossorigin href="/v2/assets/Artwork--NTTsXPT.js">
+  <link rel="stylesheet" crossorigin href="/v2/assets/admin-CdzabgOO.css">
+  <link rel="stylesheet" crossorigin href="/v2/assets/wght-exUdcAHq.css">
 </head>
-<body><header><a href="/">← Web Workbench</a><span class="head-actions"><a class="lb-link" id="lbLink" href="/leaderboard.html?view=teacher" hidden>🏆 Reyting</a><button type="button" id="signOut" hidden>Chiqish</button></span></header>
-<main><h1>O‘qituvchi kabineti</h1>
-<form id="teacherLogin"><label for="teacherName">Foydalanuvchi nomi</label><input id="teacherName" autocomplete="username" required>
-<label for="teacherPass">Parol</label><input id="teacherPass" type="password" autocomplete="current-password" required><button class="primary">Kirish</button></form>
-<p role="status" id="notice"></p><div id="dashboard" hidden>
-<div id="overview"><div id="stats" class="tiles"></div>
-<section id="activitySection" class="activity" aria-labelledby="actTitle"><div class="act-headline"><h2 id="actTitle">Sinf faolligi</h2><span id="actStatus" role="status"></span><button type="button" id="actRefresh">Yangilash</button></div>
-<p class="note">Holatlar o‘quvchi brauzeridan kelgan so‘nggi xabarga asoslanadi: brauzer taxminan har 5 daqiqada xabar yuboradi, bu sahifa esa har 2 daqiqada yangilanadi. Har bir kartada holat qachon yangilangani ko‘rsatilgan. Bu bir zumdagi kuzatuv emas va o‘quvchi diqqatining isboti emas. Faqat Web Workbench ichidagi faollik qayd etiladi. Bir vaqtda ikki qurilmadan foydalanilganda 5 daqiqalik oraliq chegaralarida vaqt biroz ortiqcha hisoblanishi mumkin.</p>
-<div class="act-switch"><span id="actUsage" role="status"></span><button type="button" id="actSwitch" hidden></button></div>
-<div id="actTiles" class="act-tiles"></div>
-<div class="line"><div id="actFilters" class="chips" role="group" aria-label="Holat bo‘yicha saralash"><button type="button" data-filter="all" aria-pressed="true">Hammasi</button><button type="button" data-filter="active" aria-pressed="false">Faol</button><button type="button" data-filter="idle" aria-pressed="false">Harakatsiz</button><button type="button" data-filter="away" aria-pressed="false">Boshqa oynada</button><button type="button" data-filter="offline" aria-pressed="false">Aloqa yo‘q</button></div>
-<label class="inline">Tartib <select id="actSort"><option value="status">Holat bo‘yicha</option><option value="active">Bugungi faol vaqt</option><option value="last">So‘nggi faollik</option><option value="name">Ism bo‘yicha</option></select></label></div>
-<div id="actCards" class="act-cards"></div></section>
-<section id="intervalSection" aria-labelledby="ivTitle"><h2 id="ivTitle">Dars hisoboti</h2><p class="note">Tanlangan vaqt oralig‘ida har bir o‘quvchining qayd etilgan faolligi (5 daqiqalik aniqlik, Toshkent vaqti).</p>
-<form id="ivForm" class="line"><label class="inline">Sana <input id="ivDate" type="date" required></label><label class="inline">Boshlanish <input id="ivFrom" type="time" step="300" required></label><label class="inline">Tugash <input id="ivTo" type="time" step="300" required></label><button id="ivGo" class="primary">Hisobotni ko‘rsatish</button>
-<label class="inline">Saralash <select id="ivSort"><option value="active">Faol vaqt</option><option value="coding">Kod yozish</option><option value="tasks">Bajarilgan topshiriqlar</option><option value="last">So‘nggi faollik</option><option value="name">Ism</option></select></label></form>
-<div id="ivTable"></div></section>
-<section><h2>O‘quvchilar</h2>
-<div class="line"><label>Qidirish <input id="query" type="search"></label><label>Saralash <select id="sort">
-<option value="name">Ism bo‘yicha</option><option value="registered">Yangi hisoblar</option><option value="css">CSS natijasi</option><option value="html">HTML natijasi</option></select></label></div>
-<div id="cards" class="cards"></div><nav id="cardsPager" class="cards-pager" aria-label="O‘quvchilar sahifalari" hidden></nav></section></div>
-<div id="detail" hidden><button id="back">← O‘quvchilarga qaytish</button>
-<div class="tabs" role="tablist" aria-label="O‘quvchi bo‘limlari"><button type="button" role="tab" id="tabManage" aria-selected="true" aria-controls="managePanel">Hisob va natijalar</button><button type="button" role="tab" id="tabActivity" aria-selected="false" aria-controls="activityPanel">Faollik</button></div>
-<div id="activityPanel" role="tabpanel" aria-labelledby="tabActivity" hidden><section><div id="actPresets" class="chips" role="group" aria-label="Davr"><button type="button" data-preset="bugun" aria-pressed="false">Bugun</button><button type="button" data-preset="kecha" aria-pressed="false">Kecha</button><button type="button" data-preset="hafta" aria-pressed="true">Bu hafta</button><button type="button" data-preset="otgan" aria-pressed="false">O‘tgan hafta</button><button type="button" data-preset="oy" aria-pressed="false">Bu oy</button><button type="button" data-preset="yil" aria-pressed="false">Bu yil</button><button type="button" data-preset="jami" aria-pressed="false">Jami</button><button type="button" data-preset="oraliq" aria-pressed="false">Sana oralig‘i</button></div>
-<form id="actCustom" class="line" hidden><label class="inline">Dan <input id="actFrom" type="date" required></label><label class="inline">Gacha <input id="actTo" type="date" required></label><button class="primary">Ko‘rsatish</button></form>
-<div id="actBody"></div></section></div>
-<div id="managePanel" role="tabpanel" aria-labelledby="tabManage"><section><h2 id="student"></h2><p id="profile"></p>
-<div class="line"><label>Yangi foydalanuvchi nomi <input id="alias" maxlength="32"></label><button id="rename">Nomni saqlash</button><button id="revoke">Seanslarni bekor qilish</button></div></section>
-<section><h2>Mashqlar va testlar</h2><p id="percentages"></p><div id="bulk"></div><div id="topics"></div></section>
-<section><h2>Mavzu testlari: o‘quvchi javoblari</h2><div id="quizzes"></div></section><section><h2>Haftalik urinishlar</h2><div id="weekly"></div></section>
-<section><h2>Amallar tarixi</h2><button id="undo">Oxirgi tuzatishni qaytarish</button><ul id="history"></ul></section></div></div>
-<section id="recovery" hidden><h2>O‘quvchi parolini yangilash</h2><p>O‘quvchi hisobi <strong id="selected"></strong></p>
-<form id="resetForm" novalidate><label for="method">Parolni tanlash usuli</label>
-<select id="method"><option value="auto">Avtomatik yaratish</option><option value="manual">Vaqtinchalik parolni kiritish</option><option value="permanent">Doimiy parol tayinlash</option></select>
-<div id="manualFields" hidden><label for="temporary">Yangi parol (8–128 belgi)</label><input id="temporary" type="password" autocomplete="new-password" maxlength="128">
-<label for="confirmTemporary">Yangi parolni tasdiqlang</label><input id="confirmTemporary" type="password" autocomplete="new-password" maxlength="128"></div>
-<p id="resetHint">Avvalgi parol va ochiq seanslar bekor qilinadi. O‘quvchi 24 soat ichida kirib, yangi parol tanlashi kerak.</p>
-<p id="resetStatus" class="form-status" role="status" aria-live="polite" hidden></p>
-<button class="primary" id="resetSubmit"><span class="spin" aria-hidden="true"></span><span class="label">Parolni yangilashni tasdiqlash</span></button></form>
-<div id="receipt" hidden role="status" tabindex="-1"><p class="ok-line">O‘quvchi paroli muvaffaqiyatli yangilandi.</p><p id="receiptText"></p><output id="issued"></output>
-<button id="dismiss" type="button">Yopish</button></div></section>
-<section><details><summary>Kabinet parolini yangilash</summary><form id="changeAdmin"><label>Joriy parol<input id="current" type="password" autocomplete="current-password" required></label><label>Yangi parol<input id="replacement" type="password" autocomplete="new-password" minlength="14" required></label><button>Parolni saqlash</button></form></details></section><section><h2>Kirish jurnali</h2><button type="button" id="eventsButton">So‘nggi yozuvlarni ko‘rish</button>
-<ul id="events" aria-live="polite"></ul></section></div></main><div id="printReport" class="print-report"></div></body></html>
+<body class="t-body">
+<div class="t-backdrop" data-react-slot="backdrop" aria-hidden="true"></div>
+
+<!-- Sign-in -->
+<div id="tAuth" class="t-auth">
+  <div class="t-auth-card" id="tAuthCard">
+    <div class="t-auth-head">
+      <span class="t-auth-mark" data-icon="teacher" aria-hidden="true"></span>
+      <div><p class="t-eyebrow">Web Workbench</p><h1>O‘qituvchi kabineti</h1><p class="t-auth-sub">Sinf natijalari, faollik va o‘quvchi hisoblari</p></div>
+    </div>
+    <form id="teacherLogin" novalidate>
+      <div class="t-field">
+        <label for="teacherName">Foydalanuvchi nomi</label>
+        <div class="t-input"><span data-icon="user" aria-hidden="true"></span><input id="teacherName" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="teacherNameErr"></div>
+        <p class="t-field-err" id="teacherNameErr" hidden></p>
+      </div>
+      <div class="t-field">
+        <label for="teacherPass">Parol</label>
+        <div class="t-input"><span data-icon="lock" aria-hidden="true"></span><input id="teacherPass" type="password" autocomplete="current-password" required aria-describedby="teacherPassErr">
+          <label class="t-eye" title="Parolni ko‘rsatish"><input type="checkbox" id="tShowPass" aria-label="Parolni ko‘rsatish"><span data-icon="eye" aria-hidden="true"></span></label></div>
+        <p class="t-field-err" id="teacherPassErr" hidden></p>
+      </div>
+      <button class="primary t-submit" id="tSubmit"><span class="t-spinner" aria-hidden="true"></span><span class="t-submit-label">Kirish</span></button>
+    </form>
+    <div class="t-notice-slot" id="tAuthNotice"><p role="status" id="notice"></p></div>
+    <p class="t-auth-foot"><a href="/">O‘quvchi sahifasiga qaytish</a></p>
+  </div>
+</div>
+
+<!-- Signed in -->
+<div id="dashboard" hidden>
+  <div class="t-app">
+    <aside class="t-side" aria-label="Kabinet bo‘limlari">
+      <a class="t-brand" href="#" data-go="umumiy"><span class="t-brand-mark" aria-hidden="true">学</span><span><strong>Web Workbench</strong><small>O‘qituvchi kabineti</small></span></a>
+      <nav class="t-nav">
+        <button type="button" data-go="umumiy"><span data-icon="overview"></span>Umumiy</button>
+        <button type="button" data-go="oquvchilar"><span data-icon="students"></span>O‘quvchilar</button>
+        <button type="button" data-go="faollik"><span data-icon="activity"></span>Sinf faolligi</button>
+        <button type="button" data-go="haftalik"><span data-icon="weekly"></span>Haftalik testlar</button>
+        <button type="button" data-go="hisobotlar"><span data-icon="reports"></span>Hisobotlar</button>
+        <a id="lbLink" class="lb-link" href="/leaderboard.html?view=teacher" hidden><span data-icon="trophy"></span>Reyting</a>
+        <button type="button" data-go="sozlamalar"><span data-icon="settings"></span>Sozlamalar</button>
+      </nav>
+      <p class="t-side-foot"><a href="/admin.html" id="tClassic"><span data-icon="classic"></span>Klassik interfeys</a></p>
+    </aside>
+
+    <div class="t-main">
+      <div class="t-top">
+        <div class="t-top-title"><p class="t-eyebrow" id="tCrumb">O‘qituvchi kabineti</p><h1 id="tTitle">Umumiy</h1></div>
+        <div class="t-top-actions">
+          <button type="button" class="t-userbtn" id="tUserBtn" aria-haspopup="menu" aria-controls="tUserMenu" aria-label="Profil menyusi">
+            <span class="t-av" data-avatar></span><span class="t-userbtn-name"><strong data-teacher-name></strong><small>O‘qituvchi</small></span><span data-icon="chevron"></span>
+          </button>
+          <div class="t-pop" id="tUserMenu" hidden>
+            <div class="t-pop-head"><span class="t-av t-av-lg" data-avatar></span><div><strong data-teacher-name></strong><small>O‘qituvchi · kabinet</small></div></div>
+            <button type="button" class="t-pop-item" data-go="profil"><span data-icon="user"></span>Mening profilim</button>
+            <button type="button" class="t-pop-item" data-go="profil" data-focus="current"><span data-icon="key"></span>Parolni o‘zgartirish</button>
+            <button type="button" class="t-pop-item" data-go="sozlamalar"><span data-icon="settings"></span>Sozlamalar</button>
+            <a class="t-pop-item" href="/admin.html"><span data-icon="classic"></span>Klassik interfeys</a>
+            <button type="button" id="signOut" class="t-pop-item" data-tone="danger" hidden><span data-icon="logout"></span>Chiqish</button>
+          </div>
+        </div>
+      </div>
+      <div class="t-notice-slot" id="tAppNotice"></div>
+
+      <div class="t-content">
+        <div id="overview">
+          <!-- Umumiy -->
+          <div class="t-sec" data-sec="umumiy">
+            <div id="stats" class="tiles t-kpis"></div>
+            <div class="t-grid-2">
+              <div class="t-panel">
+                <div class="t-panel-head"><h2>Bugungi sinf faolligi</h2><button type="button" class="t-link" data-go="faollik">Batafsil<span data-icon="arrow"></span></button></div>
+                <div class="t-mirror" id="tActMirror" aria-live="off"><p class="t-muted">Faollik ma’lumotlari yuklanmoqda…</p></div>
+                <p class="t-muted t-small" id="tActMirrorStatus"></p>
+              </div>
+              <div class="t-panel">
+                <div class="t-panel-head"><h2>Tezkor amallar</h2></div>
+                <div class="t-quick">
+                  <button type="button" data-go="oquvchilar"><span data-icon="students"></span><span><strong>O‘quvchilar ro‘yxati</strong><small>Qidirish, natijalar, parolni yangilash</small></span></button>
+                  <button type="button" data-go="hisobotlar"><span data-icon="reports"></span><span><strong>Dars hisoboti</strong><small>Tanlangan vaqt oralig‘idagi faollik</small></span></button>
+                  <button type="button" data-go="haftalik"><span data-icon="weekly"></span><span><strong>Haftalik testlar</strong><small>O‘quvchi urinishlari va tuzatishlar</small></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- O‘quvchilar -->
+          <div class="t-sec" data-sec="oquvchilar" hidden>
+            <div class="t-panel t-roster">
+              <div class="t-toolbar">
+                <label class="t-search"><span data-icon="search" aria-hidden="true"></span><span class="t-sr">Qidirish</span><input id="query" type="search" placeholder="O‘quvchini qidirish"></label>
+                <label class="t-select">Saralash <select id="sort"><option value="name">Ism bo‘yicha</option><option value="registered">Yangi hisoblar</option><option value="css">CSS natijasi</option><option value="html">HTML natijasi</option></select></label>
+              </div>
+              <div class="t-thead" aria-hidden="true"><span></span><span>O‘quvchi</span><span>Hisob</span><span>HTML</span><span>CSS</span><span>Faollik</span><span>Sinxronlash</span></div>
+              <div id="cards" class="cards t-rows"></div>
+              <nav id="cardsPager" class="cards-pager" aria-label="O‘quvchilar sahifalari" hidden></nav>
+            </div>
+          </div>
+
+          <!-- Sinf faolligi -->
+          <div class="t-sec" data-sec="faollik" hidden>
+            <section id="activitySection" class="activity t-panel" aria-labelledby="actTitle">
+              <div class="act-headline"><h2 id="actTitle">Sinf faolligi</h2><span id="actStatus" role="status"></span><button type="button" id="actRefresh">Yangilash</button></div>
+              <div class="act-switch"><span id="actUsage" role="status"></span><button type="button" id="actSwitch" hidden></button></div>
+              <div id="actTiles" class="act-tiles"></div>
+              <div class="line"><div id="actFilters" class="chips" role="group" aria-label="Holat bo‘yicha saralash"><button type="button" data-filter="all" aria-pressed="true">Hammasi</button><button type="button" data-filter="active" aria-pressed="false">Faol</button><button type="button" data-filter="idle" aria-pressed="false">Harakatsiz</button><button type="button" data-filter="away" aria-pressed="false">Boshqa oynada</button><button type="button" data-filter="offline" aria-pressed="false">Aloqa yo‘q</button></div>
+              <label class="inline">Tartib <select id="actSort"><option value="status">Holat bo‘yicha</option><option value="active">Bugungi faol vaqt</option><option value="last">So‘nggi faollik</option><option value="name">Ism bo‘yicha</option></select></label></div>
+              <div id="actCards" class="act-cards"></div>
+              <aside class="t-info" aria-label="Faollik ma’lumotlari qanday hisoblanadi"><span data-icon="info" aria-hidden="true"></span>
+                <p class="note">Holatlar o‘quvchi brauzeridan kelgan so‘nggi xabarga asoslanadi: brauzer taxminan har 5 daqiqada xabar yuboradi, bu sahifa esa har 2 daqiqada yangilanadi. Har bir kartada holat qachon yangilangani ko‘rsatilgan. Bu bir zumdagi kuzatuv emas va o‘quvchi diqqatining isboti emas. Faqat Web Workbench ichidagi faollik qayd etiladi. Bir vaqtda ikki qurilmadan foydalanilganda 5 daqiqalik oraliq chegaralarida vaqt biroz ortiqcha hisoblanishi mumkin.</p></aside>
+            </section>
+          </div>
+
+          <!-- Haftalik testlar -->
+          <div class="t-sec" data-sec="haftalik" hidden>
+            <div class="t-panel t-prose">
+              <h2>Haftalik testlar</h2>
+              <p>Har bir o‘quvchining haftalik test urinishlari va ularni tuzatish o‘quvchi sahifasida joylashgan: <strong>O‘quvchilar → o‘quvchi → Hisob va natijalar → Haftalik urinishlar</strong>.</p>
+              <p>Sinf bo‘yicha haftalik test reytingi o‘quvchilar interfeysida ko‘rsatiladi. Kurs natijasi, faollik va izchillik bo‘yicha reyting «Reyting» bo‘limida.</p>
+              <p class="t-row"><button type="button" class="t-btn" data-go="oquvchilar"><span data-icon="students"></span>O‘quvchini tanlash</button></p>
+            </div>
+          </div>
+
+          <!-- Hisobotlar -->
+          <div class="t-sec" data-sec="hisobotlar" hidden>
+            <section id="intervalSection" class="t-panel" aria-labelledby="ivTitle"><h2 id="ivTitle">Dars hisoboti</h2><p class="note">Tanlangan vaqt oralig‘ida har bir o‘quvchining qayd etilgan faolligi (5 daqiqalik aniqlik, Toshkent vaqti).</p>
+              <form id="ivForm" class="line"><label class="inline">Sana <input id="ivDate" type="date" required></label><label class="inline">Boshlanish <input id="ivFrom" type="time" step="300" required></label><label class="inline">Tugash <input id="ivTo" type="time" step="300" required></label><button id="ivGo" class="primary">Hisobotni ko‘rsatish</button>
+              <label class="inline">Saralash <select id="ivSort"><option value="active">Faol vaqt</option><option value="coding">Kod yozish</option><option value="tasks">Bajarilgan topshiriqlar</option><option value="last">So‘nggi faollik</option><option value="name">Ism</option></select></label></form>
+              <div id="ivTable"></div></section>
+            <p class="t-muted t-small">O‘quvchi bo‘yicha batafsil hisobot (kunlik grafik, yillik xarita, yuklab olish va chop etish) o‘quvchi sahifasining «Faollik» bo‘limida.</p>
+          </div>
+
+          <!-- Sozlamalar -->
+          <div class="t-sec" data-sec="sozlamalar" hidden>
+            <div class="t-grid-2">
+              <div class="t-panel"><div class="t-panel-head"><h2>Ko‘rinish</h2></div>
+                <div class="t-prefs">
+                  <label class="t-switch"><input type="checkbox" data-pref="solid"><span class="t-knob" aria-hidden="true"></span><span><strong>To‘liq rangli panellar</strong><small>Shaffoflik va xiralashtirish o‘chadi.</small></span></label>
+                  <label class="t-switch"><input type="checkbox" data-pref="motion"><span class="t-knob" aria-hidden="true"></span><span><strong>Harakatni kamaytirish</strong><small>Animatsiya va o‘tishlar o‘chadi.</small></span></label>
+                </div>
+                <p class="t-muted t-small">Faollik qaydini yoqish yoki o‘chirish «Sinf faolligi» bo‘limida.</p>
+              </div>
+              <div class="t-panel"><div class="t-panel-head"><h2>Kirish jurnali</h2><button type="button" id="eventsButton" class="t-btn">So‘nggi yozuvlarni ko‘rish</button></div>
+                <ul id="events" aria-live="polite"></ul></div>
+            </div>
+          </div>
+
+          <!-- Profil -->
+          <div class="t-sec" data-sec="profil" hidden>
+            <div class="t-profile-head t-panel"><span class="t-av t-av-xl" data-avatar></span><div><p class="t-eyebrow">Mening profilim</p><h2 data-teacher-name></h2><p class="t-muted">Rol: o‘qituvchi · kabinet administratori</p></div>
+              <button type="button" class="t-btn" data-tone="danger" data-proxy="signOut"><span data-icon="logout"></span>Chiqish</button></div>
+            <div class="t-grid-2">
+              <div class="t-panel"><div class="t-panel-head"><h2>Kabinet parolini yangilash</h2></div>
+                <form id="changeAdmin" class="t-form"><label>Joriy parol<input id="current" type="password" autocomplete="current-password" required></label><label>Yangi parol<input id="replacement" type="password" autocomplete="new-password" minlength="14" required></label>
+                  <p class="t-muted t-small">Kamida 14 belgi. Saqlangandan keyin kabinetga yangi parol bilan qayta kirasiz.</p><button class="primary">Parolni saqlash</button></form></div>
+              <div class="t-panel"><div class="t-panel-head"><h2>Interfeys</h2></div>
+                <p class="t-muted">Ko‘rinish sozlamalari shu qurilmada saqlanadi.</p><p class="t-row"><button type="button" class="t-btn" data-go="sozlamalar"><span data-icon="settings"></span>Sozlamalarni ochish</button></p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- O‘quvchi sahifasi -->
+        <div class="t-detail">
+          <div id="detail" hidden><button id="back"><span data-icon="back"></span>O‘quvchilarga qaytish</button>
+            <div class="tabs" role="tablist" aria-label="O‘quvchi bo‘limlari"><button type="button" role="tab" id="tabManage" aria-selected="true" aria-controls="managePanel">Hisob va natijalar</button><button type="button" role="tab" id="tabActivity" aria-selected="false" aria-controls="activityPanel">Faollik</button></div>
+            <div id="activityPanel" role="tabpanel" aria-labelledby="tabActivity" hidden><section><div id="actPresets" class="chips" role="group" aria-label="Davr"><button type="button" data-preset="bugun" aria-pressed="false">Bugun</button><button type="button" data-preset="kecha" aria-pressed="false">Kecha</button><button type="button" data-preset="hafta" aria-pressed="true">Bu hafta</button><button type="button" data-preset="otgan" aria-pressed="false">O‘tgan hafta</button><button type="button" data-preset="oy" aria-pressed="false">Bu oy</button><button type="button" data-preset="yil" aria-pressed="false">Bu yil</button><button type="button" data-preset="jami" aria-pressed="false">Jami</button><button type="button" data-preset="oraliq" aria-pressed="false">Sana oralig‘i</button></div>
+              <form id="actCustom" class="line" hidden><label class="inline">Dan <input id="actFrom" type="date" required></label><label class="inline">Gacha <input id="actTo" type="date" required></label><button class="primary">Ko‘rsatish</button></form>
+              <div id="actBody"></div></section></div>
+            <div id="managePanel" role="tabpanel" aria-labelledby="tabManage"><section class="t-student-head"><h2 id="student"></h2><p id="profile"></p>
+              <div class="line"><label>Yangi foydalanuvchi nomi <input id="alias" maxlength="32"></label><button id="rename">Nomni saqlash</button><button id="revoke">Seanslarni bekor qilish</button></div></section>
+              <section><h2>Mashqlar va testlar</h2><p id="percentages"></p><div id="bulk"></div><div id="topics"></div></section>
+              <section><h2>Mavzu testlari: o‘quvchi javoblari</h2><div id="quizzes"></div></section><section><h2>Haftalik urinishlar</h2><div id="weekly"></div></section>
+              <section><h2>Amallar tarixi</h2><button id="undo">Oxirgi tuzatishni qaytarish</button><ul id="history"></ul></section></div></div>
+          <section id="recovery" hidden><h2>O‘quvchi parolini yangilash</h2><p>O‘quvchi hisobi <strong id="selected"></strong></p>
+            <form id="resetForm" novalidate><label for="method">Parolni tanlash usuli</label>
+            <select id="method"><option value="auto">Avtomatik yaratish</option><option value="manual">Vaqtinchalik parolni kiritish</option><option value="permanent">Doimiy parol tayinlash</option></select>
+            <div id="manualFields" hidden><label for="temporary">Yangi parol (8–128 belgi)</label><input id="temporary" type="password" autocomplete="new-password" maxlength="128">
+            <label for="confirmTemporary">Yangi parolni tasdiqlang</label><input id="confirmTemporary" type="password" autocomplete="new-password" maxlength="128"></div>
+            <p id="resetHint">Avvalgi parol va ochiq seanslar bekor qilinadi. O‘quvchi 24 soat ichida kirib, yangi parol tanlashi kerak.</p>
+            <p id="resetStatus" class="form-status" role="status" aria-live="polite" hidden></p>
+            <button class="primary" id="resetSubmit"><span class="spin" aria-hidden="true"></span><span class="label">Parolni yangilashni tasdiqlash</span></button></form>
+            <div id="receipt" hidden role="status" tabindex="-1"><p class="ok-line">O‘quvchi paroli muvaffaqiyatli yangilandi.</p><p id="receiptText"></p><output id="issued"></output>
+            <button id="dismiss" type="button">Yopish</button></div></section>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="printReport" class="print-report"></div>
+</body></html>

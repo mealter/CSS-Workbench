@@ -9,9 +9,11 @@ import './integrated.css';
 import { useRestores } from '../src/legacy/coursework';
 import { bootEngines, courseOf, useEngines, type Engines } from '../src/legacy/engines';
 import { useAccountView } from '../src/legacy/accountView';
-import { AuthClock, Nav, SyncIcon } from './Chrome';
+import { AccountAvatar, AuthClock, Nav, StaticIcons, SyncIcon, SyncLabel, initAccountMenu } from './Chrome';
 import { Course, TopicView } from './Explorer';
 import { Home } from './Home';
+import { Profile } from './Profile';
+import { Settings } from './Settings';
 import { Backdrop, useTheme } from './kit';
 import { parse, useHash, type Route } from './router';
 import { Stats } from './Stats';
@@ -39,7 +41,7 @@ setTimeout(() => void loadStep().then(m => { StepScreen = m.default; }), 0);
 
 const slot = (name: string) => document.querySelector<HTMLElement>('[data-react-slot="' + name + '"]')!;
 // How strongly each screen dims the wallpaper: reading and coding screens stay quiet.
-const CALM: Record<Route['view'], number> = { home: 0, stats: 0.45, course: 0.45, topic: 0.55, step: 0.88, weekly: 0.88, weeklyLeaderboard: 0.6 };
+const CALM: Record<Route['view'], number> = { home: 0, stats: 0.45, profile: 0.55, settings: 0.55, course: 0.45, topic: 0.55, step: 0.88, weekly: 0.88, weeklyLeaderboard: 0.6 };
 
 /** Activity context with the classic page's values (public/index.html activityContext). */
 function activityView(r: Route, engines: Engines) {
@@ -60,6 +62,8 @@ function Screen({ route, engines }: { route: Route; engines: Engines }) {
     case 'course': return <Course engines={engines} course={route.course} />;
     case 'topic': return <TopicView engines={engines} topicId={route.topicId} />;
     case 'stats': return <Stats engines={engines} />;
+    case 'profile': return <Profile />;
+    case 'settings': return <Settings />;
     case 'step': return <Suspense fallback={<div className="p-10" aria-busy="true"><div className="skeleton h-40" /></div>}><StepScreen key={'@' + restores} engines={engines} topicId={route.topicId} index={route.index} /></Suspense>;
     case 'weekly': return <WeeklyTest id={route.id} />;
     case 'weeklyLeaderboard': return <WeeklyLeaderboard />;
@@ -80,6 +84,10 @@ function Root() {
       {createPortal(<AuthClock />, slot('clock'))}
       {createPortal(<Nav />, slot('nav'))}
       {createPortal(<SyncIcon />, slot('sync-icon'))}
+      {createPortal(<SyncLabel />, slot('sync-label'))}
+      {createPortal(<AccountAvatar size={36} />, slot('avatar'))}
+      {createPortal(<AccountAvatar size={44} />, slot('avatar-lg'))}
+      <StaticIcons />
       {/* Like the classic route(), screens render only for a signed-in student (their requests need the session);
           keyed by student so another sign-in starts from fresh screens. */}
       {createPortal(engines && account.signedIn && account.user ? <Screen key={account.user} route={route} engines={engines} /> : <div className="mx-auto max-w-[1320px] px-10 pt-[16vh]" aria-busy="true"><div className="skeleton h-12 w-1/2" /></div>, slot('screen'))}
@@ -87,6 +95,7 @@ function Root() {
   );
 }
 
+initAccountMenu();
 let root = createRoot(slot('backdrop'));
 root.render(<StrictMode><Root /></StrictMode>);
 // Test hook: tear down and recreate the whole React tree (what an error boundary reset or a route change can do).

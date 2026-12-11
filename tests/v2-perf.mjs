@@ -152,6 +152,7 @@ for(const ui of ['classic','v2'])for(const cpu of CPUS){
   const t0=performance.now();
   if(ui==='v2'&&!V2_ADMIN){await t.ctx.close();into['cpu'+cpu]=summary();console.log(ui+' interactions cpu'+cpu,JSON.stringify(into['cpu'+cpu]));continue;}
   await t.page.goto(stack.origin+base+'admin.html');await t.page.fill('#teacherName','teacher');await t.page.fill('#teacherPass',stack.teacherPassword);
+  await t.page.evaluate(()=>document.querySelector('[data-go="oquvchilar"]')?.click());   // /v2/ dashboard section; no-op on the classic page
   await t.page.click('#teacherLogin button');await t.page.waitForSelector('#cards button',{timeout:60000});
   const teacherMs=performance.now()-t0;
   await t.page.evaluate(()=>{window.__events=[];});

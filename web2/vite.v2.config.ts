@@ -20,7 +20,8 @@ export default defineConfig({
     modulePreload: { polyfill: false }, sourcemap: false, reportCompressedSize: false,
     // Never inline assets: the kanji glyph subsets load per unicode-range only when a screen shows them.
     assetsInlineLimit: 0,
-    // index.html is the React interface; pages.ts is the skin and link shim for the reused classic pages.
-    rollupOptions: { input: { index: here('./integrated/index.html'), pages: here('./integrated/pages/pages.ts') } },
+    // index.html is the student interface, admin.html the teacher dashboard shell; pages.ts is the skin and link shim
+    // for the reused classic page (leaderboard.html).
+    rollupOptions: { input: { index: here('./integrated/index.html'), admin: here('./integrated/admin.html'), pages: here('./integrated/pages/pages.ts') } },
   },
 });
