@@ -251,3 +251,21 @@ Production `css-mashqlar` = deploy `6b0cf63f90ba655428e4a3b9` = commit `67b732b`
   - CSS steps 129 → 183; class average CSS 39.4%.
   - Rollback: `ops/12-cutover.ps1 -Site production -Stage publish -DeployId 6b18f98dec54162b31da7b9c`.
 - 2026-12-09 08:49:50Z — Owner canary PASS (13 checks) against `6b18fea887780135a48c98ad`. **CSS curriculum expansion CONFIRMED** (`-Stage confirm` recorded). Development stopped. Next: UI modernization and responsiveness, to be planned separately.
+- 2026-12-11 ~11:59 — Claude: **frontend release** (owner approved "Release now" during a class). Canary and confirm pending.
+  - **Contents (commit `ff010a2`, branch `frontend-modernization` fast-forwarded onto master):**
+    - React interface at `/v2/` and `/v2/admin.html` (phases 1–5). The classic interface stays the default.
+    - UI overhaul.
+    - Curriculum code formatting and the "Formatlash" button.
+    - Teacher wallpapers (Sozlamalar › Ko‘rinish). The owner keeps all 34 images, licences unverified; see `docs/frontend-2/TEACHER-APPEARANCE.md`.
+    - Shared `lesson-engine.js`.
+  - **Scope:** no database, API, authentication or sync changes.
+  - **Live and locked:** deploy `6b1b9f25f9d9f87eea8e17fa`. Recovery deploy `6b1b9f0de6934d10df972186`; previous deploy `6b18fea887780135a48c98ad`.
+  - **Backup:** `production-20261211-115707` (verified, 0 mismatches).
+  - **Live check:**
+    - version `bbcb19b2687b6130`; probe static 200 / API 401;
+    - `/`, `/v2/`, `/admin.html`, `/v2/admin.html` and `/leaderboard.html` load with no script errors; wallpapers served.
+  - **Students:** 23 students and 23 progress rows unchanged; 17 weekly attempts unchanged.
+  - **Class activity:** all student heartbeats and saves stopped at 11:57:02, before publishing at 11:59:05, which points to the lesson ending.
+  - **Rollback:** `ops/12-cutover.ps1 -Site production -Stage publish -DeployId 6b18fea887780135a48c98ad`.
+  - **Release run:** made from the worktree, because its HEAD had to equal origin/master. Its log was appended to the main checkout's `ops/reports/12-cutover-production.txt`.
+  - **Pending:** run the canary and `-Stage confirm` from the main checkout.
