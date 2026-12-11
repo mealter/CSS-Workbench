@@ -50,17 +50,11 @@ The minimums range from 30% (night scenes) to 80% (snow and bright skies). The s
 - `wallhaven-7j3lve.png` had extra data appended after the image; the WebP does not contain it.
 - The 800×533 image ("Binafsha shahar") is soft on large screens.
 
-## Redistribution: needs the owner's decision before release
+## Redistribution: owner decision (2026-12-11)
 
-None of the 34 paintings came with licence information. All are marked `license: "unverified"` in the catalog. Most come from wallpaper sites (wallhaven) or have no recorded source.
+None of the 34 paintings came with licence information; all stay marked `license: "unverified"` in the catalog. Two are fan art of commercial franchises (`flags: ["franchise-fan-art"]`): "Yuruvchi qasr" (Studio Ghibli) and "Bo‘ri va ritsar" (Dark Souls).
 
-Two are fan art of commercial franchises (`flags: ["franchise-fan-art"]`):
-- **Yuruvchi qasr:** a Studio Ghibli film.
-- **Bo‘ri va ritsar:** Dark Souls.
-
-A file in `public/` can be downloaded by anyone who knows its address, even though only teachers see the gallery. Before production, confirm the permissions, or remove the entries you cannot confirm:
-1. Delete the item from `wallpaper-catalog.json`.
-2. Re-run the generator.
+The owner was told that any file in `public/` can be downloaded by anyone who knows its address, and decided to **keep all 34** for the release. To remove one later: delete its item from `wallpaper-catalog.json` and re-run the generator.
 
 ## Architecture
 
